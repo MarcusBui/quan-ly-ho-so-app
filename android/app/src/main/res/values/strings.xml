@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Quản lý Hồ sơ</string>
+    <string name="title_activity_main">Quản lý Hồ sơ</string>
+    <string name="package_name">vn.qlhs.quanlyhoso</string>
+    <string name="custom_url_scheme">vn.qlhs.quanlyhoso</string>
+</resources>

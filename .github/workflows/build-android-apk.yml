@@ -1,0 +1,61 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Đóng gói APK Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cài đặt thư viện npm
+        run: npm ci
+
+      - name: Khởi tạo hoặc đồng bộ Capacitor sang Android
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          else
+            npx cap sync android
+          fi
+
+      - name: Cài đặt Java JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Chấp nhận giấy phép Android SDK (nếu thiếu)
+        run: |
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
+
+      - name: Cấp quyền thực thi cho Gradle Wrapper
+        run: chmod +x android/gradlew
+
+      - name: Biên dịch APK (Debug - cài đặt trực tiếp trên Android)
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Tải lên file APK thành phẩm
+        uses: actions/upload-artifact@v4
+        with:
+          name: quan-ly-ho-so-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,10 @@
+{
+  "appId": "vn.qlhs.quanlyhoso",
+  "appName": "Quản lý Hồ sơ",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#101d36"
+  }
+}
