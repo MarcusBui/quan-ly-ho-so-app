@@ -9,19 +9,18 @@
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <title>Hệ thống Quản lý Hồ sơ Vụ án &amp; Vụ việc</title>
 <style>
-:root{--navy:#101d36;--navy2:#172b4c;--blue:#315fe9;--ink:#17243c;--muted:#75829a;--line:#e8edf5;--bg:#f5f7fb;--white:#fff;--radius:17px}*{box-sizing:border-box}html{scroll-behavior:smooth;font-size:14px}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a6baff;outline-offset:2px}.hidden{display:none!important}header{height:calc(76px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;display:flex;align-items:center;padding-left:30px;padding-right:30px;gap:22px}.brand{display:flex;align-items:center;gap:13px;min-width:270px}.brand-logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#315fe9,#173a9e);color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 6px 18px #315fe92a;flex:none}.brand strong{display:block;font-size:15px;letter-spacing:.15px}.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500}.header-search{margin-left:auto;max-width:370px;flex:1;position:relative}.header-search input{width:100%;background:#f4f6fa;border:1px solid #edf0f6;border-radius:12px;padding:11px 15px 11px 39px;color:var(--ink)}.header-search:before{content:'⌕';position:absolute;left:14px;top:3px;font-size:25px;color:#8b97ad}.user-pill{display:flex;align-items:center;gap:11px;padding-left:18px;border-left:1px solid var(--line);white-space:nowrap;font-weight:600}.avatar{height:35px;width:35px;display:grid;place-items:center;background:#e7edff;color:#315fe9;border-radius:12px;font-size:12px;font-weight:800}.layout{display:flex;min-height:calc(100vh - 76px)}aside{width:252px;flex:none;background:var(--navy);color:#b6c2d8;display:flex;flex-direction:column;padding:25px 13px;position:sticky;top:76px;height:calc(100vh - 76px);z-index:25}.side-label{font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#7287a8;padding:10px 15px 12px}.nav-btn{border:0;background:transparent;color:#b8c5d9;display:flex;align-items:center;text-align:left;gap:13px;width:100%;padding:12px 15px;border-radius:11px;font-weight:600;margin-bottom:5px;transition:.2s}.nav-btn:hover{background:#263b5c;color:#fff}.nav-btn.active{background:#315fe9;color:#fff;box-shadow:0 7px 17px #09172b50}.nav-icon{width:23px;text-align:center;font-size:17px}.nav-btn .label{flex:1}.side-sep{border:0;border-top:1px solid #31415b;margin:19px 12px}.side-foot{margin-top:auto;padding:15px;border-radius:13px;background:#1b3050;font-size:11px;line-height:1.8;color:#a5b7d1}.side-foot strong{color:white;display:block;font-size:12px}.main{flex:1;min-width:0;padding:32px clamp(18px,3vw,44px) 70px;max-width:1700px;margin:0 auto}.page-top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#71809b;font-weight:800;margin:0 0 6px}.page-title{font-size:clamp(23px,2.3vw,31px);line-height:1.2;letter-spacing:-.8px;margin:0;font-weight:800}.page-desc{color:var(--muted);margin:7px 0 0}.date-pill{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 14px;color:#50607c;white-space:nowrap;font-size:12px;font-weight:700}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:24px}.stat{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:23px 24px 19px;box-shadow:0 5px 20px #1c30520a;overflow:hidden}.stat:before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:var(--accent)}.stat-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.stat-label{font-size:12px;color:#697790;font-weight:700}.stat-number{font-size:39px;font-weight:800;letter-spacing:-1.4px;margin:5px 0 0;line-height:1.25}.stat-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-size:22px}.stat-bottom{border-top:1px solid #eff2f7;margin-top:18px;padding-top:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}.stat-bottom span{font-size:12px;color:#65738c}.stat-bottom b{font-size:11px;color:var(--accent);background:var(--soft);padding:5px 9px;border-radius:8px}.alert-banner{background:linear-gradient(110deg,#172b4c,#23416c);border-radius:var(--radius);padding:22px 25px;color:white;display:flex;align-items:center;gap:16px;margin-bottom:27px;box-shadow:0 12px 26px #172b4c1c}.alert-bubble{height:45px;width:45px;display:grid;place-items:center;border-radius:13px;background:#ffffff20;font-size:22px;flex:none}.alert-banner strong{font-size:16px}.alert-banner p{color:#d0d9eb;margin:3px 0 0;font-size:12px}.alert-banner button{margin-left:auto;background:#fff;color:#1c3b68;border:0;border-radius:10px;padding:10px 15px;font-weight:750;white-space:nowrap}.section-heading{display:flex;align-items:center;justify-content:space-between;margin:28px 0 15px;gap:12px}.section-heading h2{font-size:18px;letter-spacing:-.3px;margin:0}.section-heading p{font-size:12px;color:var(--muted);margin:3px 0 0}.count{background:#f0f3fa;color:#506180;padding:6px 10px;border-radius:9px;font-size:11px;font-weight:800}.panel{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 25px #172b4c09;overflow:hidden;margin-bottom:21px}.panel-head{padding:19px 23px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}.panel-title{display:flex;align-items:center;gap:11px}.panel-symbol{height:35px;width:35px;display:grid;place-items:center;border-radius:10px;background:var(--soft);color:var(--accent);font-size:16px}.panel-head h3{margin:0;font-size:15px;letter-spacing:-.2px}.panel-head small{color:var(--muted);font-size:11px}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;min-width:780px}th{background:#f9fafc;color:#78849a;text-transform:uppercase;letter-spacing:.65px;font-size:10px;font-weight:800;padding:14px 17px;white-space:nowrap}td{border-top:1px solid #eff2f7;padding:16px 17px;font-size:12px;color:#5c6880;vertical-align:middle}tbody tr:hover{background:#f9fbff}td:nth-child(2){font-weight:800;color:#315fe9;white-space:nowrap}td:nth-child(3){font-weight:650;color:#22314b;max-width:320px}td:first-child,th:first-child{text-align:center;color:#9aa5b7}.deadline{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:750;white-space:nowrap}.deadline.urgent{background:#fff0f0;color:#d94343}.deadline.warning{background:#fff5e5;color:#b66a15}.deadline.safe{background:#ecf9f1;color:#21895a}.detail-btn{border:1px solid #e1e8f8;color:#315fe9;background:#f5f7ff;border-radius:9px;padding:8px 12px;font-size:11px;font-weight:750;white-space:nowrap}.detail-btn:hover{background:#315fe9;color:#fff}.empty{padding:38px;text-align:center;color:#8390a5}.other-box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:50px 24px;text-align:center}.other-box h2{font-size:21px}.other-box p{color:var(--muted)}.btn-primary{border:0;background:#315fe9;color:white;padding:11px 17px;border-radius:10px;font-weight:700}.btn-primary:hover{background:#254fd1}.btn-light{border:1px solid var(--line);background:white;color:#42516d;padding:10px 16px;border-radius:10px;font-weight:700}.btn-light:hover{background:#f5f7fc}.btn-danger{border:1px solid #f7cfd4;background:#fff5f6;color:#c33e4d;padding:10px 16px;border-radius:10px;font-weight:700}.btn-danger:hover{background:#ffe8eb}.modal-overlay{position:fixed;inset:0;z-index:60;background:#0b1832a6;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}.modal{background:white;border-radius:20px;width:min(100%,540px);box-shadow:0 30px 80px #06132955;overflow:hidden}.modal-head{padding:22px 25px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.modal-head h3{margin:0;font-size:19px}.close{border:0;background:#f1f4f9;border-radius:9px;width:34px;height:34px;font-size:20px;color:#6a7890}.modal-body{padding:25px}.detail-label{font-size:11px;color:#8190a8;font-weight:750;text-transform:uppercase;letter-spacing:.5px}.detail-value{font-weight:750;margin:5px 0 20px}.modal-foot{padding:16px 25px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px;background:#fafbfe}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 15px}.toolbar input{border:1px solid var(--line);border-radius:10px;padding:10px 13px;width:min(100%,320px);background:white}.mobile-toggle{display:none;border:0;background:#f1f4f9;border-radius:9px;width:38px;height:38px;font-size:20px}.overlay{display:none}.no-results{display:none;text-align:center;padding:20px;color:#8a96a9}.search-hit{background:#fff6cb}.mini-icon{font-size:18px}
+:root{--navy:#101d36;--navy2:#172b4c;--blue:#315fe9;--ink:#17243c;--muted:#75829a;--line:#e8edf5;--bg:#f5f7fb;--white:#fff;--radius:17px}*{box-sizing:border-box}html{scroll-behavior:smooth;font-size:14px}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a6baff;outline-offset:2px}.hidden{display:none!important}header{height:calc(76px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;display:flex;align-items:center;padding-left:30px;padding-right:30px;gap:22px}.brand{display:flex;align-items:center;gap:13px;min-width:270px}.brand-logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#315fe9,#173a9e);color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 6px 18px #315fe92a;flex:none}.brand strong{display:block;font-size:15px;letter-spacing:.15px}.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500}.header-search{margin-left:auto;max-width:370px;flex:1;position:relative}.header-search input{width:100%;background:#f4f6fa;border:1px solid #edf0f6;border-radius:12px;padding:11px 15px 11px 39px;color:var(--ink)}.header-search:before{content:'⌕';position:absolute;left:14px;top:3px;font-size:25px;color:#8b97ad}.user-pill{display:flex;align-items:center;gap:11px;padding-left:18px;border-left:1px solid var(--line);white-space:nowrap;font-weight:600}.avatar{height:35px;width:35px;display:grid;place-items:center;background:#e7edff;color:#315fe9;border-radius:12px;font-size:12px;font-weight:800}.layout{display:flex;min-height:calc(100vh - 76px)}aside{width:252px;flex:none;background:var(--navy);color:#b6c2d8;display:flex;flex-direction:column;padding:25px 13px;position:sticky;top:76px;height:calc(100vh - 76px);z-index:25}.side-label{font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#7287a8;padding:10px 15px 12px}.nav-btn{border:0;background:transparent;color:#b8c5d9;display:flex;align-items:center;text-align:left;gap:13px;width:100%;padding:12px 15px;border-radius:11px;font-weight:600;margin-bottom:5px;transition:.2s}.nav-btn:hover{background:#263b5c;color:#fff}.nav-btn.active{background:#315fe9;color:#fff;box-shadow:0 7px 17px #09172b50}.nav-icon{width:23px;text-align:center;font-size:17px}.nav-btn .label{flex:1}.side-sep{border:0;border-top:1px solid #31415b;margin:19px 12px}.side-foot{margin-top:auto;padding:15px;border-radius:13px;background:#1b3050;font-size:11px;line-height:1.8;color:#a5b7d1}.side-foot strong{color:white;display:block;font-size:12px}.main{flex:1;min-width:0;padding:32px clamp(18px,3vw,44px) 70px;max-width:1700px;margin:0 auto}.page-top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#71809b;font-weight:800;margin:0 0 6px}.page-title{font-size:clamp(23px,2.3vw,31px);line-height:1.2;letter-spacing:-.8px;margin:0;font-weight:800}.page-desc{color:var(--muted);margin:7px 0 0}.date-pill{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 14px;color:#50607c;white-space:nowrap;font-size:12px;font-weight:700}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}.stat{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:21px 22px 17px;box-shadow:0 5px 20px #1c30520a;overflow:hidden}.stat:before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:var(--accent)}.stat-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.stat-label{font-size:12px;color:#697790;font-weight:700}.stat-number{font-size:36px;font-weight:800;letter-spacing:-1.4px;margin:5px 0 0;line-height:1.25}.stat-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-size:21px;flex:none}.stat-bottom{border-top:1px solid #eff2f7;margin-top:16px;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}.stat-bottom span{font-size:12px;color:#65738c}.stat-bottom b{font-size:11px;color:var(--accent);background:var(--soft);padding:5px 9px;border-radius:8px;white-space:nowrap}.alert-banner{background:linear-gradient(110deg,#172b4c,#23416c);border-radius:var(--radius);padding:22px 25px;color:white;display:flex;align-items:center;gap:16px;margin-bottom:27px;box-shadow:0 12px 26px #172b4c1c}.alert-bubble{height:45px;width:45px;display:grid;place-items:center;border-radius:13px;background:#ffffff20;font-size:22px;flex:none}.alert-banner strong{font-size:16px}.alert-banner p{color:#d0d9eb;margin:3px 0 0;font-size:12px}.alert-banner button{margin-left:auto;background:#fff;color:#1c3b68;border:0;border-radius:10px;padding:10px 15px;font-weight:750;white-space:nowrap}.section-heading{display:flex;align-items:center;justify-content:space-between;margin:28px 0 15px;gap:12px}.section-heading h2{font-size:18px;letter-spacing:-.3px;margin:0}.section-heading p{font-size:12px;color:var(--muted);margin:3px 0 0}.count{background:#f0f3fa;color:#506180;padding:6px 10px;border-radius:9px;font-size:11px;font-weight:800}.panel{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 25px #172b4c09;overflow:hidden;margin-bottom:21px}.panel-head{padding:19px 23px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}.panel-title{display:flex;align-items:center;gap:11px}.panel-symbol{height:35px;width:35px;display:grid;place-items:center;border-radius:10px;background:var(--soft);color:var(--accent);font-size:16px;flex:none}.panel-head h3{margin:0;font-size:15px;letter-spacing:-.2px}.panel-head small{color:var(--muted);font-size:11px}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;min-width:780px}th{background:#f9fafc;color:#78849a;text-transform:uppercase;letter-spacing:.65px;font-size:10px;font-weight:800;padding:14px 17px;white-space:nowrap}td{border-top:1px solid #eff2f7;padding:16px 17px;font-size:12px;color:#5c6880;vertical-align:middle}tbody tr:hover{background:#f9fbff}td:nth-child(2){font-weight:800;color:#315fe9;white-space:nowrap}td:nth-child(3){font-weight:650;color:#22314b;max-width:320px}td:first-child,th:first-child{text-align:center;color:#9aa5b7}.deadline{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:750;white-space:nowrap}.deadline.urgent{background:#fff0f0;color:#d94343}.deadline.warning{background:#fff5e5;color:#b66a15}.deadline.safe{background:#ecf9f1;color:#21895a}.btn-primary{border:0;background:#315fe9;color:white;padding:11px 17px;border-radius:10px;font-weight:700}.btn-primary:hover{background:#254fd1}.btn-light{border:1px solid var(--line);background:white;color:#42516d;padding:10px 16px;border-radius:10px;font-weight:700}.btn-light:hover{background:#f5f7fc}.btn-danger{border:1px solid #f7cfd4;background:#fff5f6;color:#c33e4d;padding:10px 16px;border-radius:10px;font-weight:700}.btn-danger:hover{background:#ffe8eb}.modal-overlay{position:fixed;inset:0;z-index:60;background:#0b1832a6;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}.modal{background:white;border-radius:20px;width:min(100%,540px);box-shadow:0 30px 80px #06132955;overflow:hidden}.modal-head{padding:22px 25px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.modal-head h3{margin:0;font-size:19px}.close{border:0;background:#f1f4f9;border-radius:9px;width:34px;height:34px;font-size:20px;color:#6a7890}.modal-body{padding:25px}.detail-label{font-size:11px;color:#8190a8;font-weight:750;text-transform:uppercase;letter-spacing:.5px}.detail-value{font-weight:750;margin:5px 0 20px}.modal-foot{padding:16px 25px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px;background:#fafbfe}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 15px}.toolbar input{border:1px solid var(--line);border-radius:10px;padding:10px 13px;width:min(100%,320px);background:white}.mobile-toggle{display:none;border:0;background:#f1f4f9;border-radius:9px;width:38px;height:38px;font-size:20px}.overlay{display:none}.no-results{display:none;text-align:center;padding:20px;color:#8a96a9}
+@media(max-width:1280px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1050px){.stats{gap:11px}.stat{padding:18px}.main{padding:24px 19px}.brand{min-width:auto}}
-@media(max-width:760px){header{height:calc(66px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;gap:10px}.brand strong{font-size:12px}.brand small{font-size:10px}.brand-logo{height:37px;width:37px}.mobile-toggle{display:block}.header-search{display:none}.user-pill{margin-left:auto;padding-left:0;border:0}.user-pill .user-text{display:none}.layout{min-height:calc(100vh - 66px)}aside{position:fixed;left:0;top:calc(66px + env(safe-area-inset-top));bottom:0;height:auto;transform:translateX(-100%);transition:transform .25s;box-shadow:20px 0 50px #07172c35}.sidebar-open aside{transform:translateX(0)}.sidebar-open .overlay{display:block;position:fixed;inset:calc(66px + env(safe-area-inset-top)) 0 0;background:#0a173777;z-index:24}.stats{grid-template-columns:1fr}.stat-number{font-size:34px}.page-top{align-items:flex-start;flex-direction:column}.alert-banner{align-items:flex-start;flex-wrap:wrap}.alert-banner button{margin-left:0}.panel-head{padding:15px}.main{padding:20px 14px 50px}.date-pill{font-size:11px}}
-@media(min-width:761px) and (max-width:1200px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat-bottom{align-items:flex-start;flex-direction:column}}
+@media(max-width:760px){header{height:calc(66px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;gap:10px}.brand strong{font-size:12px}.brand small{font-size:10px}.brand-logo{height:37px;width:37px}.mobile-toggle{display:block}.header-search{display:none}.user-pill{margin-left:auto;padding-left:0;border:0}.user-pill .user-text{display:none}.layout{min-height:calc(100vh - 66px)}aside{position:fixed;left:0;top:calc(66px + env(safe-area-inset-top));bottom:0;height:auto;transform:translateX(-100%);transition:transform .25s;box-shadow:20px 0 50px #07172c35}.sidebar-open aside{transform:translateX(0)}.sidebar-open .overlay{display:block;position:fixed;inset:calc(66px + env(safe-area-inset-top)) 0 0;background:#0a173777;z-index:24}.stats{grid-template-columns:1fr}.stat-number{font-size:32px}.page-top{align-items:flex-start;flex-direction:column}.alert-banner{align-items:flex-start;flex-wrap:wrap}.alert-banner button{margin-left:0}.panel-head{padding:15px}.main{padding:20px 14px 50px}.date-pill{font-size:11px}}
 </style>
 <style id="case-upgrade">
 body.case-mode aside{width:210px;transition:width .25s ease}
 aside{transition:width .25s ease}
-.case-subnav{display:none;margin:-1px 0 17px 36px;padding:3px 0 3px 12px;border-left:1px solid #425676}
-body.case-mode .case-subnav{display:block}
+.case-subnav{display:none;margin:-1px 0 12px 36px;padding:3px 0 3px 12px;border-left:1px solid #425676}
+.case-subnav.open{display:block}
 .case-subnav button{display:block;width:100%;text-align:left;color:#b9c8dd;background:transparent;border:0;border-radius:8px;padding:9px 11px;margin:3px 0;font-size:12px;font-weight:650}
 .case-subnav button:hover,.case-subnav button.selected{background:#29436b;color:white}
-body.case-mode #btn-ho-so-khac{margin-top:15px}
 .case-page{max-width:1150px;margin:auto}
 .case-hero{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:23px}
 .case-hero h1{font-size:27px;letter-spacing:-.6px;margin:2px 0 5px}
@@ -48,7 +47,7 @@ body.case-mode #btn-ho-so-khac{margin-top:15px}
 .case-table{min-width:760px}
 .case-table td:nth-child(2){color:#315fe9}
 .case-table td:nth-child(3){max-width:400px}
-.case-badge{display:inline-block;border-radius:99px;background:#edf2ff;color:#315fe9;font-size:11px;font-weight:700;padding:5px 10px}
+.case-badge{display:inline-block;border-radius:99px;background:#edf2ff;color:#315fe9;font-size:11px;font-weight:700;padding:4px 9px}
 .case-badge.paused{background:#fff4e6;color:#a86a18}
 .case-badge.done{background:#eaf8ee;color:#197947}
 .case-empty{text-align:center;padding:50px;color:#7b8ba4}
@@ -93,8 +92,11 @@ table td:nth-child(3){text-align:left}
 .case-code-link:hover{text-decoration:underline}
 .case-info-compact,.case-progress-compact{padding:15px 19px}
 .case-info-compact h2,.case-progress-compact h2{font-size:15px;margin:0 0 10px}
-.case-info-compact .case-grid{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(150px,.8fr) minmax(240px,2fr);gap:9px 13px}
+.case-info-compact .case-grid{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:8px 12px}
+.case-info-compact .case-field:nth-child(1) .case-readonly{width:fit-content;min-width:100px;max-width:210px}
+.case-info-compact .case-field:nth-child(2) .case-readonly{width:fit-content;min-width:106px}
 .case-info-compact .case-field.wide{grid-column:3;grid-row:1}
+.case-info-compact .case-field.wide .case-readonly{width:100%}
 .case-info-compact .case-readonly{padding:9px 11px;min-height:38px}
 .case-progress-compact{margin-top:10px!important}
 .case-progress-compact .case-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 13px}
@@ -104,21 +106,6 @@ table td:nth-child(3){text-align:left}
 #tab-case:has(.case-progress-compact) .case-hero{margin-bottom:10px}
 #tab-case:has(.case-progress-compact) .case-hero h1{font-size:22px}
 #tab-case:has(.case-progress-compact) .case-hero .eyebrow{margin-bottom:0}
-@media(max-width:950px){.case-info-compact .case-grid{grid-template-columns:1fr 1fr}.case-info-compact .case-field.wide{grid-column:1/-1;grid-row:auto}.case-progress-compact .case-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.case-info-compact .case-grid,.case-progress-compact .case-grid{grid-template-columns:1fr}.case-info-compact .case-field.wide{grid-column:auto}}
-</style>
-<style id="requested-20261027">
-body.lawsuit-mode aside{width:210px}
-body.lawsuit-mode .case-subnav{display:none}
-body.lawsuit-mode #case-subnav-vu-an{display:block}
-body.case-mode:not(.lawsuit-mode) #case-subnav-vu-an{display:none}
-body.case-mode:not(.lawsuit-mode) #case-subnav-vu-viec{display:block}
-body.lawsuit-mode #btn-vu-viec{margin-top:15px}
-.case-info-compact .case-grid{grid-template-columns:max-content max-content minmax(0,1fr);gap:8px 12px}
-.case-info-compact .case-field:nth-child(1) .case-readonly{width:fit-content;min-width:100px;max-width:210px}
-.case-info-compact .case-field:nth-child(2) .case-readonly{width:fit-content;min-width:106px}
-.case-info-compact .case-field.wide{grid-column:3;grid-row:1}
-.case-info-compact .case-field.wide .case-readonly{width:100%}
 #tab-case:has(#case-form) .case-hero{margin-bottom:10px}
 #tab-case:has(#case-form) .case-hero h1{font-size:22px}
 #tab-case:has(#case-form) .case-card{padding:15px 19px}
@@ -126,12 +113,14 @@ body.lawsuit-mode #btn-vu-viec{margin-top:15px}
 #tab-case:has(#case-form) .case-card .intro{margin:0 0 9px}
 #case-form .case-grid{gap:10px 13px}
 #case-form .case-field{gap:4px}
-#case-form .case-field input{min-height:37px;padding:8px 10px}
+#case-form .case-field input,#case-form .case-field select{min-height:37px;padding:8px 10px}
 #case-form .case-notes-actions{grid-column:1/-1;display:flex;align-items:flex-end;gap:14px}
 #case-form .case-notes-actions>.case-field{flex:1;min-width:0}
 #case-form .case-notes-actions .case-actions{display:flex;flex:none;gap:9px;margin:0;padding:0;border:0}
 .table-scroll th:nth-child(3){text-align:center!important}
-@media(max-width:760px){#case-form .case-notes-actions{flex-wrap:wrap}.case-info-compact .case-grid{grid-template-columns:1fr 1fr}.case-info-compact .case-field.wide{grid-column:1/-1;grid-row:auto}}
+@media(max-width:950px){.case-info-compact .case-grid{grid-template-columns:1fr 1fr}.case-info-compact .case-field.wide{grid-column:1/-1;grid-row:auto}.case-progress-compact .case-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){#case-form .case-notes-actions{flex-wrap:wrap}}
+@media(max-width:600px){.case-info-compact .case-grid,.case-progress-compact .case-grid{grid-template-columns:1fr}.case-info-compact .case-field.wide{grid-column:auto}}
 </style>
 <style id="case-progress-alignment-v2">
 .case-progress-aligned .case-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
@@ -143,8 +132,7 @@ body.lawsuit-mode #btn-vu-viec{margin-top:15px}
 </style>
 <style id="sidebar-and-list-fix">
 #sidebar{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#52627d #101d36}
-#sidebar .side-foot{flex-shrink:0}
-#sidebar .case-subnav{flex-shrink:0}
+#sidebar .side-foot,#sidebar .case-subnav{flex-shrink:0}
 </style>
 <style id="sidebar-fixed-and-collapsible">
 @media(min-width:761px){
@@ -171,7 +159,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
 .backup-drop.dragover{border-color:#315fe9;background:#edf2ff}
 .backup-drop input[type=file]{display:none}
 .backup-preview{margin-top:16px;padding:15px 17px;border-radius:12px;background:#f4f7fd;border:1px solid #dce5f5}
-.backup-preview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.backup-preview-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px}
 .backup-preview-item{background:#fff;border:1px solid #e5ecf7;border-radius:10px;padding:10px 12px;text-align:center}
 .backup-preview-item span{display:block;font-size:11px;color:#71809b}
 .backup-preview-item b{display:block;font-size:16px;color:#17243c;margin-top:2px}
@@ -195,7 +183,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
     <div class="brand-logo">⚖</div>
     <div><strong id="brand-title">QUẢN LÝ HỒ SƠ</strong><small id="brand-subtitle">Hệ thống quản lý nghiệp vụ</small></div>
   </div>
-  <label class="header-search"><input aria-label="Tìm kiếm hồ sơ" id="global-search" placeholder="Tìm mã hồ sơ, tên vụ việc..."/></label>
+  <label class="header-search"><input aria-label="Tìm kiếm hồ sơ" id="global-search" placeholder="Tìm mã hồ sơ, tên vụ, đối tượng..."/></label>
   <div class="user-pill"><div class="avatar" id="user-avatar">NV</div><span class="user-text" id="user-name">Cán bộ thụ lý</span></div>
 </header>
 <div class="layout">
@@ -214,7 +202,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
         <div>
           <p class="eyebrow">TRUNG TÂM ĐIỀU HÀNH / TỔNG QUAN</p>
           <h1 class="page-title">Tổng quan hồ sơ</h1>
-          <p class="page-desc">Theo dõi tiến độ, kiểm soát thời hạn và ưu tiên xử lý công việc.</p>
+          <p class="page-desc">Theo dõi tiến độ, kiểm soát thời hạn hồ sơ và thời hạn tạm giữ, tạm giam.</p>
         </div>
         <div class="date-pill">▦ &nbsp; <span id="current-date"></span></div>
       </div>
@@ -228,10 +216,10 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
       </div>
       <div class="stats" id="stats"></div>
       <div class="section-heading" id="deadlines">
-        <div><h2>Danh sách theo dõi thời hạn</h2><p>Phân loại theo vụ án, vụ việc và hồ sơ công việc</p></div>
+        <div><h2>Danh sách theo dõi thời hạn</h2><p>Phân loại theo vụ án, vụ việc, hồ sơ khác và đối tượng tạm giữ / tạm giam</p></div>
         <span class="count" id="total-urgent"></span>
       </div>
-      <div class="toolbar"><input aria-label="Lọc danh sách hồ sơ" id="table-search" placeholder="⌕  Lọc danh sách hồ sơ..."/><span class="count" id="filtered-count"></span></div>
+      <div class="toolbar"><input aria-label="Lọc danh sách hồ sơ" id="table-search" placeholder="⌕  Lọc danh sách hồ sơ, đối tượng..."/><span class="count" id="filtered-count"></span></div>
       <div id="tables"></div>
     </div>
     <div class="hidden case-page" id="tab-case"></div>
@@ -241,7 +229,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
     <div class="hidden other-box" id="tab-other">
       <div style="font-size:35px;color:#315fe9">▤</div>
       <h2 id="other-tab-title">Phân hệ</h2>
-      <p>Phân hệ này chưa có chức năng xử lý dữ liệu trong mã nguồn gốc. Giao diện được giữ để tiếp tục phát triển.</p>
+      <p>Phân hệ này đang được phát triển.</p>
       <button class="btn-primary" onclick="switchTab('tong-quan')">← Quay lại tổng quan</button>
     </div>
   </main>
@@ -263,9 +251,10 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
 </div>
 
 <script>
-const DATA=[[],[],[]];
+const DATA=[[],[],[],[]];
 const NAV=[['tong-quan','◫','Tổng quan'],['vu-an','⚖','Vụ án'],['vu-viec','▣','Vụ việc'],['ho-so-khac','▤','Hồ sơ khác'],['doi-tuong','♙','Đối tượng'],['thiet-lap','⚙','Thiết lập'],['sao-luu','◈','Sao lưu'],['thung-rac','♲','Thùng rác']];
-const TITLES={'vu-an':'Quản lý vụ án','vu-viec':'Quản lý vụ việc','ho-so-khac':'Quản lý hồ sơ khác','doi-tuong':'Danh mục đối tượng','thiet-lap':'Thiết lập hệ thống','sao-luu':'Sao lưu & phục hồi','thung-rac':'Thùng rác'};
+const TITLES={'vu-an':'Quản lý vụ án','vu-viec':'Quản lý vụ việc','ho-so-khac':'Quản lý hồ sơ khác','doi-tuong':'Quản lý đối tượng tạm giữ / tạm giam','thiet-lap':'Thiết lập hệ thống','sao-luu':'Sao lưu & phục hồi','thung-rac':'Thùng rác'};
+
 const CASE_KEY='qlhs_vuviec_v1';
 const LAWSUIT_KEY='qlhs_vuan_v1';
 const OTHER_KEY='qlhs_hosokhac_v1';
@@ -274,6 +263,37 @@ const TRASH_KEY='qlhs_thung_rac_v1';
 const SETTINGS_KEY='qlhs_thiet_lap_v1';
 const BACKUP_META_KEY='qlhs_sao_luu_meta_v1';
 const BACKUP_SNAPSHOT_KEY='qlhs_sao_luu_snapshot_v1';
+const NOTIFY_PLAN_KEY='qlhs_notify_plan_v1';
+const NOTIFY_CHANNEL_ID='qlhs_deadline_alerts';
+
+const MEASURE_LABELS={
+  'tam-giu':'Tạm giữ',
+  'gia-han-tam-giu':'Gia hạn tạm giữ',
+  'tam-giam':'Tạm giam',
+  'gia-han-tam-giam':'Gia hạn tạm giam',
+  'cam-di-khoi-noi-cu-tru':'Cấm đi khỏi nơi cư trú',
+  'khac':'Biện pháp khác'
+};
+const OTHER_CATEGORIES=['Tin báo / Tố giác tội phạm','Kiến nghị khởi tố','Xác minh ban đầu','Ủy thác điều tra','Hồ sơ hành chính','Hồ sơ nghiệp vụ khác'];
+
+const MODULE_CONFIG={
+  'vu-an':{
+    key:LAWSUIT_KEY,label:'Vụ án',
+    views:[['them-moi','＋ Thêm mới'],['hien-hanh','◉ Hiện hành'],['tam-dinh-chi','◷ Tạm đình chỉ'],['ket-thuc','✓ Kết thúc']]
+  },
+  'vu-viec':{
+    key:CASE_KEY,label:'Vụ việc',
+    views:[['them-moi','＋ Thêm mới'],['hien-hanh','◉ Hiện hành'],['tam-dinh-chi','◷ Tạm đình chỉ'],['ket-thuc','✓ Kết thúc']]
+  },
+  'ho-so-khac':{
+    key:OTHER_KEY,label:'Hồ sơ khác',
+    views:[['them-moi','＋ Thêm mới'],['hien-hanh','◉ Đang xử lý'],['tam-dinh-chi','◷ Tạm dừng / Chờ'],['ket-thuc','✓ Hoàn thành']]
+  },
+  'doi-tuong':{
+    key:SUBJECT_KEY,label:'Đối tượng',
+    views:[['them-moi','＋ Thêm mới'],['hien-hanh','◉ Đang tạm giữ/giam'],['ket-thuc','✓ Đã kết thúc']]
+  }
+};
 
 const DEFAULT_SETTINGS={
   appTitle:'QUẢN LÝ HỒ SƠ',
@@ -289,7 +309,15 @@ const DEFAULT_SETTINGS={
   urgentDays:5,
   fontScale:'normal',
   confirmDelete:true,
-  backupReminderDays:7
+  backupReminderDays:7,
+  notifyEnabled:true,
+  notifyTime:'08:00',
+  notifyOnDueDay:true,
+  notifyOneDayBefore:true,
+  notifyUrgentMark:true,
+  notifyModuleThreshold:true,
+  notifyCustomDays:'3, 7',
+  notifyOverdueDaily:true
 };
 
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -301,6 +329,21 @@ function clampInt(val,fallback,min,max){
   const n=parseInt(val,10);
   if(Number.isNaN(n))return fallback;
   return Math.max(min,Math.min(max,n));
+}
+function parseNotifyTime(str){
+  const m=/^(\d{1,2}):(\d{2})$/.exec(String(str||'08:00').trim());
+  if(!m)return {hour:8,minute:0,text:'08:00'};
+  const h=Math.max(0,Math.min(23,parseInt(m[1],10)));
+  const min=Math.max(0,Math.min(59,parseInt(m[2],10)));
+  return {hour:h,minute:min,text:String(h).padStart(2,'0')+':'+String(min).padStart(2,'0')};
+}
+function parseCustomDaysList(str){
+  return Array.from(new Set(
+    String(str||'')
+      .split(/[\s,;]+/)
+      .map(v=>parseInt(v,10))
+      .filter(n=>!Number.isNaN(n)&&n>=0&&n<=365)
+  )).sort((a,b)=>a-b);
 }
 function getSettings(){
   try{
@@ -317,7 +360,15 @@ function getSettings(){
       backupReminderDays:clampInt(saved.backupReminderDays,DEFAULT_SETTINGS.backupReminderDays,0,365),
       defaultOfficerInput:saved.defaultOfficerInput!==undefined?!!saved.defaultOfficerInput:DEFAULT_SETTINGS.defaultOfficerInput,
       confirmDelete:saved.confirmDelete!==undefined?!!saved.confirmDelete:DEFAULT_SETTINGS.confirmDelete,
-      fontScale:['small','normal','large'].includes(saved.fontScale)?saved.fontScale:'normal'
+      fontScale:['small','normal','large'].includes(saved.fontScale)?saved.fontScale:'normal',
+      notifyEnabled:saved.notifyEnabled!==undefined?!!saved.notifyEnabled:DEFAULT_SETTINGS.notifyEnabled,
+      notifyTime:parseNotifyTime(saved.notifyTime).text,
+      notifyOnDueDay:saved.notifyOnDueDay!==undefined?!!saved.notifyOnDueDay:DEFAULT_SETTINGS.notifyOnDueDay,
+      notifyOneDayBefore:saved.notifyOneDayBefore!==undefined?!!saved.notifyOneDayBefore:DEFAULT_SETTINGS.notifyOneDayBefore,
+      notifyUrgentMark:saved.notifyUrgentMark!==undefined?!!saved.notifyUrgentMark:DEFAULT_SETTINGS.notifyUrgentMark,
+      notifyModuleThreshold:saved.notifyModuleThreshold!==undefined?!!saved.notifyModuleThreshold:DEFAULT_SETTINGS.notifyModuleThreshold,
+      notifyCustomDays:typeof saved.notifyCustomDays==='string'?saved.notifyCustomDays:DEFAULT_SETTINGS.notifyCustomDays,
+      notifyOverdueDaily:saved.notifyOverdueDaily!==undefined?!!saved.notifyOverdueDaily:DEFAULT_SETTINGS.notifyOverdueDaily
     };
   }catch{return {...DEFAULT_SETTINGS}}
 }
@@ -362,11 +413,11 @@ function renderNav(){
     b.innerHTML=`<span class="nav-icon">${icon}</span><span class="label">${label}</span>`;
     b.onclick=()=>switchTab(id);
     document.getElementById(i<5?'main-nav':'system-nav').appendChild(b);
-    if(id==='vu-viec'||id==='vu-an'){
+    if(MODULE_CONFIG[id]){
       const sub=document.createElement('div');
       sub.className='case-subnav';
       sub.id='case-subnav-'+id;
-      sub.innerHTML=[['them-moi','＋ Thêm mới'],['hien-hanh','◉ Hiện hành'],['tam-dinh-chi','◷ Tạm đình chỉ'],['ket-thuc','✓ Kết thúc']].map(([key,lbl])=>`<button type="button" data-case-module="${id}" data-case-view="${key}">${lbl}</button>`).join('');
+      sub.innerHTML=MODULE_CONFIG[id].views.map(([key,lbl])=>`<button type="button" data-case-module="${id}" data-case-view="${key}">${lbl}</button>`).join('');
       b.after(sub);
       sub.querySelectorAll('button').forEach(x=>x.onclick=()=>{currentModule=x.dataset.caseModule;currentCaseView=x.dataset.caseView;switchTab(currentModule,true)});
     }
@@ -376,8 +427,29 @@ function renderNav(){
 function safeReadArray(key){
   try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[]}catch{return []}
 }
-function dashboardGroups(){return [getModuleCases('vu-an'),getModuleCases('vu-viec'),safeReadArray(OTHER_KEY)]}
-function dashboardThresholds(){const s=getSettings();return [s.warnLawsuitDays,s.warnCaseDays,s.warnOtherDays]}
+function getModuleCases(module){
+  const cfg=MODULE_CONFIG[module];
+  return cfg?safeReadArray(cfg.key):[];
+}
+function getCases(){return getModuleCases(currentModule)}
+function saveModuleCases(module,a){
+  const cfg=MODULE_CONFIG[module];
+  if(cfg)localStorage.setItem(cfg.key,JSON.stringify(a));
+}
+function saveCases(a){saveModuleCases(currentModule,a)}
+
+function dashboardGroups(){
+  return [
+    getModuleCases('vu-an'),
+    getModuleCases('vu-viec'),
+    getModuleCases('ho-so-khac'),
+    getModuleCases('doi-tuong')
+  ];
+}
+function dashboardThresholds(){
+  const s=getSettings();
+  return [s.warnLawsuitDays,s.warnCaseDays,s.warnOtherDays,s.warnDetentionDays];
+}
 function dashboardAlerts(){
   const limits=dashboardThresholds();
   return dashboardGroups().map((group,i)=>group.filter(x=>x.status==='hien-hanh'&&validDate(x.date)&&daysLeft(x.date)<=limits[i]).sort((a,b)=>parseDate(a.date)-parseDate(b.date)));
@@ -387,25 +459,33 @@ function renderStats(){
   const cfg=[
     ['Tổng số vụ án','⚖','#315fe9','#edf2ff',`Cảnh báo ${limits[0]} ngày`],
     ['Tổng số vụ việc','▣','#d58b2a','#fff5e7',`Cảnh báo ${limits[1]} ngày`],
-    ['Tổng hồ sơ khác','▤','#7c58d6','#f3eeff',`Cảnh báo ${limits[2]} ngày`]
+    ['Tổng hồ sơ khác','▤','#7c58d6','#f3eeff',`Cảnh báo ${limits[2]} ngày`],
+    ['Đối tượng tạm giữ/giam','♙','#0e8a7d','#e8faf7',`Cảnh báo ${limits[3]} ngày`]
   ];
-  document.getElementById('stats').innerHTML=cfg.map(([label,icon,color,soft,warning],i)=>`<div class="stat" style="--accent:${color};--soft:${soft}"><div class="stat-top"><div><div class="stat-label">${label}</div><div class="stat-number">${groups[i].length}</div></div><div class="stat-icon">${icon}</div></div><div class="stat-bottom"><span>${warning}</span><b>${alerts[i].length} hồ sơ cảnh báo</b></div></div>`).join('');
+  document.getElementById('stats').innerHTML=cfg.map(([label,icon,color,soft,warning],i)=>`<div class="stat" style="--accent:${color};--soft:${soft}"><div class="stat-top"><div><div class="stat-label">${label}</div><div class="stat-number">${groups[i].length}</div></div><div class="stat-icon">${icon}</div></div><div class="stat-bottom"><span>${warning}</span><b>${alerts[i].length} cảnh báo</b></div></div>`).join('');
   renderBackupReminderBanner();
 }
 function renderTables(){
   const limits=dashboardThresholds();
-  const names=['Vụ án sắp đến hạn','Vụ việc sắp đến hạn','Hồ sơ khác sắp đến hạn'];
+  const names=['Vụ án sắp đến hạn','Vụ việc sắp đến hạn','Hồ sơ khác sắp đến hạn','Đối tượng sắp hết hạn tạm giữ / tạm giam'];
   const labels=limits.map(d=>`Cảnh báo ${d} ngày`);
-  const colors=[['#315fe9','#edf2ff'],['#d58b2a','#fff5e7'],['#7c58d6','#f3eeff']];
-  const icons=['⚖','▣','▤'];
+  const colors=[['#315fe9','#edf2ff'],['#d58b2a','#fff5e7'],['#7c58d6','#f3eeff'],['#0e8a7d','#e8faf7']];
+  const icons=['⚖','▣','▤','♙'];
+  const modules=['vu-an','vu-viec','ho-so-khac','doi-tuong'];
   const groups=dashboardAlerts();
   document.getElementById('tables').innerHTML=groups.map((group,i)=>{
-    const rows=group.map((r,j)=>`<tr class="data-row" data-search="${esc((r.code+' '+r.name+' '+(r.subject||'')).toLocaleLowerCase('vi'))}"><td>${j+1}</td><td><button class="case-code-link" data-dashboard-module="${i===0?'vu-an':i===1?'vu-viec':'ho-so-khac'}" data-dashboard-code="${esc(r.code)}">${esc(r.code)}</button></td><td>${esc(r.name)}</td><td>${esc(r.subject||'—')}</td><td><span class="deadline ${level(r.date,limits[i])}">◷ ${deadlineText(r.date)} · ${esc(r.date)}</span></td></tr>`).join('');
-    return `<section class="panel" style="--accent:${colors[i][0]};--soft:${colors[i][1]}"><div class="panel-head"><div class="panel-title"><span class="panel-symbol">${icons[i]}</span><div><h3>${names[i]}</h3><small>${labels[i]}</small></div></div><span class="count">${group.length} hồ sơ</span></div><div class="table-scroll"><table><thead><tr><th>STT</th><th>Mã vụ</th><th>Tên vụ</th><th>Đối tượng</th><th>Hạn xử lý</th></tr></thead><tbody>${rows}</tbody></table><div class="no-results">Không tìm thấy hồ sơ phù hợp.</div></div></section>`;
+    const mod=modules[i];
+    const col3Header=mod==='doi-tuong'?'Họ tên đối tượng':(mod==='ho-so-khac'?'Tên / Nội dung hồ sơ':'Tên vụ');
+    const col4Header=mod==='doi-tuong'?'Biện pháp / Vụ liên quan':(mod==='ho-so-khac'?'Cá nhân / Tổ chức':'Đối tượng');
+    const rows=group.map((r,j)=>{
+      const col4Val=mod==='doi-tuong'?((MEASURE_LABELS[r.measureType]||r.measureType||'—')+(r.caseCode?` · ${r.caseCode}`:'')):(r.subject||'—');
+      const searchStr=(r.code+' '+r.name+' '+(r.subject||'')+' '+(r.caseCode||'')+' '+(MEASURE_LABELS[r.measureType]||'')).toLocaleLowerCase('vi');
+      return `<tr class="data-row" data-search="${esc(searchStr)}"><td>${j+1}</td><td><button class="case-code-link" data-dashboard-module="${mod}" data-dashboard-code="${esc(r.code)}">${esc(r.code)}</button></td><td>${esc(r.name)}</td><td>${esc(col4Val)}</td><td><span class="deadline ${level(r.date,limits[i])}">◷ ${deadlineText(r.date)} · ${esc(r.date)}</span></td></tr>`;
+    }).join('');
+    return `<section class="panel" style="--accent:${colors[i][0]};--soft:${colors[i][1]}"><div class="panel-head"><div class="panel-title"><span class="panel-symbol">${icons[i]}</span><div><h3>${names[i]}</h3><small>${labels[i]}</small></div></div><span class="count">${group.length} hồ sơ</span></div><div class="table-scroll"><table><thead><tr><th>STT</th><th>Mã</th><th>${col3Header}</th><th>${col4Header}</th><th>Hạn xử lý</th></tr></thead><tbody>${rows}</tbody></table><div class="no-results">Không tìm thấy hồ sơ phù hợp.</div></div></section>`;
   }).join('');
-  document.getElementById('total-urgent').textContent=groups.flat().length+' hồ sơ đến hạn cảnh báo';
+  document.getElementById('total-urgent').textContent=groups.flat().length+' mục đến hạn cảnh báo';
   document.querySelectorAll('[data-dashboard-code]').forEach(b=>b.onclick=()=>{
-    if(b.dataset.dashboardModule==='ho-so-khac'){switchTab('ho-so-khac');return}
     currentModule=b.dataset.dashboardModule;
     switchTab(currentModule);
     showSavedCase(b.dataset.dashboardCode);
@@ -429,21 +509,17 @@ function filterRows(){
 }
 
 let currentModule='vu-viec';
-const moduleLabel=()=>currentModule==='vu-an'?'Vụ án':'Vụ việc';
-const currentStorageKey=()=>currentModule==='vu-an'?LAWSUIT_KEY:CASE_KEY;
-function getModuleCases(module){return safeReadArray(module==='vu-an'?LAWSUIT_KEY:CASE_KEY)}
-function getCases(){return getModuleCases(currentModule)}
-function saveCases(a){localStorage.setItem(currentStorageKey(),JSON.stringify(a))}
+const moduleLabel=(m=currentModule)=>MODULE_CONFIG[m]?.label||'Vụ việc';
 let currentCaseView='hien-hanh';
 let expandedModule=null;
 function syncSidebar(){
-  const expanded=expandedModule;
-  document.body.classList.toggle('case-mode',!!expanded);
-  document.body.classList.toggle('lawsuit-mode',expanded==='vu-an');
-  document.querySelectorAll('.case-subnav').forEach(el=>{el.style.display=el.id==='case-subnav-'+expanded?'block':'none'});
+  document.body.classList.toggle('case-mode',!!expandedModule);
+  document.querySelectorAll('.case-subnav').forEach(el=>{
+    el.classList.toggle('open',el.id==='case-subnav-'+expandedModule);
+  });
 }
 function switchTab(id,fromSubmenu=false){
-  const isModule=id==='vu-viec'||id==='vu-an';
+  const isModule=!!MODULE_CONFIG[id];
   const active=document.getElementById('tab-case')&&!document.getElementById('tab-case').classList.contains('hidden');
   const sameModule=isModule&&active&&currentModule===id;
   if(isModule){
@@ -480,52 +556,131 @@ function validDate(str){
   const dt=new Date(y,m-1,d);
   return y>=1900&&y<=9999&&dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d;
 }
+function getModuleWarnLimit(mod){
+  const s=getSettings();
+  return {
+    'vu-an':s.warnLawsuitDays,
+    'vu-viec':s.warnCaseDays,
+    'ho-so-khac':s.warnOtherDays,
+    'doi-tuong':s.warnDetentionDays
+  }[mod]||s.warnCaseDays;
+}
+function buildCaseReferenceDatalist(){
+  const items=[...getModuleCases('vu-an'),...getModuleCases('vu-viec')];
+  return items.map(x=>`<option value="${esc(x.code)}">${esc(x.code)} - ${esc(x.name)}</option>`).join('');
+}
+
 function openCaseView(view){
   currentCaseView=view;syncSidebar();
   document.querySelectorAll('[data-case-view]').forEach(x=>x.classList.toggle('selected',x.dataset.caseModule===currentModule&&x.dataset.caseView===view));
   const root=document.getElementById('tab-case');
   const s=getSettings();
+  const prefillOfficer=s.defaultOfficerInput&&s.officerName&&s.officerName!=='Cán bộ thụ lý'?s.officerName:'';
+
   if(view==='them-moi'){
-    const prefillOfficer=s.defaultOfficerInput&&s.officerName&&s.officerName!=='Cán bộ thụ lý'?s.officerName:'';
-    root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / THÊM MỚI</p><h1>Thêm mới ${moduleLabel().toLowerCase()}</h1><p>Nhập thông tin và lưu hồ sơ ${moduleLabel().toLowerCase()} vào thiết bị.</p></div></div>
-<section class="case-card"><h2>Thông tin vụ việc</h2><p class="intro">Các trường đánh dấu * là bắt buộc.</p>
-<div id="case-success" class="case-notice hidden" role="status"></div>
-<form id="case-form"><div class="case-grid">
-<div class="case-field"><label for="case-code">Mã vụ <span>*</span></label><input id="case-code" name="code" maxlength="80" placeholder="VD: VV-2026-064" required></div>
-<div class="case-field"><label for="case-decision">Quyết định phân công </label><input id="case-decision" name="decision" maxlength="500" placeholder="Số / ký hiệu quyết định"></div>
-<div class="case-field"><label for="case-date">Thời hạn <span>*</span></label><input id="case-date" name="date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" required></div>
-<div class="case-field wide"><label for="case-name">Tên vụ <span>*</span></label><input id="case-name" name="name" maxlength="500" placeholder="Nhập tên vụ việc" required></div>
-<div class="case-field"><label for="case-subject">Tên đối tượng </label><input id="case-subject" name="subject" maxlength="300" placeholder="Nhập tên đối tượng"></div>
-<div class="case-field"><label for="case-file-number">Số hồ sơ</label><input id="case-file-number" name="fileNumber" maxlength="120" placeholder="Nhập số hồ sơ"></div>
-<div class="case-field"><label for="case-officer">Cán bộ quản lý</label><input id="case-officer" name="officer" maxlength="200" placeholder="Nhập họ và tên cán bộ" value="${esc(prefillOfficer)}"></div>
-<div class="case-notes-actions"><div class="case-field"><label for="case-notes">Ghi chú</label><input id="case-notes" name="notes" maxlength="3000" placeholder="Nhập ghi chú (nếu có)"></div><div class="case-actions"><button type="reset" class="btn-light">Nhập lại</button><button type="submit" class="btn-primary">✓ Lưu hồ sơ</button></div></div>
-</div></form></section>`;
+    if(currentModule==='doi-tuong'){
+      root.innerHTML=`
+        <div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ĐỐI TƯỢNG / THÊM MỚI</p><h1>Thêm mới đối tượng tạm giữ / tạm giam</h1><p>Theo dõi chặt chẽ thời hạn áp dụng biện pháp ngăn chặn và tự động nhắc lịch.</p></div></div>
+        <section class="case-card"><h2>Thông tin đối tượng &amp; thời hạn</h2><p class="intro">Các trường đánh dấu * là bắt buộc.</p>
+        <div id="case-success" class="case-notice hidden" role="status"></div>
+        <form id="case-form"><div class="case-grid">
+          <div class="case-field"><label for="case-code">Mã / Số lệnh <span>*</span></label><input id="case-code" name="code" maxlength="80" placeholder="VD: DT-2026-001" required></div>
+          <div class="case-field"><label for="case-measure">Biện pháp ngăn chặn <span>*</span></label><select id="case-measure" name="measureType">${Object.entries(MEASURE_LABELS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
+          <div class="case-field"><label for="case-date">Ngày hết hạn <span>*</span></label><input id="case-date" name="date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" required></div>
+          <div class="case-field wide"><label for="case-name">Họ và tên đối tượng <span>*</span></label><input id="case-name" name="name" maxlength="300" placeholder="Nhập họ tên đầy đủ đối tượng" required></div>
+          <div class="case-field"><label for="case-birth">Năm sinh / Ngày sinh</label><input id="case-birth" name="birthYear" maxlength="20" placeholder="VD: 1995 hoặc 12/05/1995"></div>
+          <div class="case-field"><label for="case-idnum">Số CCCD / CMND</label><input id="case-idnum" name="idNumber" maxlength="40" placeholder="Nhập số căn cước"></div>
+          <div class="case-field"><label for="case-start-date">Ngày bắt đầu / Lệnh hiệu lực</label><input id="case-start-date" name="startDate" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"></div>
+          <div class="case-field"><label for="case-ref-code">Thuộc mã Vụ án / Vụ việc</label><input id="case-ref-code" name="caseCode" list="case-ref-list" maxlength="80" placeholder="Chọn hoặc nhập mã vụ"><datalist id="case-ref-list">${buildCaseReferenceDatalist()}</datalist></div>
+          <div class="case-field"><label for="case-detention">Nơi tạm giữ / tạm giam</label><input id="case-detention" name="detentionPlace" maxlength="250" placeholder="Nhà tạm giữ / Trại tạm giam"></div>
+          <div class="case-field"><label for="case-officer">Cán bộ quản lý</label><input id="case-officer" name="officer" maxlength="200" placeholder="Nhập họ và tên cán bộ" value="${esc(prefillOfficer)}"></div>
+          <div class="case-notes-actions"><div class="case-field"><label for="case-notes">Ghi chú / Tội danh / Lịch sử gia hạn</label><input id="case-notes" name="notes" maxlength="3000" placeholder="Nhập ghi chú (nếu có)"></div><div class="case-actions"><button type="reset" class="btn-light">Nhập lại</button><button type="submit" class="btn-primary">✓ Lưu đối tượng</button></div></div>
+        </div></form></section>`;
+      const startInput=document.getElementById('case-start-date');
+      startInput.addEventListener('input',()=>{startInput.value=normalizeDate(startInput.value);startInput.setCustomValidity('')});
+    }else if(currentModule==='ho-so-khac'){
+      root.innerHTML=`
+        <div class="case-hero"><div><p class="eyebrow">QUẢN LÝ HỒ SƠ KHÁC / THÊM MỚI</p><h1>Thêm mới hồ sơ khác</h1><p>Quản lý tin báo, kiến nghị, hồ sơ xác minh, ủy thác và các công việc theo thời hạn.</p></div></div>
+        <section class="case-card"><h2>Thông tin hồ sơ</h2><p class="intro">Các trường đánh dấu * là bắt buộc.</p>
+        <div id="case-success" class="case-notice hidden" role="status"></div>
+        <form id="case-form"><div class="case-grid">
+          <div class="case-field"><label for="case-code">Mã hồ sơ <span>*</span></label><input id="case-code" name="code" maxlength="80" placeholder="VD: HSK-2026-001" required></div>
+          <div class="case-field"><label for="case-category">Phân loại hồ sơ</label><select id="case-category" name="category">${OTHER_CATEGORIES.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></div>
+          <div class="case-field"><label for="case-date">Thời hạn <span>*</span></label><input id="case-date" name="date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" required></div>
+          <div class="case-field wide"><label for="case-name">Tên / Nội dung hồ sơ <span>*</span></label><input id="case-name" name="name" maxlength="500" placeholder="Nhập tên hoặc trích yếu nội dung hồ sơ" required></div>
+          <div class="case-field"><label for="case-subject">Cá nhân / Tổ chức liên quan</label><input id="case-subject" name="subject" maxlength="300" placeholder="Nhập tên cá nhân, đơn vị"></div>
+          <div class="case-field"><label for="case-file-number">Số hồ sơ / Công văn</label><input id="case-file-number" name="fileNumber" maxlength="120" placeholder="Nhập số hồ sơ"></div>
+          <div class="case-field"><label for="case-officer">Cán bộ quản lý</label><input id="case-officer" name="officer" maxlength="200" placeholder="Nhập họ và tên cán bộ" value="${esc(prefillOfficer)}"></div>
+          <div class="case-notes-actions"><div class="case-field"><label for="case-notes">Ghi chú</label><input id="case-notes" name="notes" maxlength="3000" placeholder="Nhập ghi chú (nếu có)"></div><div class="case-actions"><button type="reset" class="btn-light">Nhập lại</button><button type="submit" class="btn-primary">✓ Lưu hồ sơ</button></div></div>
+        </div></form></section>`;
+    }else{
+      root.innerHTML=`
+        <div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / THÊM MỚI</p><h1>Thêm mới ${moduleLabel().toLowerCase()}</h1><p>Nhập thông tin và lưu hồ sơ ${moduleLabel().toLowerCase()} vào thiết bị.</p></div></div>
+        <section class="case-card"><h2>Thông tin vụ việc</h2><p class="intro">Các trường đánh dấu * là bắt buộc.</p>
+        <div id="case-success" class="case-notice hidden" role="status"></div>
+        <form id="case-form"><div class="case-grid">
+          <div class="case-field"><label for="case-code">Mã vụ <span>*</span></label><input id="case-code" name="code" maxlength="80" placeholder="VD: VV-2026-064" required></div>
+          <div class="case-field"><label for="case-decision">Quyết định phân công </label><input id="case-decision" name="decision" maxlength="500" placeholder="Số / ký hiệu quyết định"></div>
+          <div class="case-field"><label for="case-date">Thời hạn <span>*</span></label><input id="case-date" name="date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" required></div>
+          <div class="case-field wide"><label for="case-name">Tên vụ <span>*</span></label><input id="case-name" name="name" maxlength="500" placeholder="Nhập tên vụ việc" required></div>
+          <div class="case-field"><label for="case-subject">Tên đối tượng </label><input id="case-subject" name="subject" maxlength="300" placeholder="Nhập tên đối tượng"></div>
+          <div class="case-field"><label for="case-file-number">Số hồ sơ</label><input id="case-file-number" name="fileNumber" maxlength="120" placeholder="Nhập số hồ sơ"></div>
+          <div class="case-field"><label for="case-officer">Cán bộ quản lý</label><input id="case-officer" name="officer" maxlength="200" placeholder="Nhập họ và tên cán bộ" value="${esc(prefillOfficer)}"></div>
+          <div class="case-notes-actions"><div class="case-field"><label for="case-notes">Ghi chú</label><input id="case-notes" name="notes" maxlength="3000" placeholder="Nhập ghi chú (nếu có)"></div><div class="case-actions"><button type="reset" class="btn-light">Nhập lại</button><button type="submit" class="btn-primary">✓ Lưu hồ sơ</button></div></div>
+        </div></form></section>`;
+    }
     const input=document.getElementById('case-date');
     input.addEventListener('input',()=>{input.value=normalizeDate(input.value);input.setCustomValidity('')});
-    document.getElementById('case-form').addEventListener('submit',e=>{
+    document.getElementById('case-form').addEventListener('submit',async e=>{
       e.preventDefault();const form=e.currentTarget;
       const item=Object.fromEntries(new FormData(form).entries());
       for(const k of Object.keys(item))item[k]=item[k].trim();
       if(!validDate(item.date)){input.setCustomValidity('Ngày không hợp lệ. Vui lòng nhập đúng dd/mm/yyyy.');input.reportValidity();return}
+      const startEl=document.getElementById('case-start-date');
+      if(startEl&&item.startDate&&!validDate(item.startDate)){startEl.setCustomValidity('Ngày bắt đầu không hợp lệ (dd/mm/yyyy).');startEl.reportValidity();return}
       const cases=getCases();
       if(cases.some(x=>x.code.toLocaleLowerCase('vi')===item.code.toLocaleLowerCase('vi'))){
-        const el=document.getElementById('case-code');el.setCustomValidity('Mã vụ đã tồn tại.');el.reportValidity();el.addEventListener('input',()=>el.setCustomValidity(''),{once:true});return;
+        const el=document.getElementById('case-code');el.setCustomValidity('Mã đã tồn tại.');el.reportValidity();el.addEventListener('input',()=>el.setCustomValidity(''),{once:true});return;
       }
-      item.status='hien-hanh';item.createdAt=new Date().toISOString();cases.unshift(item);
+      item.status='hien-hanh';item.result='hien-hanh';item.createdAt=new Date().toISOString();cases.unshift(item);
       try{saveCases(cases)}catch{alert('Không lưu được dữ liệu trên thiết bị này. Hãy kiểm tra dung lượng lưu trữ.');return}
-      renderStats();renderTables();form.reset();
+      renderStats();renderTables();
+      await syncDeadlineNotifications();
+      form.reset();
       if(prefillOfficer)document.getElementById('case-officer').value=prefillOfficer;
-      const note=document.getElementById('case-success');note.textContent='Đã lưu hồ sơ '+item.code+'. Bạn có thể xem tại mục Hiện hành.';note.classList.remove('hidden');note.scrollIntoView({behavior:'smooth',block:'nearest'});
-    });return;
+      const note=document.getElementById('case-success');
+      note.textContent=`Đã lưu ${item.code} và tự động cập nhật lịch thông báo thời hạn.`;
+      note.classList.remove('hidden');note.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+    return;
   }
-  const labels={'hien-hanh':'Hiện hành','tam-dinh-chi':'Tạm đình chỉ','ket-thuc':'Kết thúc'};
+
+  const viewMap=Object.fromEntries(MODULE_CONFIG[currentModule].views);
+  const viewTitle=(viewMap[view]||'Hiện hành').replace(/^[^\p{L}\p{N}]+\s*/u,'');
   const cases=getCases().filter(x=>x.status===view);
-  const warnLimit=currentModule==='vu-an'?s.warnLawsuitDays:s.warnCaseDays;
-  root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / ${labels[view].toUpperCase()}</p><h1>${moduleLabel()} ${labels[view].toLowerCase()}</h1><p>Danh sách hồ sơ đã lưu trên thiết bị này.</p></div><button class="btn-primary" id="case-export">Kết xuất</button></div><div class="case-card"><div class="case-list-tools"><input id="case-filter" placeholder="⌕  Tìm mã vụ, tên vụ, đối tượng..." aria-label="Tìm kiếm vụ việc"><span class="count">${cases.length} hồ sơ</span></div><div class="table-scroll"><table class="case-table"><thead><tr><th>STT</th><th>Mã vụ</th><th>Tên vụ</th><th>Đối tượng</th><th>Hạn xử lý</th><th>Số hồ sơ</th><th>Thao tác</th></tr></thead><tbody id="case-rows"></tbody></table></div><div class="case-empty hidden" id="case-empty">Chưa có hồ sơ phù hợp.</div></div>`;
+  const warnLimit=getModuleWarnLimit(currentModule);
+  const headers=currentModule==='doi-tuong'
+    ?'<th>STT</th><th>Mã / Số lệnh</th><th>Họ tên đối tượng</th><th>Biện pháp &amp; Vụ</th><th>Hạn tạm giữ/giam</th><th>Nơi giam giữ</th><th>Thao tác</th>'
+    :(currentModule==='ho-so-khac'
+      ?'<th>STT</th><th>Mã hồ sơ</th><th>Tên / Nội dung</th><th>Phân loại</th><th>Hạn xử lý</th><th>Số hồ sơ</th><th>Thao tác</th>'
+      :'<th>STT</th><th>Mã vụ</th><th>Tên vụ</th><th>Đối tượng</th><th>Hạn xử lý</th><th>Số hồ sơ</th><th>Thao tác</th>');
+
+  root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / ${viewTitle.toUpperCase()}</p><h1>${moduleLabel()} - ${viewTitle}</h1><p>Danh sách đã lưu trên thiết bị này.</p></div><button class="btn-primary" id="case-export">Kết xuất</button></div><div class="case-card"><div class="case-list-tools"><input id="case-filter" placeholder="⌕  Tìm kiếm theo mã, tên, đối tượng..." aria-label="Tìm kiếm"><span class="count">${cases.length} mục</span></div><div class="table-scroll"><table class="case-table"><thead><tr>${headers}</tr></thead><tbody id="case-rows"></tbody></table></div><div class="case-empty hidden" id="case-empty">Chưa có dữ liệu phù hợp.</div></div>`;
   document.getElementById('case-export').onclick=()=>printCaseList(view,document.getElementById('case-filter').value);
+
   function draw(q=''){
-    const found=cases.filter(x=>(x.code+' '+x.name+' '+(x.subject||'')).toLocaleLowerCase('vi').includes(q.toLocaleLowerCase('vi')));
-    document.getElementById('case-rows').innerHTML=found.map((x,i)=>`<tr><td>${i+1}</td><td><button type="button" class="case-code-link" data-show="${esc(x.code)}">${esc(x.code)}</button></td><td>${esc(x.name)}</td><td>${esc(x.subject||'')}</td><td>${view==='hien-hanh'&&validDate(x.date)?`<span class="deadline ${level(x.date,warnLimit)}">${esc(x.date)}</span>`:''}</td><td>${esc(x.fileNumber||'—')}</td><td><div class="case-action-icons"><button type="button" class="case-icon-btn" title="Cập nhật diễn biến" aria-label="Cập nhật diễn biến" data-update="${esc(x.code)}">✎</button><button type="button" class="case-icon-btn delete" title="Xóa" aria-label="Xóa" data-delete="${esc(x.code)}">✕</button></div></td></tr>`).join('');
+    const ql=q.toLocaleLowerCase('vi');
+    const found=cases.filter(x=>(x.code+' '+x.name+' '+(x.subject||'')+' '+(x.category||'')+' '+(x.caseCode||'')+' '+(x.detentionPlace||'')+' '+(MEASURE_LABELS[x.measureType]||'')).toLocaleLowerCase('vi').includes(ql));
+    document.getElementById('case-rows').innerHTML=found.map((x,i)=>{
+      const col4=currentModule==='doi-tuong'
+        ?`<span class="case-badge">${esc(MEASURE_LABELS[x.measureType]||x.measureType||'Tạm giữ')}</span>${x.caseCode?`<div style="font-size:11px;color:#74829b;margin-top:3px">Vụ: ${esc(x.caseCode)}</div>`:''}`
+        :(currentModule==='ho-so-khac'?esc(x.category||'—'):esc(x.subject||'—'));
+      const col6=currentModule==='doi-tuong'?esc(x.detentionPlace||'—'):esc(x.fileNumber||'—');
+      const deadlineBadge=view==='hien-hanh'&&validDate(x.date)
+        ?`<span class="deadline ${level(x.date,warnLimit)}">${esc(x.date)} · ${deadlineText(x.date)}</span>`
+        :(validDate(x.date)?esc(x.date):'—');
+      return `<tr><td>${i+1}</td><td><button type="button" class="case-code-link" data-show="${esc(x.code)}">${esc(x.code)}</button></td><td>${esc(x.name)}</td><td>${col4}</td><td>${deadlineBadge}</td><td>${col6}</td><td><div class="case-action-icons"><button type="button" class="case-icon-btn" title="Cập nhật diễn biến" aria-label="Cập nhật diễn biến" data-update="${esc(x.code)}">✎</button><button type="button" class="case-icon-btn delete" title="Xóa" aria-label="Xóa" data-delete="${esc(x.code)}">✕</button></div></td></tr>`;
+    }).join('');
     document.getElementById('case-empty').classList.toggle('hidden',found.length!==0);
     document.querySelectorAll('[data-show]').forEach(btn=>btn.onclick=()=>showSavedCase(btn.dataset.show));
     document.querySelectorAll('[data-update]').forEach(btn=>btn.onclick=()=>updateCaseProgress(btn.dataset.update));
@@ -537,45 +692,55 @@ function openCaseView(view){
 
 function getTrash(){return safeReadArray(TRASH_KEY)}
 function saveTrash(a){localStorage.setItem(TRASH_KEY,JSON.stringify(a))}
-function deleteSavedCase(code){
-  if(getSettings().confirmDelete&&!confirm('Chuyển hồ sơ '+code+' vào Thùng rác?'))return;
+async function deleteSavedCase(code){
+  if(getSettings().confirmDelete&&!confirm('Chuyển '+code+' vào Thùng rác?'))return;
   const module=currentModule,all=getModuleCases(module),record=all.find(x=>x.code===code);if(!record)return;
   const originalTrash=localStorage.getItem(TRASH_KEY);
   const item={...record,trashType:module,trashId:'trash-'+Date.now()+'-'+Math.random().toString(36).slice(2),deletedAt:new Date().toISOString()};
   try{
     saveTrash([item,...getTrash()]);
-    localStorage.setItem(module==='vu-an'?LAWSUIT_KEY:CASE_KEY,JSON.stringify(all.filter(x=>x.code!==code)));
+    saveModuleCases(module,all.filter(x=>x.code!==code));
   }catch(e){
     if(originalTrash===null)localStorage.removeItem(TRASH_KEY);else localStorage.setItem(TRASH_KEY,originalTrash);
-    alert('Không thể chuyển hồ sơ vào Thùng rác.');return;
+    alert('Không thể chuyển mục này vào Thùng rác.');return;
   }
   openCaseView(currentCaseView);
   refreshDashboardSafely();
+  await syncDeadlineNotifications();
 }
 function refreshDashboardSafely(){try{renderStats();renderTables()}catch(e){console.error('Lỗi cập nhật tổng quan:',e)}}
-function restoreTrash(id){
+async function restoreTrash(id){
   const trash=getTrash(),x=trash.find(r=>r.trashId===id);if(!x)return;
-  if(x.trashType!=='vu-viec'&&x.trashType!=='vu-an'){alert('Chưa có dữ liệu lưu trữ cho phân hệ này.');return}
-  const key=x.trashType==='vu-an'?LAWSUIT_KEY:CASE_KEY,cases=getModuleCases(x.trashType);
-  if(cases.some(r=>r.code===x.code)){alert('Mã vụ đã tồn tại, không thể khôi phục.');return}
+  if(!MODULE_CONFIG[x.trashType]){alert('Không xác định được phân hệ lưu trữ.');return}
+  const cases=getModuleCases(x.trashType);
+  if(cases.some(r=>r.code===x.code)){alert('Mã đã tồn tại trong danh sách, không thể khôi phục.');return}
   const {trashType,trashId,deletedAt,...record}=x;
   try{
-    localStorage.setItem(key,JSON.stringify([record,...cases]));
+    saveModuleCases(x.trashType,[record,...cases]);
     saveTrash(trash.filter(r=>r.trashId!==id));
-  }catch(e){try{localStorage.setItem(key,JSON.stringify(cases))}catch(_){}alert('Không thể khôi phục hồ sơ.');return}
+  }catch(e){
+    try{saveModuleCases(x.trashType,cases)}catch(_){}
+    alert('Không thể khôi phục.');return;
+  }
   renderTrash();refreshDashboardSafely();
+  await syncDeadlineNotifications();
 }
 function removeTrash(id){
-  if(!confirm('Xóa vĩnh viễn hồ sơ này? Không thể khôi phục sau khi xóa.'))return;
-  try{saveTrash(getTrash().filter(r=>r.trashId!==id));renderTrash()}catch{alert('Không thể xóa hồ sơ.')}
+  if(!confirm('Xóa vĩnh viễn mục này? Không thể khôi phục sau khi xóa.'))return;
+  try{saveTrash(getTrash().filter(r=>r.trashId!==id));renderTrash()}catch{alert('Không thể xóa.')}
 }
 function renderTrash(){
   const root=document.getElementById('tab-trash'),s=getSettings();
-  const groups=[['vu-an','Vụ án',s.warnLawsuitDays],['vu-viec','Vụ việc',s.warnCaseDays],['ho-so-khac','Hồ sơ khác',s.warnOtherDays]];
+  const groups=[
+    ['vu-an','Vụ án',s.warnLawsuitDays],
+    ['vu-viec','Vụ việc',s.warnCaseDays],
+    ['ho-so-khac','Hồ sơ khác',s.warnOtherDays],
+    ['doi-tuong','Đối tượng tạm giữ / tạm giam',s.warnDetentionDays]
+  ];
   const trash=getTrash();
   root.innerHTML='<div class="case-hero"><div><p class="eyebrow">HỆ THỐNG / THÙNG RÁC</p><h1>Thùng rác</h1></div></div>'+groups.map(([key,title,limit])=>{
     const rows=trash.filter(x=>x.trashType===key);
-    return '<section class="panel trash-panel"><div class="panel-head"><div class="panel-title"><h3>'+title+'</h3></div><span class="count">'+rows.length+' hồ sơ</span></div><div class="table-scroll"><table><thead><tr><th>STT</th><th>Mã vụ</th><th>Tên vụ</th><th>Đối tượng</th><th>Hạn xử lý</th><th>Số hồ sơ</th><th>Thao tác</th></tr></thead><tbody>'+rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.subject||'—')+'</td><td><span class="deadline '+level(x.date,limit)+'">'+esc(x.date)+'</span></td><td>'+esc(x.fileNumber||'—')+'</td><td><div class="case-action-icons"><button class="case-icon-btn" title="Khôi phục" aria-label="Khôi phục" data-restore="'+esc(x.trashId)+'">↶</button><button class="case-icon-btn delete" title="Xóa vĩnh viễn" aria-label="Xóa vĩnh viễn" data-permanent="'+esc(x.trashId)+'">✕</button></div></td></tr>').join('')+'</tbody></table>'+(rows.length?'':'<div class="case-empty">Chưa có hồ sơ bị xóa.</div>')+'</div></section>';
+    return '<section class="panel trash-panel"><div class="panel-head"><div class="panel-title"><h3>'+title+'</h3></div><span class="count">'+rows.length+' mục</span></div><div class="table-scroll"><table><thead><tr><th>STT</th><th>Mã</th><th>Tên / Nội dung</th><th>Thông tin liên quan</th><th>Hạn xử lý</th><th>Số hồ sơ / Nơi giam</th><th>Thao tác</th></tr></thead><tbody>'+rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(key==='doi-tuong'?(MEASURE_LABELS[x.measureType]||x.measureType||'—'):(x.subject||x.category||'—'))+'</td><td>'+(validDate(x.date)?'<span class="deadline '+level(x.date,limit)+'">'+esc(x.date)+'</span>':'—')+'</td><td>'+esc(x.fileNumber||x.detentionPlace||'—')+'</td><td><div class="case-action-icons"><button class="case-icon-btn" title="Khôi phục" aria-label="Khôi phục" data-restore="'+esc(x.trashId)+'">↶</button><button class="case-icon-btn delete" title="Xóa vĩnh viễn" aria-label="Xóa vĩnh viễn" data-permanent="'+esc(x.trashId)+'">✕</button></div></td></tr>').join('')+'</tbody></table>'+(rows.length?'':'<div class="case-empty">Chưa có mục nào bị xóa.</div>')+'</div></section>';
   }).join('');
   root.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>restoreTrash(b.dataset.restore));
   root.querySelectorAll('[data-permanent]').forEach(b=>b.onclick=()=>removeTrash(b.dataset.permanent));
@@ -584,7 +749,62 @@ function renderTrash(){
 function updateCaseProgress(code){
   const x=getCases().find(r=>r.code===code);if(!x)return;
   const root=document.getElementById('tab-case');
-  root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / CẬP NHẬT DIỄN BIẾN</p><h1>Cập nhật diễn biến</h1></div></div>
+
+  if(currentModule==='doi-tuong'){
+    root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ĐỐI TƯỢNG / CẬP NHẬT DIỄN BIẾN</p><h1>Cập nhật biện pháp &amp; thời hạn</h1></div></div>
+<section class="case-card case-info-compact"><h2>Thông tin đối tượng</h2><div class="case-grid">
+<div class="case-field"><label>Mã / Số lệnh</label><div class="case-readonly">${esc(x.code)}</div></div>
+<div class="case-field"><label>Hạn hiện tại</label><div class="case-readonly">${x.status==='hien-hanh'?esc(x.date):'Đã kết thúc'}</div></div>
+<div class="case-field wide"><label>Họ và tên đối tượng</label><div class="case-readonly">${esc(x.name)}</div></div>
+</div></section>
+<section class="case-card case-progress-compact case-progress-aligned"><h2>Gia hạn / Thay đổi biện pháp ngăn chặn</h2><form id="progress-form"><div class="case-grid">
+<div class="case-field"><label for="progress-code">Mã / Số lệnh</label><input id="progress-code" name="code" required maxlength="80" value="${esc(x.code)}"></div>
+<div class="case-field"><label for="progress-measure">Biện pháp ngăn chặn</label><select id="progress-measure" name="measureType">${Object.entries(MEASURE_LABELS).map(([k,v])=>`<option value="${k}" ${x.measureType===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div>
+<div class="case-field"><label for="progress-date">Ngày hết hạn mới</label><input id="progress-date" name="date" required maxlength="10" inputmode="numeric" value="${esc(x.date)}"></div>
+<div class="case-field wide"><label for="progress-name">Họ và tên đối tượng</label><input id="progress-name" name="name" required maxlength="300" value="${esc(x.name)}"></div>
+<div class="case-field"><label for="progress-birth">Năm sinh / Ngày sinh</label><input id="progress-birth" name="birthYear" maxlength="20" value="${esc(x.birthYear||'')}"></div>
+<div class="case-field"><label for="progress-idnum">Số CCCD / CMND</label><input id="progress-idnum" name="idNumber" maxlength="40" value="${esc(x.idNumber||'')}"></div>
+<div class="case-field"><label for="progress-start-date">Ngày bắt đầu hiệu lực</label><input id="progress-start-date" name="startDate" maxlength="10" inputmode="numeric" value="${esc(x.startDate||'')}"></div>
+<div class="case-field"><label for="progress-ref-code">Thuộc mã Vụ án / Vụ việc</label><input id="progress-ref-code" name="caseCode" list="case-ref-list" maxlength="80" value="${esc(x.caseCode||'')}"><datalist id="case-ref-list">${buildCaseReferenceDatalist()}</datalist></div>
+<div class="case-field"><label for="progress-detention">Nơi tạm giữ / tạm giam</label><input id="progress-detention" name="detentionPlace" maxlength="250" value="${esc(x.detentionPlace||'')}"></div>
+<div class="case-field"><label for="progress-officer">Cán bộ quản lý</label><input id="progress-officer" name="officer" maxlength="200" value="${esc(x.officer||'')}"></div>
+<div class="case-field"><label for="progress-notes">Ghi chú / Diễn biến</label><input id="progress-notes" name="notes" maxlength="2000" value="${esc(x.notes||'')}"></div>
+<div class="case-field"><label for="progress-result">Trạng thái xử lý</label><select id="progress-result" name="result">
+<option value="hien-hanh" ${x.status==='hien-hanh'?'selected':''}>Đang theo dõi (Tiếp tục / Gia hạn)</option>
+<option value="tra-tu-do" ${x.result==='tra-tu-do'?'selected':''}>Đã trả tự do / Hủy bỏ biện pháp</option>
+<option value="chuyen-co-quan" ${x.result==='chuyen-co-quan'?'selected':''}>Chuyển cơ quan / Trại khác</option>
+<option value="ket-thuc-khac" ${x.result==='ket-thuc-khac'?'selected':''}>Chuyển giai đoạn / Kết thúc theo dõi</option>
+</select></div>
+<div class="case-field"><label for="progress-resolution-number">Số lệnh / Quyết định liên quan</label><input id="progress-resolution-number" name="resolutionNumber" maxlength="200" value="${esc(x.resolutionNumber||'')}"></div>
+</div><div class="case-actions"><button type="button" class="btn-light" id="progress-back">Quay lại</button><button class="btn-primary" type="submit">Lưu cập nhật</button></div></form></section>`;
+    const startInput=document.getElementById('progress-start-date');
+    startInput.oninput=()=>{startInput.value=normalizeDate(startInput.value);startInput.setCustomValidity('')};
+  }else if(currentModule==='ho-so-khac'){
+    root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ HỒ SƠ KHÁC / CẬP NHẬT DIỄN BIẾN</p><h1>Cập nhật tiến độ hồ sơ</h1></div></div>
+<section class="case-card case-info-compact"><h2>Thông tin hồ sơ</h2><div class="case-grid">
+<div class="case-field"><label>Mã hồ sơ</label><div class="case-readonly">${esc(x.code)}</div></div>
+<div class="case-field"><label>Hạn xử lý</label><div class="case-readonly">${x.status==='hien-hanh'?esc(x.date):''}</div></div>
+<div class="case-field wide"><label>Tên / Nội dung hồ sơ</label><div class="case-readonly">${esc(x.name)}</div></div>
+</div></section>
+<section class="case-card case-progress-compact case-progress-aligned"><h2>Điều chỉnh và bổ sung thông tin</h2><form id="progress-form"><div class="case-grid">
+<div class="case-field"><label for="progress-code">Mã hồ sơ</label><input id="progress-code" name="code" required maxlength="80" value="${esc(x.code)}"></div>
+<div class="case-field"><label for="progress-category">Phân loại hồ sơ</label><select id="progress-category" name="category">${OTHER_CATEGORIES.map(c=>`<option value="${esc(c)}" ${x.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+<div class="case-field"><label for="progress-date">Thời hạn</label><input id="progress-date" name="date" required maxlength="10" inputmode="numeric" value="${esc(x.date)}"></div>
+<div class="case-field wide"><label for="progress-name">Tên / Nội dung hồ sơ</label><input id="progress-name" name="name" required maxlength="500" value="${esc(x.name)}"></div>
+<div class="case-field"><label for="progress-subject">Cá nhân / Tổ chức liên quan</label><input id="progress-subject" name="subject" maxlength="300" value="${esc(x.subject||'')}"></div>
+<div class="case-field"><label for="progress-number">Số hồ sơ / Công văn</label><input id="progress-number" name="fileNumber" maxlength="120" value="${esc(x.fileNumber||'')}"></div>
+<div class="case-field"><label for="progress-officer">Cán bộ quản lý</label><input id="progress-officer" name="officer" maxlength="200" value="${esc(x.officer||'')}"></div>
+<div class="case-field"><label for="progress-notes">Ghi chú</label><input id="progress-notes" name="notes" maxlength="2000" value="${esc(x.notes||'')}"></div>
+<div class="case-field"><label for="progress-result">Kết quả xử lý</label><select id="progress-result" name="result">
+<option value="hien-hanh" ${x.status==='hien-hanh'?'selected':''}>Đang xử lý</option>
+<option value="tam-dinh-chi" ${x.status==='tam-dinh-chi'?'selected':''}>Tạm dừng / Chờ kết quả</option>
+<option value="hoan-thanh" ${x.result==='hoan-thanh'?'selected':''}>Đã hoàn thành</option>
+<option value="chuyen-xu-ly" ${x.result==='chuyen-xu-ly'?'selected':''}>Chuyển cơ quan / đơn vị khác</option>
+</select></div>
+<div class="case-field"><label for="progress-resolution-number">Số văn bản / Quyết định</label><input id="progress-resolution-number" name="resolutionNumber" maxlength="200" value="${esc(x.resolutionNumber||'')}"></div>
+</div><div class="case-actions"><button type="button" class="btn-light" id="progress-back">Quay lại</button><button class="btn-primary" type="submit">Lưu cập nhật</button></div></form></section>`;
+  }else{
+    root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / CẬP NHẬT DIỄN BIẾN</p><h1>Cập nhật diễn biến</h1></div></div>
 <section class="case-card case-info-compact"><h2>Thông tin vụ việc</h2><div class="case-grid">
 <div class="case-field"><label>Mã vụ</label><div class="case-readonly">${esc(x.code)}</div></div>
 <div class="case-field"><label>Hạn xử lý</label><div class="case-readonly">${x.status==='hien-hanh'?esc(x.date):''}</div></div>
@@ -605,23 +825,36 @@ function updateCaseProgress(code){
 <option value="khoi-to" ${x.result==='khoi-to'?'selected':''}>Khởi tố vụ án</option>
 <option value="khong-khoi-to" ${x.result==='khong-khoi-to'?'selected':''}>Không khởi tố vụ án</option>
 </select></div><div class="case-field"><label for="progress-resolution-number" id="progress-resolution-label">Số quyết định</label><input id="progress-resolution-number" name="resolutionNumber" maxlength="200" value="${esc(x.resolutionNumber||'')}"></div></div><div class="case-actions"><button type="button" class="btn-light" id="progress-back">Quay lại</button><button class="btn-primary" type="submit">Lưu cập nhật</button></div></form></section>`;
-  const resultSelect=document.getElementById('progress-result');
-  const resolutionLabel=document.getElementById('progress-resolution-label');
-  function updateResolutionLabel(){
-    resolutionLabel.textContent={'tam-dinh-chi':'Số quyết định tạm đình chỉ','khoi-to':'Số quyết định khởi tố vụ án','khong-khoi-to':'Số quyết định không khởi tố'}[resultSelect.value]||'Số quyết định';
+    const resultSelect=document.getElementById('progress-result');
+    const resolutionLabel=document.getElementById('progress-resolution-label');
+    function updateResolutionLabel(){
+      resolutionLabel.textContent={'tam-dinh-chi':'Số quyết định tạm đình chỉ','khoi-to':'Số quyết định khởi tố vụ án','khong-khoi-to':'Số quyết định không khởi tố'}[resultSelect.value]||'Số quyết định';
+    }
+    resultSelect.addEventListener('change',updateResolutionLabel);
+    updateResolutionLabel();
   }
-  resultSelect.addEventListener('change',updateResolutionLabel);
-  updateResolutionLabel();
+
   document.getElementById('progress-back').onclick=()=>openCaseView(currentCaseView);
-  const date=document.getElementById('progress-date');date.oninput=()=>{date.value=normalizeDate(date.value);date.setCustomValidity('')};
-  document.getElementById('progress-form').onsubmit=e=>{
+  const date=document.getElementById('progress-date');
+  date.oninput=()=>{date.value=normalizeDate(date.value);date.setCustomValidity('')};
+
+  document.getElementById('progress-form').onsubmit=async e=>{
     e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget).entries());
     Object.keys(values).forEach(k=>values[k]=values[k].trim());
     if(!validDate(values.date)){date.setCustomValidity('Ngày không hợp lệ');date.reportValidity();return}
+    const startEl=document.getElementById('progress-start-date');
+    if(startEl&&values.startDate&&!validDate(values.startDate)){startEl.setCustomValidity('Ngày bắt đầu không hợp lệ');startEl.reportValidity();return}
     const all=getCases();const idx=all.findIndex(r=>r.code===code);if(idx<0)return;
-    if(all.some((r,i)=>i!==idx&&r.code.toLocaleLowerCase('vi')===values.code.toLocaleLowerCase('vi'))){alert('Mã vụ đã tồn tại');return}
+    if(all.some((r,i)=>i!==idx&&r.code.toLocaleLowerCase('vi')===values.code.toLocaleLowerCase('vi'))){alert('Mã đã tồn tại');return}
     const result=values.result;
-    const status=result==='khoi-to'||result==='khong-khoi-to'?'ket-thuc':result;
+    let status='hien-hanh';
+    if(currentModule==='doi-tuong'){
+      status=result==='hien-hanh'?'hien-hanh':'ket-thuc';
+    }else if(currentModule==='ho-so-khac'){
+      status=(result==='hoan-thanh'||result==='chuyen-xu-ly')?'ket-thuc':result;
+    }else{
+      status=(result==='khoi-to'||result==='khong-khoi-to')?'ket-thuc':result;
+    }
     if(currentModule==='vu-viec'&&result==='khoi-to'){
       const lawsuits=getModuleCases('vu-an');
       const linkId=all[idx].linkedLawsuitId||('from-vuviec:'+all[idx].createdAt+':'+code);
@@ -631,36 +864,262 @@ function updateCaseProgress(code){
       else if(lawsuits.some(r=>r.code.toLocaleLowerCase('vi')===values.code.toLocaleLowerCase('vi'))){
         alert('Mã vụ đã tồn tại trong danh sách Vụ án. Vui lòng kiểm tra trước khi khởi tố.');return;
       }else lawsuits.unshift(lawsuit);
-      try{localStorage.setItem(LAWSUIT_KEY,JSON.stringify(lawsuits))}catch{alert('Không thể lưu vụ án mới.');return}
+      try{saveModuleCases('vu-an',lawsuits)}catch{alert('Không thể lưu vụ án mới.');return}
       values.linkedLawsuitId=linkId;
     }
     all[idx]={...all[idx],...values,status,result};
     try{saveCases(all)}catch{alert('Không lưu được dữ liệu');return}
     openCaseView(status);refreshDashboardSafely();
+    await syncDeadlineNotifications();
   };
 }
 
 function printCaseList(view,search=''){
-  const labels={'hien-hanh':'Hiện hành','tam-dinh-chi':'Tạm đình chỉ','ket-thuc':'Kết thúc'};
+  const viewMap=Object.fromEntries(MODULE_CONFIG[currentModule].views);
+  const viewLabel=(viewMap[view]||view).replace(/^[^\p{L}\p{N}]+\s*/u,'');
   const q=search.trim().toLocaleLowerCase('vi');
-  const rows=getCases().filter(x=>x.status===view&&(x.code+' '+x.name+' '+(x.subject||'')).toLocaleLowerCase('vi').includes(q));
+  const rows=getCases().filter(x=>x.status===view&&(x.code+' '+x.name+' '+(x.subject||'')+' '+(x.caseCode||'')).toLocaleLowerCase('vi').includes(q));
   const win=window.open('','_blank','width=1080,height=780');
   if(!win){alert('Trình duyệt đang chặn cửa sổ in hoặc đang chạy trong WebView. Hãy dùng chức năng Sao lưu CSV/JSON để kết xuất.');return}
   const s=getSettings();
   const unitLine=s.printHeaderTitle||s.unitName;
-  const body=rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.code)+'</td><td class="name">'+esc(x.name)+'</td><td>'+esc(x.subject||'')+'</td><td>'+esc(x.date)+'</td><td>'+esc(x.fileNumber||'')+'</td></tr>').join('');
-  win.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Danh sách '+moduleLabel().toLowerCase()+' - '+labels[view]+'</title><style>body{font:13px Arial,sans-serif;margin:24px;color:#111}p.unit{text-align:center;margin:0 0 4px;font-weight:700}h2{text-align:center;margin:0 0 22px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:9px;text-align:center}th{background:#eee}.name{text-align:left}@page{size:A4 landscape;margin:14mm}@media print{body{margin:0}}</style></head><body>'+(unitLine?'<p class="unit">'+esc(unitLine.toUpperCase())+'</p>':'')+'<h2>DANH SÁCH '+moduleLabel().toUpperCase()+' - '+labels[view].toUpperCase()+'</h2><table><thead><tr><th>STT</th><th>Mã vụ</th><th>Tên vụ</th><th>Tên đối tượng</th><th>Hạn xử lý</th><th>Số hồ sơ</th></tr></thead><tbody>'+body+'</tbody></table></body></html>');
+  const col4Title=currentModule==='doi-tuong'?'Biện pháp':(currentModule==='ho-so-khac'?'Phân loại':'Tên đối tượng');
+  const col6Title=currentModule==='doi-tuong'?'Nơi giam giữ':'Số hồ sơ';
+  const body=rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.code)+'</td><td class="name">'+esc(x.name)+'</td><td>'+esc(currentModule==='doi-tuong'?(MEASURE_LABELS[x.measureType]||x.measureType||''):(currentModule==='ho-so-khac'?(x.category||''):(x.subject||'')))+'</td><td>'+esc(x.date)+'</td><td>'+esc(currentModule==='doi-tuong'?(x.detentionPlace||''):(x.fileNumber||''))+'</td></tr>').join('');
+  win.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Danh sách '+moduleLabel().toLowerCase()+' - '+viewLabel+'</title><style>body{font:13px Arial,sans-serif;margin:24px;color:#111}p.unit{text-align:center;margin:0 0 4px;font-weight:700}h2{text-align:center;margin:0 0 22px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:9px;text-align:center}th{background:#eee}.name{text-align:left}@page{size:A4 landscape;margin:14mm}@media print{body{margin:0}}</style></head><body>'+(unitLine?'<p class="unit">'+esc(unitLine.toUpperCase())+'</p>':'')+'<h2>DANH SÁCH '+moduleLabel().toUpperCase()+' - '+viewLabel.toUpperCase()+'</h2><table><thead><tr><th>STT</th><th>Mã</th><th>Tên / Nội dung</th><th>'+col4Title+'</th><th>Hạn xử lý</th><th>'+col6Title+'</th></tr></thead><tbody>'+body+'</tbody></table></body></html>');
   win.document.close();win.focus();setTimeout(()=>win.print(),350);
 }
 
 function showSavedCase(code){
   const x=getCases().find(r=>r.code===code);if(!x)return;
   const root=document.getElementById('tab-case');
-  const status={'hien-hanh':'Hiện hành','tam-dinh-chi':'Tạm đình chỉ','ket-thuc':'Kết thúc'};
-  const result={'hien-hanh':'Hiện hành','tam-dinh-chi':'Tạm đình chỉ','khoi-to':'Khởi tố vụ án','khong-khoi-to':'Không khởi tố vụ án'};
-  const fields=[['Mã vụ',x.code],['Quyết định phân công',x.decision],['Thời hạn',x.status==='hien-hanh'?x.date:''],['Tên vụ',x.name],['Tên đối tượng',x.subject],['Số hồ sơ',x.fileNumber],['Cán bộ quản lý',x.officer],['Ghi chú',x.notes],['Diễn biến',x.progress],['Kết quả giải quyết',result[x.result]||status[x.status]],['Số quyết định',x.resolutionNumber]];
-  root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / CHI TIẾT HỒ SƠ</p><h1>Chi tiết hồ sơ</h1></div><button class="btn-light" id="detail-back">← Quay lại danh sách</button></div><section class="case-card"><h2>${esc(x.name)}</h2><div class="case-detail-grid">${fields.map(([label,value])=>`<div class="case-detail-item"><div class="detail-label">${esc(label)}</div><div class="case-detail-value">${esc(value||'—')}</div></div>`).join('')}</div></section>`;
+  let fields;
+  if(currentModule==='doi-tuong'){
+    const resMap={'hien-hanh':'Đang theo dõi','tra-tu-do':'Đã trả tự do / Hủy bỏ','chuyen-co-quan':'Chuyển cơ quan / Trại khác','ket-thuc-khac':'Kết thúc theo dõi'};
+    fields=[['Mã / Số lệnh',x.code],['Họ và tên đối tượng',x.name],['Biện pháp ngăn chặn',MEASURE_LABELS[x.measureType]||x.measureType],['Ngày bắt đầu hiệu lực',x.startDate],['Ngày hết hạn',x.date],['Năm sinh / Ngày sinh',x.birthYear],['Số CCCD / CMND',x.idNumber],['Thuộc mã Vụ án / Vụ việc',x.caseCode],['Nơi tạm giữ / tạm giam',x.detentionPlace],['Cán bộ quản lý',x.officer],['Trạng thái',resMap[x.result]||x.status],['Số lệnh / Quyết định kết thúc',x.resolutionNumber],['Ghi chú / Diễn biến',x.notes]];
+  }else if(currentModule==='ho-so-khac'){
+    const resMap={'hien-hanh':'Đang xử lý','tam-dinh-chi':'Tạm dừng / Chờ kết quả','hoan-thanh':'Đã hoàn thành','chuyen-xu-ly':'Chuyển đơn vị khác'};
+    fields=[['Mã hồ sơ',x.code],['Phân loại hồ sơ',x.category],['Thời hạn',x.status==='hien-hanh'?x.date:''],['Tên / Nội dung hồ sơ',x.name],['Cá nhân / Tổ chức liên quan',x.subject],['Số hồ sơ / Công văn',x.fileNumber],['Cán bộ quản lý',x.officer],['Kết quả xử lý',resMap[x.result]||x.status],['Số văn bản / Quyết định',x.resolutionNumber],['Ghi chú',x.notes]];
+  }else{
+    const status={'hien-hanh':'Hiện hành','tam-dinh-chi':'Tạm đình chỉ','ket-thuc':'Kết thúc'};
+    const result={'hien-hanh':'Hiện hành','tam-dinh-chi':'Tạm đình chỉ','khoi-to':'Khởi tố vụ án','khong-khoi-to':'Không khởi tố vụ án'};
+    fields=[['Mã vụ',x.code],['Quyết định phân công',x.decision],['Thời hạn',x.status==='hien-hanh'?x.date:''],['Tên vụ',x.name],['Tên đối tượng',x.subject],['Số hồ sơ',x.fileNumber],['Cán bộ quản lý',x.officer],['Ghi chú',x.notes],['Diễn biến',x.progress],['Kết quả giải quyết',result[x.result]||status[x.status]],['Số quyết định',x.resolutionNumber]];
+  }
+  root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / CHI TIẾT</p><h1>Chi tiết ${moduleLabel().toLowerCase()}</h1></div><div style="display:flex;gap:8px"><button class="btn-primary" id="detail-edit">✎ Cập nhật</button><button class="btn-light" id="detail-back">← Quay lại</button></div></div><section class="case-card"><h2>${esc(x.name)}</h2><div class="case-detail-grid">${fields.map(([label,value])=>`<div class="case-detail-item"><div class="detail-label">${esc(label)}</div><div class="detail-value">${esc(value||'—')}</div></div>`).join('')}</div></section>`;
   document.getElementById('detail-back').onclick=()=>openCaseView(currentCaseView);
+  document.getElementById('detail-edit').onclick=()=>updateCaseProgress(x.code);
+}
+
+/* ==================================================
+   HỆ THỐNG THÔNG BÁO ANDROID (CAPACITOR + FALLBACK)
+   ================================================== */
+function getLocalNotificationsPlugin(){
+  return window.Capacitor?.Plugins?.LocalNotifications||null;
+}
+function isNativeAndroidApp(){
+  return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+}
+function buildNotificationCandidates(cfg=getSettings()){
+  if(!cfg.notifyEnabled)return [];
+  const {hour,minute}=parseNotifyTime(cfg.notifyTime);
+  const now=new Date();
+  const today0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const customOffsets=parseCustomDaysList(cfg.notifyCustomDays);
+
+  const sources=[
+    ['vu-an','Vụ án',cfg.warnLawsuitDays],
+    ['vu-viec','Vụ việc',cfg.warnCaseDays],
+    ['ho-so-khac','Hồ sơ khác',cfg.warnOtherDays],
+    ['doi-tuong','Đối tượng tạm giữ/giam',cfg.warnDetentionDays]
+  ];
+
+  const events=[];
+  sources.forEach(([mod,modLabel,modLimit])=>{
+    const items=getModuleCases(mod).filter(x=>x.status==='hien-hanh'&&validDate(x.date));
+    items.forEach(item=>{
+      const due=parseDate(item.date);
+      const offsets=new Set(customOffsets);
+      if(cfg.notifyOnDueDay)offsets.add(0);
+      if(cfg.notifyOneDayBefore)offsets.add(1);
+      if(cfg.notifyUrgentMark)offsets.add(cfg.urgentDays);
+      if(cfg.notifyModuleThreshold)offsets.add(modLimit);
+
+      const subjectHint=mod==='doi-tuong'
+        ?(MEASURE_LABELS[item.measureType]||'Tạm giữ/giam')+(item.detentionPlace?` (${item.detentionPlace})`:'')
+        :(item.subject||'');
+
+      Array.from(offsets).sort((a,b)=>b-a).forEach(beforeDays=>{
+        const trigger=new Date(due.getFullYear(),due.getMonth(),due.getDate()-beforeDays,hour,minute,0,0);
+        if(trigger.getTime()>now.getTime()&&(trigger.getTime()-now.getTime())<=366*86400000){
+          const tag=beforeDays===0?'ĐẾN HẠN HÔM NAY':`CÒN ${beforeDays} NGÀY`;
+          events.push({
+            at:trigger,
+            atIso:trigger.toISOString(),
+            module:mod,
+            code:item.code,
+            title:`[${tag}] ${modLabel}: ${item.code}`,
+            body:`${item.name}${subjectHint?' · '+subjectHint:''} (Hạn: ${item.date})`
+          });
+        }
+      });
+
+      // Nhắc hồ sơ đang quá hạn vào giờ hẹn hôm nay hoặc sáng mai
+      const dLeft=Math.ceil((due-today0)/86400000);
+      if(cfg.notifyOverdueDaily&&dLeft<=0){
+        let nextTrigger=new Date(now.getFullYear(),now.getMonth(),now.getDate(),hour,minute,0,0);
+        if(nextTrigger.getTime()<=now.getTime()+30000){
+          nextTrigger=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,hour,minute,0,0);
+        }
+        const statusStr=dLeft===0?'HẠN HÔM NAY':`QUÁ HẠN ${-dLeft} NGÀY`;
+        events.push({
+          at:nextTrigger,
+          atIso:nextTrigger.toISOString(),
+          module:mod,
+          code:item.code,
+          title:`[${statusStr}] ${modLabel}: ${item.code}`,
+          body:`${item.name}${subjectHint?' · '+subjectHint:''} (Hạn: ${item.date})`
+        });
+      }
+    });
+  });
+
+  // Khử trùng lặp cùng (module + code + thời điểm) và sắp xếp gần nhất trước
+  const seen=new Set();
+  return events
+    .sort((a,b)=>a.at.getTime()-b.at.getTime())
+    .filter(ev=>{
+      const k=ev.module+'|'+ev.code+'|'+ev.atIso;
+      if(seen.has(k))return false;
+      seen.add(k);return true;
+    })
+    .slice(0,64);
+}
+
+function saveNotifyPlanMeta(plan){
+  try{localStorage.setItem(NOTIFY_PLAN_KEY,JSON.stringify(plan))}catch{}
+}
+function getNotifyPlanMeta(){
+  try{
+    const p=JSON.parse(localStorage.getItem(NOTIFY_PLAN_KEY)||'{}');
+    return {syncedAt:p.syncedAt||null,nativeSynced:!!p.nativeSynced,items:Array.isArray(p.items)?p.items:[],permission:p.permission||'unknown'};
+  }catch{return {syncedAt:null,nativeSynced:false,items:[],permission:'unknown'}}
+}
+
+async function ensureNotificationChannelAndPermission(requestIfNeeded=false){
+  const LN=getLocalNotificationsPlugin();
+  if(LN){
+    try{
+      let perm=await LN.checkPermissions();
+      if(perm.display!=='granted'&&requestIfNeeded){
+        perm=await LN.requestPermissions();
+      }
+      if(typeof LN.createChannel==='function'){
+        await LN.createChannel({
+          id:NOTIFY_CHANNEL_ID,
+          name:'Cảnh báo thời hạn hồ sơ',
+          description:'Thông báo tự động khi vụ án, vụ việc, hồ sơ hoặc đối tượng tạm giữ/tạm giam đến hạn',
+          importance:4,
+          visibility:1,
+          sound:'default',
+          vibration:true
+        });
+      }
+      return {mode:'capacitor',granted:perm.display==='granted',display:perm.display};
+    }catch(e){
+      return {mode:'capacitor',granted:false,error:String(e)};
+    }
+  }
+  if(typeof Notification!=='undefined'){
+    let state=Notification.permission;
+    if(state==='default'&&requestIfNeeded){
+      try{state=await Notification.requestPermission()}catch{}
+    }
+    return {mode:'web',granted:state==='granted',display:state};
+  }
+  return {mode:'none',granted:false,display:'unsupported'};
+}
+
+async function syncDeadlineNotifications(requestPermission=false){
+  const cfg=getSettings();
+  const candidates=buildNotificationCandidates(cfg);
+  const perm=await ensureNotificationChannelAndPermission(requestPermission);
+  const LN=getLocalNotificationsPlugin();
+  let nativeSynced=false;
+
+  if(LN){
+    try{
+      const pending=await LN.getPending();
+      if(pending&&Array.isArray(pending.notifications)&&pending.notifications.length){
+        await LN.cancel({notifications:pending.notifications.map(n=>({id:n.id}))});
+      }
+      if(cfg.notifyEnabled&&perm.granted&&candidates.length){
+        const payload=candidates.map((ev,idx)=>({
+          id:1000+idx,
+          title:ev.title,
+          body:ev.body,
+          channelId:NOTIFY_CHANNEL_ID,
+          schedule:{at:ev.at,allowWhileIdle:true},
+          extra:{module:ev.module,code:ev.code}
+        }));
+        await LN.schedule({notifications:payload});
+      }
+      nativeSynced=true;
+    }catch(e){
+      console.warn('LocalNotifications sync error:',e);
+    }
+  }
+
+  const plan={
+    syncedAt:new Date().toISOString(),
+    nativeSynced,
+    permission:perm.display||'unknown',
+    items:candidates.slice(0,25).map(ev=>({atIso:ev.atIso,title:ev.title,body:ev.body,module:ev.module,code:ev.code}))
+  };
+  saveNotifyPlanMeta(plan);
+  return {plan,total:candidates.length,perm};
+}
+
+async function sendTestNotification(){
+  const perm=await ensureNotificationChannelAndPermission(true);
+  const LN=getLocalNotificationsPlugin();
+  if(LN){
+    if(!perm.granted){
+      return {ok:false,msg:'Bạn chưa cấp quyền Thông báo cho ứng dụng. Hãy vào Cài đặt điện thoại > Ứng dụng > Quản lý Hồ sơ > Thông báo để bật.'};
+    }
+    const at=new Date(Date.now()+2000);
+    await LN.schedule({
+      notifications:[{
+        id:99999,
+        title:'[Thử nghiệm] Hệ thống Quản lý Hồ sơ',
+        body:'Thông báo trên máy Android đang hoạt động tốt! Khi đến hạn hồ sơ, máy sẽ tự báo vào lúc '+getSettings().notifyTime+'.',
+        channelId:NOTIFY_CHANNEL_ID,
+        schedule:{at,allowWhileIdle:true}
+      }]
+    });
+    return {ok:true,msg:'Đã gửi lệnh thông báo thử! Thông báo sẽ xuất hiện trên thanh trạng thái sau 2 giây.'};
+  }
+  if(typeof Notification!=='undefined'&&perm.granted){
+    new Notification('[Thử nghiệm] Hệ thống Quản lý Hồ sơ',{
+      body:'Thông báo trình duyệt hoạt động bình thường. Trên máy Android (APK), thông báo sẽ chạy nền ngay cả khi đóng ứng dụng.'
+    });
+    return {ok:true,msg:'Đã phát thông báo thử trên trình duyệt.'};
+  }
+  return {ok:false,msg:'Đang chạy trên trình duyệt web chưa bật quyền thông báo (hoặc chưa cài bản APK Android). Lịch thông báo đã được tính sẵn để chạy ngay khi mở trên Android.'};
+}
+
+function initNotificationTapHandler(){
+  const LN=getLocalNotificationsPlugin();
+  if(!LN||typeof LN.addListener!=='function')return;
+  try{
+    LN.addListener('localNotificationActionPerformed',action=>{
+      const extra=action?.notification?.extra;
+      if(extra&&extra.module&&MODULE_CONFIG[extra.module]){
+        currentModule=extra.module;
+        switchTab(extra.module);
+        if(extra.code)showSavedCase(extra.code);
+      }
+    });
+  }catch(e){console.warn('Listener error:',e)}
 }
 
 /* =========================
@@ -685,21 +1144,24 @@ function renderSettings(){
   const root=document.getElementById('tab-settings');
   const lawsuits=getModuleCases('vu-an').length;
   const cases=getModuleCases('vu-viec').length;
+  const others=getModuleCases('ho-so-khac').length;
+  const subjects=getModuleCases('doi-tuong').length;
   const trash=getTrash().length;
   const usage=formatBytes(getStorageUsageBytes());
+  const planMeta=getNotifyPlanMeta();
 
   root.innerHTML=`
     <div class="case-hero">
       <div>
         <p class="eyebrow">HỆ THỐNG / THIẾT LẬP</p>
-        <h1>Thiết lập hệ thống</h1>
-        <p>Cấu hình đơn vị, cán bộ thụ lý, ngưỡng cảnh báo thời hạn và quản lý dữ liệu lưu trữ.</p>
+        <h1>Thiết lập hệ thống &amp; Thông báo Android</h1>
+        <p>Cấu hình đơn vị, ngưỡng cảnh báo thời hạn và hẹn giờ phát thông báo tự động trên điện thoại Android.</p>
       </div>
     </div>
 
     <div class="sys-kpi-row">
-      <div class="sys-kpi"><span>Hồ sơ vụ án</span><b>${lawsuits}</b><small>Ngưỡng cảnh báo: ${s.warnLawsuitDays} ngày</small></div>
-      <div class="sys-kpi"><span>Hồ sơ vụ việc</span><b>${cases}</b><small>Ngưỡng cảnh báo: ${s.warnCaseDays} ngày</small></div>
+      <div class="sys-kpi"><span>Tổng hồ sơ &amp; đối tượng</span><b>${lawsuits+cases+others+subjects}</b><small>${lawsuits} án · ${cases} việc · ${others} khác · ${subjects} ĐT</small></div>
+      <div class="sys-kpi"><span>Thông báo đã lên lịch</span><b>${planMeta.items.length}</b><small>Giờ báo: ${esc(s.notifyTime)} · ${s.notifyEnabled?'Đang bật':'Đang tắt'}</small></div>
       <div class="sys-kpi"><span>Thùng rác</span><b>${trash}</b><small>Có thể khôi phục hoặc dọn sạch</small></div>
       <div class="sys-kpi"><span>Dung lượng đã dùng</span><b>${usage}</b><small>Lưu trữ cục bộ trên thiết bị</small></div>
     </div>
@@ -711,35 +1173,16 @@ function renderSettings(){
         <h2>1. Thông tin đơn vị &amp; Cán bộ sử dụng</h2>
         <p class="intro">Thông tin hiển thị trên thanh tiêu đề, góc tài khoản và biểu mẫu in danh sách.</p>
         <div class="case-grid">
-          <div class="case-field">
-            <label for="cfg-app-title">Tên chương trình <span>*</span></label>
-            <input id="cfg-app-title" name="appTitle" maxlength="80" required value="${esc(s.appTitle)}"/>
-          </div>
-          <div class="case-field">
-            <label for="cfg-unit-name">Tên cơ quan / đơn vị</label>
-            <input id="cfg-unit-name" name="unitName" maxlength="120" value="${esc(s.unitName)}" placeholder="VD: Cơ quan CSĐT - Đội Hình sự"/>
-          </div>
-          <div class="case-field">
-            <label for="cfg-print-header">Tiêu đề đơn vị khi in</label>
-            <input id="cfg-print-header" name="printHeaderTitle" maxlength="140" value="${esc(s.printHeaderTitle||'')}" placeholder="Để trống sẽ dùng tên đơn vị"/>
-          </div>
-          <div class="case-field">
-            <label for="cfg-officer-name">Họ tên cán bộ thụ lý</label>
-            <input id="cfg-officer-name" name="officerName" maxlength="100" value="${esc(s.officerName)}" placeholder="VD: Nguyễn Văn A"/>
-          </div>
-          <div class="case-field">
-            <label for="cfg-avatar-text">Ký hiệu Avatar (2-3 ký tự)</label>
-            <input id="cfg-avatar-text" name="avatarText" maxlength="3" value="${esc(s.avatarText)}" placeholder="VD: NV"/>
-            <small>Để trống sẽ tự động lấy chữ cái đầu theo họ tên cán bộ.</small>
-          </div>
-          <div class="case-field">
-            <label for="cfg-font-scale">Cỡ chữ giao diện</label>
-            <select id="cfg-font-scale" name="fontScale">
-              <option value="small" ${s.fontScale==='small'?'selected':''}>Gọn nhẹ (13px)</option>
-              <option value="normal" ${s.fontScale==='normal'?'selected':''}>Tiêu chuẩn (14px)</option>
-              <option value="large" ${s.fontScale==='large'?'selected':''}>Chữ lớn - dễ đọc trên điện thoại (15.5px)</option>
-            </select>
-          </div>
+          <div class="case-field"><label for="cfg-app-title">Tên chương trình <span>*</span></label><input id="cfg-app-title" name="appTitle" maxlength="80" required value="${esc(s.appTitle)}"/></div>
+          <div class="case-field"><label for="cfg-unit-name">Tên cơ quan / đơn vị</label><input id="cfg-unit-name" name="unitName" maxlength="120" value="${esc(s.unitName)}"/></div>
+          <div class="case-field"><label for="cfg-print-header">Tiêu đề đơn vị khi in</label><input id="cfg-print-header" name="printHeaderTitle" maxlength="140" value="${esc(s.printHeaderTitle||'')}" placeholder="Để trống sẽ dùng tên đơn vị"/></div>
+          <div class="case-field"><label for="cfg-officer-name">Họ tên cán bộ thụ lý</label><input id="cfg-officer-name" name="officerName" maxlength="100" value="${esc(s.officerName)}"/></div>
+          <div class="case-field"><label for="cfg-avatar-text">Ký hiệu Avatar (2-3 ký tự)</label><input id="cfg-avatar-text" name="avatarText" maxlength="3" value="${esc(s.avatarText)}"/><small>Để trống sẽ tự động lấy chữ cái đầu theo họ tên.</small></div>
+          <div class="case-field"><label for="cfg-font-scale">Cỡ chữ giao diện</label><select id="cfg-font-scale" name="fontScale">
+            <option value="small" ${s.fontScale==='small'?'selected':''}>Gọn nhẹ (13px)</option>
+            <option value="normal" ${s.fontScale==='normal'?'selected':''}>Tiêu chuẩn (14px)</option>
+            <option value="large" ${s.fontScale==='large'?'selected':''}>Chữ lớn - dễ đọc trên điện thoại (15.5px)</option>
+          </select></div>
         </div>
       </section>
 
@@ -747,67 +1190,95 @@ function renderSettings(){
         <h2>2. Ngưỡng cảnh báo thời hạn (số ngày trước hạn)</h2>
         <p class="intro">Hệ thống dùng các mốc này để lọc danh sách sắp đến hạn trên Tổng quan và tô màu cảnh báo.</p>
         <div class="case-grid">
-          <div class="case-field">
-            <label for="cfg-warn-lawsuit">Cảnh báo Vụ án (ngày) <span>*</span></label>
-            <input id="cfg-warn-lawsuit" name="warnLawsuitDays" type="number" min="1" max="365" required value="${s.warnLawsuitDays}"/>
-            <small>Mặc định: 30 ngày</small>
-          </div>
-          <div class="case-field">
-            <label for="cfg-warn-case">Cảnh báo Vụ việc (ngày) <span>*</span></label>
-            <input id="cfg-warn-case" name="warnCaseDays" type="number" min="1" max="365" required value="${s.warnCaseDays}"/>
-            <small>Mặc định: 20 ngày</small>
-          </div>
-          <div class="case-field">
-            <label for="cfg-warn-other">Cảnh báo Hồ sơ khác (ngày) <span>*</span></label>
-            <input id="cfg-warn-other" name="warnOtherDays" type="number" min="1" max="365" required value="${s.warnOtherDays}"/>
-            <small>Mặc định: 15 ngày</small>
-          </div>
-          <div class="case-field">
-            <label for="cfg-warn-detention">Cảnh báo Tạm giữ / Tạm giam (ngày) <span>*</span></label>
-            <input id="cfg-warn-detention" name="warnDetentionDays" type="number" min="1" max="180" required value="${s.warnDetentionDays}"/>
-            <small>Mốc cảnh báo cho đối tượng tạm giữ, tạm giam (Mặc định: 3 ngày)</small>
-          </div>
-          <div class="case-field">
-            <label for="cfg-urgent-days">Mốc khẩn cấp màu đỏ (ngày) <span>*</span></label>
-            <input id="cfg-urgent-days" name="urgentDays" type="number" min="0" max="90" required value="${s.urgentDays}"/>
-            <small>Hồ sơ còn &le; số ngày này (hoặc quá hạn) sẽ tô đỏ; lớn hơn sẽ tô cam.</small>
-          </div>
-          <div class="case-field">
-            <label for="cfg-backup-days">Nhắc sao lưu định kỳ (ngày)</label>
-            <input id="cfg-backup-days" name="backupReminderDays" type="number" min="0" max="365" required value="${s.backupReminderDays}"/>
-            <small>Nhập 0 để tắt nhắc nhở sao lưu tại Tổng quan.</small>
-          </div>
+          <div class="case-field"><label for="cfg-warn-lawsuit">Cảnh báo Vụ án (ngày) <span>*</span></label><input id="cfg-warn-lawsuit" name="warnLawsuitDays" type="number" min="1" max="365" required value="${s.warnLawsuitDays}"/><small>Mặc định: 30 ngày</small></div>
+          <div class="case-field"><label for="cfg-warn-case">Cảnh báo Vụ việc (ngày) <span>*</span></label><input id="cfg-warn-case" name="warnCaseDays" type="number" min="1" max="365" required value="${s.warnCaseDays}"/><small>Mặc định: 20 ngày</small></div>
+          <div class="case-field"><label for="cfg-warn-other">Cảnh báo Hồ sơ khác (ngày) <span>*</span></label><input id="cfg-warn-other" name="warnOtherDays" type="number" min="1" max="365" required value="${s.warnOtherDays}"/><small>Mặc định: 15 ngày</small></div>
+          <div class="case-field"><label for="cfg-warn-detention">Cảnh báo Tạm giữ / Tạm giam (ngày) <span>*</span></label><input id="cfg-warn-detention" name="warnDetentionDays" type="number" min="1" max="180" required value="${s.warnDetentionDays}"/><small>Mặc định: 3 ngày</small></div>
+          <div class="case-field"><label for="cfg-urgent-days">Mốc khẩn cấp màu đỏ (ngày) <span>*</span></label><input id="cfg-urgent-days" name="urgentDays" type="number" min="0" max="90" required value="${s.urgentDays}"/><small>Còn &le; số ngày này (hoặc quá hạn) sẽ tô đỏ.</small></div>
+          <div class="case-field"><label for="cfg-backup-days">Nhắc sao lưu định kỳ (ngày)</label><input id="cfg-backup-days" name="backupReminderDays" type="number" min="0" max="365" required value="${s.backupReminderDays}"/><small>Nhập 0 để tắt nhắc sao lưu.</small></div>
         </div>
       </section>
 
       <section class="case-card">
-        <h2>3. Tùy chọn thao tác &amp; Vận hành</h2>
-        <p class="intro">Điều chỉnh hành vi khi thêm mới hoặc xóa hồ sơ.</p>
+        <h2>3. Cài đặt Thông báo tự động trên máy Android</h2>
+        <p class="intro">Khi cài bản APK trên Android, ứng dụng sẽ tự hẹn giờ hệ thống để phát thông báo ngay cả khi đã đóng màn hình.</p>
+        <div class="case-grid">
+          <div class="case-field">
+            <label for="cfg-notify-time">Giờ phát thông báo trong ngày <span>*</span></label>
+            <input id="cfg-notify-time" name="notifyTime" type="time" required value="${esc(s.notifyTime)}"/>
+            <small>VD: 08:00 sáng hàng ngày khi đến mốc hạn.</small>
+          </div>
+          <div class="case-field">
+            <label for="cfg-notify-custom">Các mốc ngày báo trước tùy chỉnh</label>
+            <input id="cfg-notify-custom" name="notifyCustomDays" maxlength="100" value="${esc(s.notifyCustomDays)}" placeholder="VD: 15, 7, 3, 1"/>
+            <small>Nhập số ngày trước hạn, cách nhau bởi dấu phẩy.</small>
+          </div>
+          <div class="case-field">
+            <label>Trạng thái thông báo</label>
+            <label class="sys-check" style="margin:0;padding:10px 12px">
+              <input type="checkbox" id="cfg-notify-enabled" name="notifyEnabled" ${s.notifyEnabled?'checked':''}/>
+              <span><strong>Bật thông báo Android</strong><small>Tự đồng bộ lịch báo khi thêm/sửa hồ sơ.</small></span>
+            </label>
+          </div>
+        </div>
+        <div class="sys-grid-2" style="margin-top:14px">
+          <label class="sys-check">
+            <input type="checkbox" id="cfg-notify-due" name="notifyOnDueDay" ${s.notifyOnDueDay?'checked':''}/>
+            <span><strong>Báo đúng ngày hết hạn (0 ngày)</strong><small>Phát thông báo vào sáng ngày đến hạn cuối cùng.</small></span>
+          </label>
+          <label class="sys-check">
+            <input type="checkbox" id="cfg-notify-one" name="notifyOneDayBefore" ${s.notifyOneDayBefore?'checked':''}/>
+            <span><strong>Báo trước 1 ngày</strong><small>Nhắc trước ngày hết hạn 1 ngày để kịp gia hạn/xử lý.</small></span>
+          </label>
+          <label class="sys-check">
+            <input type="checkbox" id="cfg-notify-urgent" name="notifyUrgentMark" ${s.notifyUrgentMark?'checked':''}/>
+            <span><strong>Báo theo mốc khẩn cấp (${s.urgentDays} ngày)</strong><small>Tự động phát báo khi bước vào vùng màu đỏ.</small></span>
+          </label>
+          <label class="sys-check">
+            <input type="checkbox" id="cfg-notify-threshold" name="notifyModuleThreshold" ${s.notifyModuleThreshold?'checked':''}/>
+            <span><strong>Báo theo ngưỡng riêng từng phân hệ</strong><small>Áp dụng mốc 30 / 20 / 15 / 3 ngày đã cài ở mục 2.</small></span>
+          </label>
+          <label class="sys-check">
+            <input type="checkbox" id="cfg-notify-overdue" name="notifyOverdueDaily" ${s.notifyOverdueDaily?'checked':''}/>
+            <span><strong>Nhắc hồ sơ đến hạn hôm nay / quá hạn</strong><small>Hẹn nhắc vào giờ cài đặt gần nhất nếu đang có hồ sơ quá hạn.</small></span>
+          </label>
+        </div>
+        <div class="sys-btn-row">
+          <button type="button" class="btn-light" id="cfg-test-notify">🔔 Gửi thông báo thử (Xin quyền)</button>
+          <button type="button" class="btn-light" id="cfg-sync-notify">↻ Đồng bộ lịch thông báo ngay</button>
+        </div>
+        <div class="backup-preview">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong>Lịch thông báo dự kiến sắp tới (${planMeta.items.length} mốc)</strong>
+            <span class="count">Quyền: ${esc(planMeta.permission)} · ${planMeta.nativeSynced?'Đã nạp vào Android':'Chế độ Web/Chờ APK'}</span>
+          </div>
+          ${planMeta.items.length
+            ?`<div style="margin-top:10px;display:grid;gap:7px">${planMeta.items.slice(0,6).map(it=>`<div style="background:#fff;border:1px solid #e4ecf7;border-radius:9px;padding:8px 11px;font-size:12px"><b>${esc(formatDateTimeVi(it.atIso))}</b> — ${esc(it.title)}<div style="color:#65738c;font-size:11px">${esc(it.body)}</div></div>`).join('')}</div>`
+            :'<div style="margin-top:8px;font-size:12px;color:#65738c">Chưa có lịch thông báo nào trong thời gian tới (hãy thêm hồ sơ có thời hạn hoặc bấm "Đồng bộ lịch thông báo ngay").</div>'}
+        </div>
+      </section>
+
+      <section class="case-card">
+        <h2>4. Tùy chọn thao tác &amp; Vận hành</h2>
         <div class="sys-grid-2">
           <label class="sys-check">
             <input type="checkbox" id="cfg-default-officer" name="defaultOfficerInput" ${s.defaultOfficerInput?'checked':''}/>
-            <span>
-              <strong>Tự động điền tên cán bộ thụ lý khi thêm mới</strong>
-              <small>Khi tạo Vụ án / Vụ việc mới, ô "Cán bộ quản lý" được điền sẵn theo tên cán bộ đã thiết lập.</small>
-            </span>
+            <span><strong>Tự động điền tên cán bộ thụ lý khi thêm mới</strong><small>Ô "Cán bộ quản lý" được điền sẵn theo tên cán bộ đã thiết lập.</small></span>
           </label>
           <label class="sys-check">
             <input type="checkbox" id="cfg-confirm-delete" name="confirmDelete" ${s.confirmDelete?'checked':''}/>
-            <span>
-              <strong>Hỏi xác nhận trước khi xóa vào Thùng rác</strong>
-              <small>Tránh bấm nhầm nút xóa khi thao tác trên màn hình cảm ứng điện thoại.</small>
-            </span>
+            <span><strong>Hỏi xác nhận trước khi xóa vào Thùng rác</strong><small>Tránh bấm nhầm nút xóa trên màn hình cảm ứng điện thoại.</small></span>
           </label>
         </div>
         <div class="case-actions">
           <button type="button" class="btn-light" id="cfg-reset-btn">Khôi phục mặc định</button>
-          <button type="submit" class="btn-primary">✓ Lưu thiết lập</button>
+          <button type="submit" class="btn-primary">✓ Lưu thiết lập &amp; Cập nhật lịch thông báo</button>
         </div>
       </section>
     </form>
 
     <section class="case-card">
-      <h2>4. Quản lý dữ liệu cục bộ</h2>
+      <h2>5. Quản lý dữ liệu cục bộ</h2>
       <p class="intro">Nên sao lưu ra tệp JSON trước khi dọn sạch dữ liệu hoặc đổi thiết bị.</p>
       <div class="sys-btn-row">
         <button type="button" class="btn-primary" onclick="switchTab('sao-luu')">◈ Mở mục Sao lưu &amp; Phục hồi</button>
@@ -825,7 +1296,22 @@ function renderSettings(){
     noticeEl.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
 
-  document.getElementById('settings-form').onsubmit=e=>{
+  document.getElementById('cfg-test-notify').onclick=async()=>{
+    const res=await sendTestNotification();
+    showSettingsNotice(res.msg,res.ok?'':'warn');
+  };
+  document.getElementById('cfg-sync-notify').onclick=async()=>{
+    const res=await syncDeadlineNotifications(true);
+    renderSettings();
+    const el=document.getElementById('settings-notice');
+    if(el){
+      el.textContent=`Đã đồng bộ ${res.total} mốc thông báo thời hạn (Trạng thái quyền: ${res.perm.display}).`;
+      el.className='case-notice';
+      el.classList.remove('hidden');
+    }
+  };
+
+  document.getElementById('settings-form').onsubmit=async e=>{
     e.preventDefault();
     const fd=new FormData(e.currentTarget);
     const officerName=String(fd.get('officerName')||'').trim()||DEFAULT_SETTINGS.officerName;
@@ -844,15 +1330,24 @@ function renderSettings(){
       urgentDays:clampInt(fd.get('urgentDays'),5,0,90),
       backupReminderDays:clampInt(fd.get('backupReminderDays'),7,0,365),
       defaultOfficerInput:document.getElementById('cfg-default-officer').checked,
-      confirmDelete:document.getElementById('cfg-confirm-delete').checked
+      confirmDelete:document.getElementById('cfg-confirm-delete').checked,
+      notifyEnabled:document.getElementById('cfg-notify-enabled').checked,
+      notifyTime:parseNotifyTime(fd.get('notifyTime')).text,
+      notifyCustomDays:String(fd.get('notifyCustomDays')||'').trim(),
+      notifyOnDueDay:document.getElementById('cfg-notify-due').checked,
+      notifyOneDayBefore:document.getElementById('cfg-notify-one').checked,
+      notifyUrgentMark:document.getElementById('cfg-notify-urgent').checked,
+      notifyModuleThreshold:document.getElementById('cfg-notify-threshold').checked,
+      notifyOverdueDaily:document.getElementById('cfg-notify-overdue').checked
     };
     try{
       saveSettings(next);
       refreshDashboardSafely();
+      const syncRes=await syncDeadlineNotifications(next.notifyEnabled);
       renderSettings();
       const el=document.getElementById('settings-notice');
       if(el){
-        el.textContent='Đã lưu thiết lập hệ thống và áp dụng ngay cho toàn bộ ứng dụng.';
+        el.textContent=`Đã lưu thiết lập và cập nhật ${syncRes.total} mốc thông báo thời hạn.`;
         el.className='case-notice';
         el.classList.remove('hidden');
       }
@@ -861,10 +1356,11 @@ function renderSettings(){
     }
   };
 
-  document.getElementById('cfg-reset-btn').onclick=()=>{
-    if(!confirm('Khôi phục toàn bộ thông số Thiết lập về mặc định? (Dữ liệu hồ sơ vụ án, vụ việc vẫn được giữ nguyên)'))return;
+  document.getElementById('cfg-reset-btn').onclick=async()=>{
+    if(!confirm('Khôi phục toàn bộ thông số Thiết lập về mặc định? (Dữ liệu hồ sơ vẫn được giữ nguyên)'))return;
     saveSettings({...DEFAULT_SETTINGS});
     refreshDashboardSafely();
+    await syncDeadlineNotifications(false);
     renderSettings();
     const el=document.getElementById('settings-notice');
     if(el){el.textContent='Đã khôi phục thiết lập về giá trị mặc định.';el.className='case-notice';el.classList.remove('hidden')}
@@ -872,20 +1368,21 @@ function renderSettings(){
 
   document.getElementById('cfg-empty-trash').onclick=()=>{
     if(!getTrash().length){showSettingsNotice('Thùng rác hiện đang trống.','warn');return}
-    if(!confirm('Xóa vĩnh viễn toàn bộ '+getTrash().length+' hồ sơ trong Thùng rác? Không thể hoàn tác.'))return;
+    if(!confirm('Xóa vĩnh viễn toàn bộ '+getTrash().length+' mục trong Thùng rác? Không thể hoàn tác.'))return;
     saveTrash([]);
     renderSettings();
     const el=document.getElementById('settings-notice');
     if(el){el.textContent='Đã dọn sạch Thùng rác.';el.className='case-notice';el.classList.remove('hidden')}
   };
 
-  document.getElementById('cfg-wipe-all').onclick=()=>{
-    if(!confirm('CẢNH BÁO: Thao tác này sẽ xóa toàn bộ Vụ án, Vụ việc, Thùng rác và Thiết lập trên thiết bị. Tiếp tục?'))return;
+  document.getElementById('cfg-wipe-all').onclick=async()=>{
+    if(!confirm('CẢNH BÁO: Thao tác này sẽ xóa toàn bộ Vụ án, Vụ việc, Hồ sơ khác, Đối tượng, Thùng rác và Thiết lập. Tiếp tục?'))return;
     const code=prompt('Nhập chữ XOA để xác nhận xóa sạch toàn bộ dữ liệu:');
     if((code||'').trim().toUpperCase()!=='XOA')return;
     Object.keys(localStorage).filter(k=>k.startsWith('qlhs_')).forEach(k=>localStorage.removeItem(k));
     applySettings(DEFAULT_SETTINGS);
     refreshDashboardSafely();
+    await syncDeadlineNotifications(false);
     renderSettings();
     const el=document.getElementById('settings-notice');
     if(el){el.textContent='Đã xóa sạch toàn bộ dữ liệu cục bộ.';el.className='case-notice warn';el.classList.remove('hidden')}
@@ -918,12 +1415,12 @@ function renderBackupReminderBanner(){
   const banner=document.getElementById('backup-reminder-banner');
   if(!banner)return;
   const s=getSettings();
-  const totalRecords=getModuleCases('vu-an').length+getModuleCases('vu-viec').length+safeReadArray(OTHER_KEY).length;
+  const totalRecords=getModuleCases('vu-an').length+getModuleCases('vu-viec').length+getModuleCases('ho-so-khac').length+getModuleCases('doi-tuong').length;
   if(!s.backupReminderDays||!totalRecords){banner.classList.add('hidden');return}
   const meta=getBackupMeta();
   if(!meta.lastBackupAt){
     document.getElementById('backup-reminder-title').textContent='Bạn chưa sao lưu dữ liệu lần nào';
-    document.getElementById('backup-reminder-desc').textContent=`Hiện có ${totalRecords} hồ sơ đang lưu trên thiết bị. Hãy xuất tệp sao lưu định kỳ để tránh mất dữ liệu.`;
+    document.getElementById('backup-reminder-desc').textContent=`Hiện có ${totalRecords} hồ sơ / đối tượng đang lưu trên thiết bị. Hãy xuất tệp sao lưu định kỳ để tránh mất dữ liệu.`;
     banner.classList.remove('hidden');
     return;
   }
@@ -941,14 +1438,14 @@ function buildBackupPayload(options={includeTrash:true,includeSettings:true}){
   const data={};
   data[LAWSUIT_KEY]=getModuleCases('vu-an');
   data[CASE_KEY]=getModuleCases('vu-viec');
-  const other=safeReadArray(OTHER_KEY);if(other.length)data[OTHER_KEY]=other;
-  const subjects=safeReadArray(SUBJECT_KEY);if(subjects.length)data[SUBJECT_KEY]=subjects;
+  data[OTHER_KEY]=getModuleCases('ho-so-khac');
+  data[SUBJECT_KEY]=getModuleCases('doi-tuong');
   if(options.includeTrash)data[TRASH_KEY]=getTrash();
   if(options.includeSettings)data[SETTINGS_KEY]=getSettings();
 
   for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i);
-    if(!k||!k.startsWith('qlhs_')||k===BACKUP_META_KEY||k===BACKUP_SNAPSHOT_KEY||k in data)continue;
+    if(!k||!k.startsWith('qlhs_')||[BACKUP_META_KEY,BACKUP_SNAPSHOT_KEY,NOTIFY_PLAN_KEY].includes(k)||k in data)continue;
     if(!options.includeTrash&&k===TRASH_KEY)continue;
     if(!options.includeSettings&&k===SETTINGS_KEY)continue;
     try{data[k]=JSON.parse(localStorage.getItem(k))}catch{data[k]=localStorage.getItem(k)}
@@ -956,12 +1453,13 @@ function buildBackupPayload(options={includeTrash:true,includeSettings:true}){
 
   return {
     app:'QLHS',
-    version:1,
+    version:2,
     exportedAt:new Date().toISOString(),
     counts:{
-      vuAn:Array.isArray(data[LAWSUIT_KEY])?data[LAWSUIT_KEY].length:0,
-      vuViec:Array.isArray(data[CASE_KEY])?data[CASE_KEY].length:0,
-      hoSoKhac:Array.isArray(data[OTHER_KEY])?data[OTHER_KEY].length:0,
+      vuAn:data[LAWSUIT_KEY].length,
+      vuViec:data[CASE_KEY].length,
+      hoSoKhac:data[OTHER_KEY].length,
+      doiTuong:data[SUBJECT_KEY].length,
       thungRac:Array.isArray(data[TRASH_KEY])?data[TRASH_KEY].length:0
     },
     data
@@ -974,14 +1472,12 @@ function makeTimestampFilename(prefix,ext){
 }
 
 async function exportFileCrossPlatform(filename,content,mimeType){
-  // 1. Nếu chạy trong Android WebView có cầu nối native AndroidBridge
   if(window.AndroidBridge&&typeof window.AndroidBridge.saveFile==='function'){
     try{
       window.AndroidBridge.saveFile(filename,content,mimeType);
       return 'android-bridge';
     }catch(e){console.warn('AndroidBridge saveFile error:',e)}
   }
-  // 2. Trình duyệt chuẩn (Desktop & Android Chrome/Edge)
   const blob=new Blob([content],{type:mimeType});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
@@ -1016,18 +1512,21 @@ async function shareFileCrossPlatform(filename,content,mimeType){
 }
 
 function buildCasesCsv(){
-  const headers=['Phân loại','Mã vụ','Tên vụ','Đối tượng','Trạng thái','Kết quả','Thời hạn','Số hồ sơ','Quyết định phân công','Số quyết định','Cán bộ quản lý','Ghi chú'];
+  const headers=['Phân loại','Mã','Tên / Đối tượng','Liên quan / Biện pháp','Trạng thái','Kết quả','Thời hạn','Số hồ sơ / Nơi giam','Quyết định / Vụ liên quan','Số QĐ kết thúc','Cán bộ quản lý','Ghi chú'];
   const statusMap={'hien-hanh':'Hiện hành','tam-dinh-chi':'Tạm đình chỉ','ket-thuc':'Kết thúc'};
-  const resultMap={'hien-hanh':'Hiện hành','tam-dinh-chi':'Tạm đình chỉ','khoi-to':'Khởi tố vụ án','khong-khoi-to':'Không khởi tố vụ án'};
+  const resultMap={'hien-hanh':'Hiện hành','tam-dinh-chi':'Tạm đình chỉ','khoi-to':'Khởi tố vụ án','khong-khoi-to':'Không khởi tố vụ án','hoan-thanh':'Đã hoàn thành','chuyen-xu-ly':'Chuyển đơn vị khác','tra-tu-do':'Đã trả tự do','chuyen-co-quan':'Chuyển cơ quan khác','ket-thuc-khac':'Kết thúc theo dõi'};
   const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[];
-  [['Vụ án',getModuleCases('vu-an')],['Vụ việc',getModuleCases('vu-viec')]].forEach(([type,list])=>{
-    list.forEach(x=>{
+  [['Vụ án','vu-an'],['Vụ việc','vu-viec'],['Hồ sơ khác','ho-so-khac'],['Đối tượng','doi-tuong']].forEach(([label,mod])=>{
+    getModuleCases(mod).forEach(x=>{
+      const rel=mod==='doi-tuong'?(MEASURE_LABELS[x.measureType]||x.measureType||''):(mod==='ho-so-khac'?(x.category||''):(x.subject||''));
+      const numOrPlace=mod==='doi-tuong'?(x.detentionPlace||''):(x.fileNumber||'');
+      const decOrCase=mod==='doi-tuong'?(x.caseCode||''):(x.decision||'');
       rows.push([
-        type,x.code,x.name,x.subject||'',
+        label,x.code,x.name,rel,
         statusMap[x.status]||x.status||'',
         resultMap[x.result]||x.result||'',
-        x.date||'',x.fileNumber||'',x.decision||'',x.resolutionNumber||'',x.officer||'',x.notes||''
+        x.date||'',numOrPlace,decOrCase,x.resolutionNumber||'',x.officer||'',x.notes||''
       ].map(csvCell).join(','));
     });
   });
@@ -1037,7 +1536,6 @@ function buildCasesCsv(){
 function parseBackupPayload(rawText){
   const parsed=JSON.parse(rawText);
   if(!parsed||typeof parsed!=='object')throw new Error('Nội dung JSON không hợp lệ.');
-  // Hỗ trợ cả định dạng chuẩn {app:'QLHS', data:{...}} lẫn JSON phẳng {qlhs_vuan_v1:[...]}
   const dataObj=(parsed.data&&typeof parsed.data==='object')?parsed.data:parsed;
   const recognizedKeys=[LAWSUIT_KEY,CASE_KEY,OTHER_KEY,SUBJECT_KEY,TRASH_KEY,SETTINGS_KEY];
   const hasAny=recognizedKeys.some(k=>k in dataObj)||Object.keys(dataObj).some(k=>k.startsWith('qlhs_'));
@@ -1048,6 +1546,8 @@ function parseBackupPayload(rawText){
     counts:{
       vuAn:Array.isArray(dataObj[LAWSUIT_KEY])?dataObj[LAWSUIT_KEY].length:0,
       vuViec:Array.isArray(dataObj[CASE_KEY])?dataObj[CASE_KEY].length:0,
+      hoSoKhac:Array.isArray(dataObj[OTHER_KEY])?dataObj[OTHER_KEY].length:0,
+      doiTuong:Array.isArray(dataObj[SUBJECT_KEY])?dataObj[SUBJECT_KEY].length:0,
       thungRac:Array.isArray(dataObj[TRASH_KEY])?dataObj[TRASH_KEY].length:0,
       hasSettings:!!(dataObj[SETTINGS_KEY]&&typeof dataObj[SETTINGS_KEY]==='object')
     }
@@ -1077,33 +1577,37 @@ function createSafetySnapshot(){
 }
 
 function applyBackupRestore(parsedBackup,mode){
-  // Lưu bản chụp an toàn trước khi phục hồi
   try{createSafetySnapshot()}catch{}
   const d=parsedBackup.data;
   let summary=[];
+  const mapMods=[
+    [LAWSUIT_KEY,'vu-an','vụ án'],
+    [CASE_KEY,'vu-viec','vụ việc'],
+    [OTHER_KEY,'ho-so-khac','hồ sơ khác'],
+    [SUBJECT_KEY,'doi-tuong','đối tượng']
+  ];
   if(mode==='replace'){
-    if(Array.isArray(d[LAWSUIT_KEY])){localStorage.setItem(LAWSUIT_KEY,JSON.stringify(d[LAWSUIT_KEY]));summary.push(d[LAWSUIT_KEY].length+' vụ án')}
-    if(Array.isArray(d[CASE_KEY])){localStorage.setItem(CASE_KEY,JSON.stringify(d[CASE_KEY]));summary.push(d[CASE_KEY].length+' vụ việc')}
-    if(Array.isArray(d[OTHER_KEY]))localStorage.setItem(OTHER_KEY,JSON.stringify(d[OTHER_KEY]));
-    if(Array.isArray(d[SUBJECT_KEY]))localStorage.setItem(SUBJECT_KEY,JSON.stringify(d[SUBJECT_KEY]));
+    mapMods.forEach(([key,mod,lbl])=>{
+      if(Array.isArray(d[key])){
+        localStorage.setItem(key,JSON.stringify(d[key]));
+        summary.push(d[key].length+' '+lbl);
+      }
+    });
     if(Array.isArray(d[TRASH_KEY])){localStorage.setItem(TRASH_KEY,JSON.stringify(d[TRASH_KEY]));summary.push(d[TRASH_KEY].length+' thùng rác')}
     if(d[SETTINGS_KEY]&&typeof d[SETTINGS_KEY]==='object'){saveSettings({...DEFAULT_SETTINGS,...d[SETTINGS_KEY]});summary.push('Thiết lập')}
     Object.keys(d).forEach(k=>{
-      if(k.startsWith('qlhs_')&&![LAWSUIT_KEY,CASE_KEY,OTHER_KEY,SUBJECT_KEY,TRASH_KEY,SETTINGS_KEY,BACKUP_META_KEY,BACKUP_SNAPSHOT_KEY].includes(k)){
+      if(k.startsWith('qlhs_')&&![LAWSUIT_KEY,CASE_KEY,OTHER_KEY,SUBJECT_KEY,TRASH_KEY,SETTINGS_KEY,BACKUP_META_KEY,BACKUP_SNAPSHOT_KEY,NOTIFY_PLAN_KEY].includes(k)){
         localStorage.setItem(k,typeof d[k]==='string'?d[k]:JSON.stringify(d[k]));
       }
     });
   }else{
-    if(Array.isArray(d[LAWSUIT_KEY])){
-      const res=mergeArrayByKey(getModuleCases('vu-an'),d[LAWSUIT_KEY],'code');
-      localStorage.setItem(LAWSUIT_KEY,JSON.stringify(res.merged));
-      summary.push('+'+res.added+' vụ án');
-    }
-    if(Array.isArray(d[CASE_KEY])){
-      const res=mergeArrayByKey(getModuleCases('vu-viec'),d[CASE_KEY],'code');
-      localStorage.setItem(CASE_KEY,JSON.stringify(res.merged));
-      summary.push('+'+res.added+' vụ việc');
-    }
+    mapMods.forEach(([key,mod,lbl])=>{
+      if(Array.isArray(d[key])){
+        const res=mergeArrayByKey(getModuleCases(mod),d[key],'code');
+        localStorage.setItem(key,JSON.stringify(res.merged));
+        summary.push('+'+res.added+' '+lbl);
+      }
+    });
     if(Array.isArray(d[TRASH_KEY])){
       const res=mergeArrayByKey(getTrash(),d[TRASH_KEY],'trashId');
       localStorage.setItem(TRASH_KEY,JSON.stringify(res.merged));
@@ -1126,6 +1630,8 @@ function renderBackup(){
   const meta=getBackupMeta();
   const lawsuits=getModuleCases('vu-an').length;
   const cases=getModuleCases('vu-viec').length;
+  const others=getModuleCases('ho-so-khac').length;
+  const subjects=getModuleCases('doi-tuong').length;
   const trash=getTrash().length;
   const usage=formatBytes(getStorageUsageBytes());
   let snapshotInfo=null;
@@ -1136,13 +1642,13 @@ function renderBackup(){
       <div>
         <p class="eyebrow">HỆ THỐNG / SAO LƯU &amp; PHỤC HỒI</p>
         <h1>Sao lưu &amp; Phục hồi dữ liệu</h1>
-        <p>Xuất dữ liệu ra tệp JSON/CSV để lưu trữ, chuyển sang điện thoại Android hoặc khôi phục khi cần.</p>
+        <p>Xuất toàn bộ Vụ án, Vụ việc, Hồ sơ khác, Đối tượng và Thiết lập ra tệp JSON/CSV.</p>
       </div>
     </div>
 
     <div class="sys-kpi-row">
       <div class="sys-kpi"><span>Sao lưu gần nhất</span><b style="font-size:15px;line-height:1.4">${esc(formatDateTimeVi(meta.lastBackupAt))}</b><small>${meta.lastBackupAt?'Đã có lịch sử sao lưu':'Chưa có bản sao lưu ngoài'}</small></div>
-      <div class="sys-kpi"><span>Tổng hồ sơ chính</span><b>${lawsuits+cases}</b><small>${lawsuits} vụ án · ${cases} vụ việc</small></div>
+      <div class="sys-kpi"><span>Tổng dữ liệu chính</span><b>${lawsuits+cases+others+subjects}</b><small>${lawsuits} án · ${cases} việc · ${others} khác · ${subjects} ĐT</small></div>
       <div class="sys-kpi"><span>Thùng rác</span><b>${trash}</b><small>Hồ sơ đã xóa tạm</small></div>
       <div class="sys-kpi"><span>Dung lượng dữ liệu</span><b>${usage}</b><small>Bản chụp nội bộ: ${snapshotInfo?'Có sẵn':'Chưa có'}</small></div>
     </div>
@@ -1152,16 +1658,10 @@ function renderBackup(){
     <div class="sys-grid-2">
       <section class="case-card">
         <h2>1. Xuất bản sao lưu</h2>
-        <p class="intro">Đóng gói toàn bộ dữ liệu trên thiết bị thành tệp JSON để cất giữ hoặc gửi sang máy khác.</p>
+        <p class="intro">Đóng gói toàn bộ dữ liệu trên thiết bị thành tệp JSON để cất giữ hoặc chuyển sang máy khác.</p>
         <div class="case-field" style="gap:10px">
-          <label class="sys-check">
-            <input type="checkbox" id="bk-inc-trash" checked/>
-            <span><strong>Bao gồm Thùng rác (${trash} hồ sơ)</strong><small>Giữ lại cả các hồ sơ đã xóa tạm thời.</small></span>
-          </label>
-          <label class="sys-check">
-            <input type="checkbox" id="bk-inc-settings" checked/>
-            <span><strong>Bao gồm Thiết lập hệ thống</strong><small>Lưu cấu hình đơn vị, cán bộ và ngưỡng cảnh báo.</small></span>
-          </label>
+          <label class="sys-check"><input type="checkbox" id="bk-inc-trash" checked/><span><strong>Bao gồm Thùng rác (${trash} mục)</strong><small>Giữ lại cả các mục đã xóa tạm thời.</small></span></label>
+          <label class="sys-check"><input type="checkbox" id="bk-inc-settings" checked/><span><strong>Bao gồm Thiết lập hệ thống</strong><small>Lưu cấu hình đơn vị, ngưỡng cảnh báo và giờ thông báo Android.</small></span></label>
         </div>
         <div class="sys-btn-row">
           <button type="button" class="btn-primary" id="bk-download-json">⬇ Tải file sao lưu (.json)</button>
@@ -1178,7 +1678,7 @@ function renderBackup(){
           <div class="detail-label">Bản chụp nội bộ gần nhất</div>
           <div style="font-weight:750;margin-top:5px">${snapshotInfo?esc(formatDateTimeVi(snapshotInfo.exportedAt)):'Chưa có bản chụp nội bộ'}</div>
           <div style="font-size:12px;color:#65738c;margin-top:4px">
-            ${snapshotInfo?`Gồm ${snapshotInfo.counts?.vuAn||0} vụ án, ${snapshotInfo.counts?.vuViec||0} vụ việc, ${snapshotInfo.counts?.thungRac||0} thùng rác.`:'Nhấn nút bên dưới để lưu 1 bản dự phòng nhanh trong bộ nhớ ứng dụng.'}
+            ${snapshotInfo?`Gồm ${snapshotInfo.counts?.vuAn||0} vụ án, ${snapshotInfo.counts?.vuViec||0} vụ việc, ${snapshotInfo.counts?.hoSoKhac||0} hồ sơ khác, ${snapshotInfo.counts?.doiTuong||0} đối tượng.`:'Nhấn nút bên dưới để lưu 1 bản dự phòng nhanh trong bộ nhớ ứng dụng.'}
           </div>
         </div>
         <div class="sys-btn-row">
@@ -1211,22 +1711,13 @@ function renderBackup(){
 
       <div id="bk-preview-box" class="hidden backup-preview">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-          <div>
-            <strong style="color:#187444">✓ Tệp sao lưu hợp lệ</strong>
-            <div style="font-size:12px;color:#65738c" id="bk-preview-time"></div>
-          </div>
+          <div><strong style="color:#187444">✓ Tệp sao lưu hợp lệ</strong><div style="font-size:12px;color:#65738c" id="bk-preview-time"></div></div>
           <span class="count" id="bk-preview-source"></span>
         </div>
         <div class="backup-preview-grid" id="bk-preview-counts"></div>
         <div class="radio-group">
-          <label class="radio-card">
-            <input type="radio" name="bk-mode" value="merge" checked/>
-            <span><strong>Gộp dữ liệu (Khuyên dùng)</strong><small>Giữ hồ sơ hiện tại, chỉ bổ sung các mã vụ chưa có.</small></span>
-          </label>
-          <label class="radio-card">
-            <input type="radio" name="bk-mode" value="replace"/>
-            <span><strong>Ghi đè toàn bộ</strong><small>Thay thế toàn bộ dữ liệu hiện tại bằng bản sao lưu này.</small></span>
-          </label>
+          <label class="radio-card"><input type="radio" name="bk-mode" value="merge" checked/><span><strong>Gộp dữ liệu (Khuyên dùng)</strong><small>Giữ dữ liệu hiện tại, chỉ bổ sung các mã chưa có.</small></span></label>
+          <label class="radio-card"><input type="radio" name="bk-mode" value="replace"/><span><strong>Ghi đè toàn bộ</strong><small>Thay thế toàn bộ dữ liệu hiện tại bằng bản sao lưu này.</small></span></label>
         </div>
         <div class="case-actions" style="margin-top:16px;padding-top:14px">
           <button type="button" class="btn-light" id="bk-cancel-import">Hủy chọn</button>
@@ -1236,16 +1727,11 @@ function renderBackup(){
     </section>
 
     <section class="panel">
-      <div class="panel-head">
-        <div class="panel-title"><h3>Nhật ký sao lưu &amp; phục hồi gần đây</h3></div>
-        <span class="count">${meta.logs.length} hoạt động</span>
-      </div>
+      <div class="panel-head"><div class="panel-title"><h3>Nhật ký sao lưu &amp; phục hồi gần đây</h3></div><span class="count">${meta.logs.length} hoạt động</span></div>
       <div class="table-scroll">
         <table class="log-table">
           <thead><tr><th>STT</th><th>Thời gian</th><th>Thao tác</th><th>Chi tiết</th></tr></thead>
-          <tbody>
-            ${meta.logs.map((l,i)=>`<tr><td>${i+1}</td><td>${esc(formatDateTimeVi(l.at))}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join('')}
-          </tbody>
+          <tbody>${meta.logs.map((l,i)=>`<tr><td>${i+1}</td><td>${esc(formatDateTimeVi(l.at))}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join('')}</tbody>
         </table>
         ${meta.logs.length?'':'<div class="case-empty" style="padding:26px">Chưa có nhật ký sao lưu nào.</div>'}
       </div>
@@ -1269,7 +1755,7 @@ function renderBackup(){
     const json=JSON.stringify(payload,null,2);
     const filename=makeTimestampFilename('sao-luu-ho-so','json');
     await exportFileCrossPlatform(filename,json,'application/json');
-    recordBackupLog('Xuất JSON',`Tệp ${filename} (${payload.counts.vuAn} vụ án, ${payload.counts.vuViec} vụ việc)`,true);
+    recordBackupLog('Xuất JSON',`Tệp ${filename} (${payload.counts.vuAn} án, ${payload.counts.vuViec} việc, ${payload.counts.hoSoKhac} khác, ${payload.counts.doiTuong} ĐT)`,true);
     renderBackupReminderBanner();
     renderBackup();
     const el=document.getElementById('backup-notice');
@@ -1296,7 +1782,7 @@ function renderBackup(){
     const json=JSON.stringify(payload,null,2);
     try{
       await navigator.clipboard.writeText(json);
-      recordBackupLog('Sao chép JSON',`${payload.counts.vuAn} vụ án, ${payload.counts.vuViec} vụ việc`,true);
+      recordBackupLog('Sao chép JSON',`${payload.counts.vuAn} án, ${payload.counts.vuViec} việc, ${payload.counts.hoSoKhac} khác, ${payload.counts.doiTuong} ĐT`,true);
       renderBackup();
       const el=document.getElementById('backup-notice');
       if(el){el.textContent='Đã sao chép toàn bộ JSON sao lưu vào bộ nhớ tạm.';el.className='case-notice';el.classList.remove('hidden')}
@@ -1321,7 +1807,7 @@ function renderBackup(){
   document.getElementById('bk-make-snap').onclick=()=>{
     try{
       const snap=createSafetySnapshot();
-      recordBackupLog('Chụp nhanh nội bộ',`${snap.counts.vuAn} vụ án, ${snap.counts.vuViec} vụ việc`,true);
+      recordBackupLog('Chụp nhanh nội bộ',`${snap.counts.vuAn} án, ${snap.counts.vuViec} việc, ${snap.counts.hoSoKhac} khác, ${snap.counts.doiTuong} ĐT`,true);
       renderBackup();
       const el=document.getElementById('backup-notice');
       if(el){el.textContent='Đã tạo bản chụp dự phòng ngay trên thiết bị.';el.className='case-notice';el.classList.remove('hidden')}
@@ -1330,11 +1816,12 @@ function renderBackup(){
     }
   };
 
-  document.getElementById('bk-restore-snap').onclick=()=>{
+  document.getElementById('bk-restore-snap').onclick=async()=>{
     if(!snapshotInfo)return;
     if(!confirm('Khôi phục dữ liệu về bản chụp lúc '+formatDateTimeVi(snapshotInfo.exportedAt)+'?'))return;
     const summary=applyBackupRestore(parseBackupPayload(JSON.stringify(snapshotInfo)),'replace');
     recordBackupLog('Khôi phục bản chụp',summary,false);
+    await syncDeadlineNotifications();
     renderBackup();
     const el=document.getElementById('backup-notice');
     if(el){el.textContent='Đã khôi phục từ bản chụp nội bộ ('+summary+').';el.className='case-notice';el.classList.remove('hidden')}
@@ -1350,8 +1837,9 @@ function renderBackup(){
       document.getElementById('bk-preview-counts').innerHTML=`
         <div class="backup-preview-item"><span>Vụ án</span><b>${parsed.counts.vuAn}</b></div>
         <div class="backup-preview-item"><span>Vụ việc</span><b>${parsed.counts.vuViec}</b></div>
+        <div class="backup-preview-item"><span>Hồ sơ khác</span><b>${parsed.counts.hoSoKhac}</b></div>
+        <div class="backup-preview-item"><span>Đối tượng</span><b>${parsed.counts.doiTuong}</b></div>
         <div class="backup-preview-item"><span>Thùng rác</span><b>${parsed.counts.thungRac}</b></div>
-        <div class="backup-preview-item"><span>Thiết lập</span><b>${parsed.counts.hasSettings?'Có':'Không'}</b></div>
       `;
     }catch(err){
       pendingBackupParsed=null;
@@ -1389,16 +1877,17 @@ function renderBackup(){
     pendingBackupParsed=null;fileInput.value='';
     document.getElementById('bk-preview-box').classList.add('hidden');
   };
-  document.getElementById('bk-apply-import').onclick=()=>{
+  document.getElementById('bk-apply-import').onclick=async()=>{
     if(!pendingBackupParsed)return;
     const mode=document.querySelector('input[name="bk-mode"]:checked')?.value||'merge';
     if(mode==='replace'&&!confirm('Chế độ GHI ĐÈ sẽ thay thế toàn bộ dữ liệu hiện tại bằng bản sao lưu. Tiếp tục?'))return;
     const summary=applyBackupRestore(pendingBackupParsed,mode);
     recordBackupLog(mode==='replace'?'Phục hồi (Ghi đè)':'Phục hồi (Gộp)',summary,false);
     pendingBackupParsed=null;
+    await syncDeadlineNotifications();
     renderBackup();
     const el=document.getElementById('backup-notice');
-    if(el){el.textContent='Phục hồi dữ liệu thành công: '+summary+'. (Đã tự động lưu 1 bản chụp an toàn trước khi phục hồi)';el.className='case-notice';el.classList.remove('hidden')}
+    if(el){el.textContent='Phục hồi dữ liệu thành công: '+summary+'. (Đã tự động lưu bản chụp an toàn & đồng bộ lại lịch thông báo)';el.className='case-notice';el.classList.remove('hidden')}
   };
 }
 
@@ -1418,6 +1907,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderNav();
   renderStats();
   renderTables();
+  initNotificationTapHandler();
+  syncDeadlineNotifications(false);
   document.getElementById('current-date').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
   document.getElementById('table-search').addEventListener('input',filterRows);
   document.getElementById('global-search').addEventListener('input',e=>{document.getElementById('table-search').value=e.target.value;switchTab('tong-quan');filterRows()});
