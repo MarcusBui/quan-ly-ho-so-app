@@ -317,7 +317,8 @@ const DEFAULT_SETTINGS={
   notifyUrgentMark:true,
   notifyModuleThreshold:true,
   notifyCustomDays:'3, 7',
-  notifyOverdueDaily:true
+  notifyOverdueDaily:true,
+  notifySyncCalendar:true
 };
 
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -368,7 +369,8 @@ function getSettings(){
       notifyUrgentMark:saved.notifyUrgentMark!==undefined?!!saved.notifyUrgentMark:DEFAULT_SETTINGS.notifyUrgentMark,
       notifyModuleThreshold:saved.notifyModuleThreshold!==undefined?!!saved.notifyModuleThreshold:DEFAULT_SETTINGS.notifyModuleThreshold,
       notifyCustomDays:typeof saved.notifyCustomDays==='string'?saved.notifyCustomDays:DEFAULT_SETTINGS.notifyCustomDays,
-      notifyOverdueDaily:saved.notifyOverdueDaily!==undefined?!!saved.notifyOverdueDaily:DEFAULT_SETTINGS.notifyOverdueDaily
+      notifyOverdueDaily:saved.notifyOverdueDaily!==undefined?!!saved.notifyOverdueDaily:DEFAULT_SETTINGS.notifyOverdueDaily,
+      notifySyncCalendar:saved.notifySyncCalendar!==undefined?!!saved.notifySyncCalendar:DEFAULT_SETTINGS.notifySyncCalendar
     };
   }catch{return {...DEFAULT_SETTINGS}}
 }
@@ -1001,8 +1003,8 @@ function saveNotifyPlanMeta(plan){
 function getNotifyPlanMeta(){
   try{
     const p=JSON.parse(localStorage.getItem(NOTIFY_PLAN_KEY)||'{}');
-    return {syncedAt:p.syncedAt||null,nativeSynced:!!p.nativeSynced,items:Array.isArray(p.items)?p.items:[],permission:p.permission||'unknown'};
-  }catch{return {syncedAt:null,nativeSynced:false,items:[],permission:'unknown'}}
+    return {syncedAt:p.syncedAt||null,nativeSynced:!!p.nativeSynced,calendarSynced:!!p.calendarSynced,calendarCount:p.calendarCount||0,items:Array.isArray(p.items)?p.items:[],permission:p.permission||'unknown'};
+  }catch{return {syncedAt:null,nativeSynced:false,calendarSynced:false,calendarCount:0,items:[],permission:'unknown'}}
 }
 
 async function ensureNotificationChannelAndPermission(requestIfNeeded=false){
@@ -1039,6 +1041,42 @@ async function ensureNotificationChannelAndPermission(requestIfNeeded=false){
   return {mode:'none',granted:false,display:'unsupported'};
 }
 
+function getAndroidNotificationHealth(){
+  if(window.AndroidBridge&&typeof window.AndroidBridge.getAndroidNotificationHealth==='function'){
+    try{return JSON.parse(window.AndroidBridge.getAndroidNotificationHealth()||'{}')}catch{}
+  }
+  return null;
+}
+
+function syncCalendarRemindersNative(candidates,askPermission=false){
+  const cfg=getSettings();
+  if(!cfg.notifySyncCalendar||!window.AndroidBridge||typeof window.AndroidBridge.syncCalendarReminders!=='function'){
+    return {skipped:true};
+  }
+  try{
+    const events=candidates.map(ev=>({
+      startMs:ev.at.getTime(),
+      endMs:ev.at.getTime()+15*60*1000,
+      title:ev.title,
+      body:ev.body
+    }));
+    const raw=window.AndroidBridge.syncCalendarReminders(JSON.stringify(events));
+    const res=JSON.parse(raw||'{}');
+    if(res.needPermission&&askPermission&&typeof window.AndroidBridge.requestCalendarPermission==='function'){
+      window.onAndroidCalendarPermResult=async granted=>{
+        if(granted){
+          await syncDeadlineNotifications(false);
+          if(!document.getElementById('tab-settings').classList.contains('hidden'))renderSettings();
+        }
+      };
+      window.AndroidBridge.requestCalendarPermission();
+    }
+    return res;
+  }catch(e){
+    return {ok:false,msg:String(e)};
+  }
+}
+
 async function syncDeadlineNotifications(requestPermission=false){
   const cfg=getSettings();
   const candidates=buildNotificationCandidates(cfg);
@@ -1069,14 +1107,18 @@ async function syncDeadlineNotifications(requestPermission=false){
     }
   }
 
+  const calRes=syncCalendarRemindersNative(candidates,requestPermission);
+
   const plan={
     syncedAt:new Date().toISOString(),
     nativeSynced,
+    calendarSynced:!!(calRes&&calRes.ok),
+    calendarCount:calRes&&calRes.ok?(calRes.count||0):0,
     permission:perm.display||'unknown',
     items:candidates.slice(0,25).map(ev=>({atIso:ev.atIso,title:ev.title,body:ev.body,module:ev.module,code:ev.code}))
   };
   saveNotifyPlanMeta(plan);
-  return {plan,total:candidates.length,perm};
+  return {plan,total:candidates.length,perm,calRes};
 }
 
 async function sendTestNotification(){
@@ -1149,6 +1191,7 @@ function renderSettings(){
   const trash=getTrash().length;
   const usage=formatBytes(getStorageUsageBytes());
   const planMeta=getNotifyPlanMeta();
+  const health=getAndroidNotificationHealth();
 
   root.innerHTML=`
     <div class="case-hero">
@@ -1242,15 +1285,35 @@ function renderSettings(){
             <input type="checkbox" id="cfg-notify-overdue" name="notifyOverdueDaily" ${s.notifyOverdueDaily?'checked':''}/>
             <span><strong>Nhắc hồ sơ đến hạn hôm nay / quá hạn</strong><small>Hẹn nhắc vào giờ cài đặt gần nhất nếu đang có hồ sơ quá hạn.</small></span>
           </label>
+          <label class="sys-check">
+            <input type="checkbox" id="cfg-notify-calendar" name="notifySyncCalendar" ${s.notifySyncCalendar?'checked':''}/>
+            <span><strong>Tự động thêm nhắc nhở vào Lịch của máy Android</strong><small>Ghi sự kiện &amp; chuông nhắc trực tiếp vào ứng dụng Lịch hệ thống (báo kể cả khi tắt hẳn app).</small></span>
+          </label>
         </div>
+
+        ${health?`
+        <div class="backup-preview" style="margin-top:14px;background:#fff8ec;border-color:#f3dcb3">
+          <div style="font-weight:750;color:#7a4b0b;margin-bottom:8px">Kiểm tra chạy nền &amp; báo đúng giờ trên máy Android (SDK ${esc(health.sdk)})</div>
+          <div style="display:grid;gap:6px;font-size:12px">
+            <div>• Báo thức đúng giờ (không bị trễ): <b style="color:${health.canExactAlarm?'#187444':'#c33e4d'}">${health.canExactAlarm?'Đã bật':'Chưa bật (sẽ bị trễ 15–60 phút)'}</b></div>
+            <div>• Chạy nền khi thoát ứng dụng (Tắt tiết kiệm pin): <b style="color:${health.ignoringBattery?'#187444':'#c33e4d'}">${health.ignoringBattery?'Đã bật (Không hạn chế)':'Đang bị hạn chế pin'}</b></div>
+            <div>• Quyền ghi Lịch nhắc nhở hệ thống: <b style="color:${health.hasCalendarPermission?'#187444':'#b66a15'}">${health.hasCalendarPermission?'Đã cấp quyền':'Chưa cấp quyền'}</b></div>
+          </div>
+          <div class="sys-btn-row" style="margin-top:10px">
+            ${health.canExactAlarm?'':'<button type="button" class="btn-primary" id="cfg-exact-alarm">⚡ Bật Báo thức chính xác</button>'}
+            ${health.ignoringBattery?'':'<button type="button" class="btn-primary" id="cfg-battery-opt">🔋 Tắt tối ưu hóa pin (Chạy nền)</button>'}
+            ${health.hasCalendarPermission?'':'<button type="button" class="btn-light" id="cfg-calendar-perm">📅 Cấp quyền thêm Lịch máy</button>'}
+          </div>
+        </div>`:''}
+
         <div class="sys-btn-row">
           <button type="button" class="btn-light" id="cfg-test-notify">🔔 Gửi thông báo thử (Xin quyền)</button>
-          <button type="button" class="btn-light" id="cfg-sync-notify">↻ Đồng bộ lịch thông báo ngay</button>
+          <button type="button" class="btn-light" id="cfg-sync-notify">↻ Đồng bộ thông báo &amp; Lịch máy ngay</button>
         </div>
         <div class="backup-preview">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <strong>Lịch thông báo dự kiến sắp tới (${planMeta.items.length} mốc)</strong>
-            <span class="count">Quyền: ${esc(planMeta.permission)} · ${planMeta.nativeSynced?'Đã nạp vào Android':'Chế độ Web/Chờ APK'}</span>
+            <span class="count">Quyền: ${esc(planMeta.permission)} · ${planMeta.nativeSynced?'Đã nạp Android':'Chế độ Web'}${planMeta.calendarSynced?` · Lịch máy: ${planMeta.calendarCount} nhắc nhở`:''}</span>
           </div>
           ${planMeta.items.length
             ?`<div style="margin-top:10px;display:grid;gap:7px">${planMeta.items.slice(0,6).map(it=>`<div style="background:#fff;border:1px solid #e4ecf7;border-radius:9px;padding:8px 11px;font-size:12px"><b>${esc(formatDateTimeVi(it.atIso))}</b> — ${esc(it.title)}<div style="color:#65738c;font-size:11px">${esc(it.body)}</div></div>`).join('')}</div>`
@@ -1300,12 +1363,22 @@ function renderSettings(){
     const res=await sendTestNotification();
     showSettingsNotice(res.msg,res.ok?'':'warn');
   };
+  const exactBtn=document.getElementById('cfg-exact-alarm');
+  if(exactBtn)exactBtn.onclick=()=>window.AndroidBridge?.requestExactAlarmPermission?.();
+  const battBtn=document.getElementById('cfg-battery-opt');
+  if(battBtn)battBtn.onclick=()=>window.AndroidBridge?.requestBatteryOptimizationExemption?.();
+  const calBtn=document.getElementById('cfg-calendar-perm');
+  if(calBtn)calBtn.onclick=async()=>{
+    await syncDeadlineNotifications(true);
+    setTimeout(()=>renderSettings(),400);
+  };
   document.getElementById('cfg-sync-notify').onclick=async()=>{
     const res=await syncDeadlineNotifications(true);
     renderSettings();
     const el=document.getElementById('settings-notice');
     if(el){
-      el.textContent=`Đã đồng bộ ${res.total} mốc thông báo thời hạn (Trạng thái quyền: ${res.perm.display}).`;
+      const calTxt=res.calRes&&res.calRes.ok?` Đã thêm ${res.calRes.count} nhắc nhở vào Lịch máy.`:'';
+      el.textContent=`Đã đồng bộ ${res.total} mốc thông báo thời hạn (Trạng thái quyền: ${res.perm.display}).${calTxt}`;
       el.className='case-notice';
       el.classList.remove('hidden');
     }
@@ -1338,7 +1411,8 @@ function renderSettings(){
       notifyOneDayBefore:document.getElementById('cfg-notify-one').checked,
       notifyUrgentMark:document.getElementById('cfg-notify-urgent').checked,
       notifyModuleThreshold:document.getElementById('cfg-notify-threshold').checked,
-      notifyOverdueDaily:document.getElementById('cfg-notify-overdue').checked
+      notifyOverdueDaily:document.getElementById('cfg-notify-overdue').checked,
+      notifySyncCalendar:document.getElementById('cfg-notify-calendar').checked
     };
     try{
       saveSettings(next);
