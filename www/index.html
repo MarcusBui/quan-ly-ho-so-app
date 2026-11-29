@@ -247,7 +247,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
       <div class="detail-label">Đối tượng liên quan</div><div class="detail-value" id="modal-subject"></div>
       <div class="detail-label">Hạn xử lý</div><div class="detail-value" id="modal-deadline"></div>
       <div id="modal-case-extra" hidden></div>
-      <p style="color:#8a96a9;font-size:12px">Thông tin được lưu trên thiết bị.</p>
+      <p style="color:#8a96a9;font-size:12px">Thông tin được lưu trên thiết bị (IndexedDB).</p>
     </div>
     <div class="modal-foot"><button class="btn-light" onclick="closeModal()">Đóng</button></div>
   </div>
@@ -268,6 +268,178 @@ const BACKUP_META_KEY='qlhs_sao_luu_meta_v1';
 const BACKUP_SNAPSHOT_KEY='qlhs_sao_luu_snapshot_v1';
 const NOTIFY_PLAN_KEY='qlhs_notify_plan_v1';
 const NOTIFY_CHANNEL_ID='qlhs_deadline_alerts';
+
+/* =========================
+   LỚP LƯU TRỮ: IndexedDB (thay localStorage)
+   - DB: qlhs_db, version 1
+   - Store vuan / vuviec / hosokhac / doituong: 1 record / hồ sơ,
+     key tự tăng (_id), index theo code / status / date để tìm nhanh.
+     Dùng key tự tăng (không dùng code làm key) để không mất dữ liệu
+     nếu lỡ có 2 hồ sơ trùng mã.
+   - Store trash: 1 record / mục đã xóa, index theo trashId / code.
+   - Store kv: key-value cho Thiết lập, nhật ký sao lưu, bản chụp, kế hoạch thông báo
+     và các key qlhs_* lạ (nếu có trong bản sao lưu cũ).
+   - DB_CACHE là bản sao trong RAM: mọi hàm cũ (getModuleCases, getSettings...)
+     vẫn đọc/ghi đồng bộ như trước, chỉ khác là đọc từ cache thay vì localStorage.
+     Ghi xuống IndexedDB chạy bất đồng bộ, nối hàng đợi để không ghi đè lẫn nhau.
+   - Migrate: lần đầu mở bản mới, nếu IndexedDB trống mà localStorage còn dữ
+     liệu cũ thì tự chuyển sang IndexedDB rồi mới xóa localStorage cũ.
+   - Fallback: WebView quá cũ không có indexedDB -> quay về localStorage như cũ.
+   ========================= */
+const IDB_DB_NAME='qlhs_db';
+const IDB_VERSION=1;
+const IDB_STORE_BY_KEY={[LAWSUIT_KEY]:'vuan',[CASE_KEY]:'vuviec',[OTHER_KEY]:'hosokhac',[SUBJECT_KEY]:'doituong',[TRASH_KEY]:'trash'};
+const IDB_KV_KEYS=[SETTINGS_KEY,BACKUP_META_KEY,BACKUP_SNAPSHOT_KEY,NOTIFY_PLAN_KEY];
+const cloneJson=v=>{try{return v===undefined?undefined:JSON.parse(JSON.stringify(v))}catch{return v}};
+const DB_CACHE={[LAWSUIT_KEY]:[],[CASE_KEY]:[],[OTHER_KEY]:[],[SUBJECT_KEY]:[],[TRASH_KEY]:[],[SETTINGS_KEY]:null,[BACKUP_META_KEY]:null,[BACKUP_SNAPSHOT_KEY]:null,[NOTIFY_PLAN_KEY]:null};
+const EXTRA_KV={}; // các key qlhs_* lạ trong bản sao lưu cũ, giữ để xuất JSON đủ
+let idbReady=false, idbFailed=false, idbDbPromise=null, idbPersistQueue=Promise.resolve();
+function storageEngineLabel(){return idbReady?'IndexedDB':(idbFailed?'localStorage (dự phòng)':'Đang khởi tạo...')}
+function idbOpen(){
+  if(idbDbPromise)return idbDbPromise;
+  idbDbPromise=new Promise((resolve,reject)=>{
+    const req=indexedDB.open(IDB_DB_NAME,IDB_VERSION);
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      [['vuan',['code','status','date']],['vuviec',['code','status','date']],['hosokhac',['code','status','date']],['doituong',['code','status','date']]].forEach(([store,idxs])=>{
+        if(!db.objectStoreNames.contains(store)){
+          const os=db.createObjectStore(store,{keyPath:'_id',autoIncrement:true});
+          idxs.forEach(f=>os.createIndex(f,f,{unique:false}));
+        }
+      });
+      if(!db.objectStoreNames.contains('trash')){
+        const os=db.createObjectStore('trash',{keyPath:'_id',autoIncrement:true});
+        ['trashId','trashType','code'].forEach(f=>os.createIndex(f,f,{unique:false}));
+      }
+      if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv',{keyPath:'key'});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+    req.onblocked=()=>console.warn('IndexedDB đang bị chặn bởi tab khác');
+  });
+  return idbDbPromise;
+}
+function idbGetAll(store){
+  return idbOpen().then(db=>new Promise((resolve,reject)=>{
+    const req=db.transaction(store,'readonly').objectStore(store).getAll();
+    req.onsuccess=()=>resolve(req.result||[]);
+    req.onerror=()=>reject(req.error);
+  }));
+}
+async function idbLoadAll(){
+  let found=false;
+  for(const [key,store] of Object.entries(IDB_STORE_BY_KEY)){
+    const rows=await idbGetAll(store);
+    DB_CACHE[key]=rows.map(r=>{const { _id, ...rest }=r||{};return rest});
+    if(DB_CACHE[key].length)found=true;
+  }
+  const kvRows=await idbGetAll('kv');
+  kvRows.forEach(({key,value})=>{
+    if(IDB_KV_KEYS.includes(key)){DB_CACHE[key]=cloneJson(value);if(value!==null&&value!==undefined)found=true;}
+    else if(typeof key==='string'&&key.startsWith('qlhs_')){EXTRA_KV[key]=cloneJson(value);found=true;}
+  });
+  return found;
+}
+function idbWriteCollection(key){
+  const store=IDB_STORE_BY_KEY[key];
+  const arr=Array.isArray(DB_CACHE[key])?DB_CACHE[key]:[];
+  return idbOpen().then(db=>new Promise((resolve,reject)=>{
+    const tx=db.transaction(store,'readwrite');
+    const os=tx.objectStore(store);
+    os.clear();
+    arr.forEach(item=>{if(item&&typeof item==='object'){const rec={...item};delete rec._id;os.put(rec);}});
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  }));
+}
+function idbWriteKv(key,value){
+  return idbOpen().then(db=>new Promise((resolve,reject)=>{
+    const tx=db.transaction('kv','readwrite');
+    tx.objectStore('kv').put({key,value:cloneJson(value)});
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  }));
+}
+function idbDeleteKv(key){
+  return idbOpen().then(db=>new Promise((resolve,reject)=>{
+    const tx=db.transaction('kv','readwrite');
+    tx.objectStore('kv').delete(key);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  }));
+}
+async function idbClearAll(){
+  const db=await idbOpen();
+  const stores=[...Object.values(IDB_STORE_BY_KEY),'kv'];
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction(stores,'readwrite');
+    stores.forEach(st=>tx.objectStore(st).clear());
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+/* Ghi 1 key xuống bộ nhớ bền. Đồng bộ với cache đã xong ở hàm gọi;
+   ở đây chỉ xếp hàng đợi ghi IndexedDB (hoặc localStorage nếu fallback). */
+function persistStorageKey(key){
+  if(!idbReady){
+    if(idbFailed){try{localStorage.setItem(key,JSON.stringify(DB_CACHE[key]))}catch{}}
+    return;
+  }
+  const job=async()=>{
+    if(IDB_STORE_BY_KEY[key])await idbWriteCollection(key);
+    else if(IDB_KV_KEYS.includes(key))await idbWriteKv(key,DB_CACHE[key]);
+    else if(typeof key==='string'&&key.startsWith('qlhs_'))await idbWriteKv(key,EXTRA_KV[key]);
+  };
+  idbPersistQueue=idbPersistQueue.then(job).catch(e=>console.warn('Không ghi được IndexedDB ('+key+'):',e));
+}
+function persistAllStorageKeys(){
+  [...Object.keys(IDB_STORE_BY_KEY),...IDB_KV_KEYS,...Object.keys(EXTRA_KV)].forEach(persistStorageKey);
+}
+function loadCacheFromLocalStorage(){
+  const readArr=k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch{return []}};
+  const readObj=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+  [LAWSUIT_KEY,CASE_KEY,OTHER_KEY,SUBJECT_KEY,TRASH_KEY].forEach(k=>{DB_CACHE[k]=readArr(k)});
+  [SETTINGS_KEY,BACKUP_META_KEY,BACKUP_SNAPSHOT_KEY,NOTIFY_PLAN_KEY].forEach(k=>{DB_CACHE[k]=readObj(k)});
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i)||'';
+    if(k.startsWith('qlhs_')&&!(k in DB_CACHE)&&!(k in EXTRA_KV)){
+      try{EXTRA_KV[k]=JSON.parse(localStorage.getItem(k))}catch{EXTRA_KV[k]=localStorage.getItem(k)}
+    }
+  }
+}
+function removeAllLocalStorageQlhs(){
+  const keys=[];
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(k.startsWith('qlhs_'))keys.push(k);}
+  keys.forEach(k=>localStorage.removeItem(k));
+}
+function hasAnyLocalStorageData(){
+  for(let i=0;i<localStorage.length;i++){if((localStorage.key(i)||'').startsWith('qlhs_'))return true}
+  return false;
+}
+async function migrateLocalStorageToIdb(){
+  if(!hasAnyLocalStorageData())return false;
+  loadCacheFromLocalStorage();
+  persistAllStorageKeys();
+  await idbPersistQueue; // chờ ghi xong mới xóa bản cũ
+  removeAllLocalStorageQlhs();
+  return true;
+}
+async function initStorage(){
+  if(typeof indexedDB==='undefined'){idbFailed=true;loadCacheFromLocalStorage();return 'localstorage';}
+  try{
+    await idbOpen();
+    idbReady=true;
+    const found=await idbLoadAll();
+    if(!found)await migrateLocalStorageToIdb();
+    return 'indexeddb';
+  }catch(e){
+    console.warn('IndexedDB không dùng được, dùng localStorage dự phòng:',e);
+    idbFailed=true;idbReady=false;loadCacheFromLocalStorage();
+    return 'localstorage';
+  }
+}
+function flushStorage(){return idbPersistQueue;}
+
 
 const MEASURE_LABELS={
   'tam-giu':'Tạm giữ',
@@ -351,7 +523,7 @@ function parseCustomDaysList(str){
 }
 function getSettings(){
   try{
-    const saved=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}');
+    const saved=DB_CACHE[SETTINGS_KEY]||{};
     if(!saved||typeof saved!=='object')return {...DEFAULT_SETTINGS};
     return {
       ...DEFAULT_SETTINGS,
@@ -378,7 +550,8 @@ function getSettings(){
   }catch{return {...DEFAULT_SETTINGS}}
 }
 function saveSettings(cfg){
-  localStorage.setItem(SETTINGS_KEY,JSON.stringify(cfg));
+  DB_CACHE[SETTINGS_KEY]=cloneJson(cfg);
+  persistStorageKey(SETTINGS_KEY);
   applySettings(cfg);
 }
 function deriveInitials(name){
@@ -430,7 +603,8 @@ function renderNav(){
 }
 
 function safeReadArray(key){
-  try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[]}catch{return []}
+  const a=DB_CACHE[key];
+  return Array.isArray(a)?cloneJson(a):[];
 }
 function getModuleCases(module){
   const cfg=MODULE_CONFIG[module];
@@ -439,7 +613,9 @@ function getModuleCases(module){
 function getCases(){return getModuleCases(currentModule)}
 function saveModuleCases(module,a){
   const cfg=MODULE_CONFIG[module];
-  if(cfg)localStorage.setItem(cfg.key,JSON.stringify(a));
+  if(!cfg)return;
+  DB_CACHE[cfg.key]=cloneJson(Array.isArray(a)?a:[]);
+  persistStorageKey(cfg.key);
 }
 function saveCases(a){saveModuleCases(currentModule,a)}
 
@@ -696,17 +872,17 @@ function openCaseView(view){
 }
 
 function getTrash(){return safeReadArray(TRASH_KEY)}
-function saveTrash(a){localStorage.setItem(TRASH_KEY,JSON.stringify(a))}
+function saveTrash(a){DB_CACHE[TRASH_KEY]=cloneJson(Array.isArray(a)?a:[]);persistStorageKey(TRASH_KEY)}
 async function deleteSavedCase(code){
   if(getSettings().confirmDelete&&!confirm('Chuyển '+code+' vào Thùng rác?'))return;
   const module=currentModule,all=getModuleCases(module),record=all.find(x=>x.code===code);if(!record)return;
-  const originalTrash=localStorage.getItem(TRASH_KEY);
+  const originalTrash=cloneJson(getTrash());
   const item={...record,trashType:module,trashId:'trash-'+Date.now()+'-'+Math.random().toString(36).slice(2),deletedAt:new Date().toISOString()};
   try{
     saveTrash([item,...getTrash()]);
     saveModuleCases(module,all.filter(x=>x.code!==code));
   }catch(e){
-    if(originalTrash===null)localStorage.removeItem(TRASH_KEY);else localStorage.setItem(TRASH_KEY,originalTrash);
+    saveTrash(originalTrash);
     alert('Không thể chuyển mục này vào Thùng rác.');return;
   }
   openCaseView(currentCaseView);
@@ -1001,11 +1177,12 @@ function buildNotificationCandidates(cfg=getSettings()){
 }
 
 function saveNotifyPlanMeta(plan){
-  try{localStorage.setItem(NOTIFY_PLAN_KEY,JSON.stringify(plan))}catch{}
+  DB_CACHE[NOTIFY_PLAN_KEY]=cloneJson(plan);
+  persistStorageKey(NOTIFY_PLAN_KEY);
 }
 function getNotifyPlanMeta(){
   try{
-    const p=JSON.parse(localStorage.getItem(NOTIFY_PLAN_KEY)||'{}');
+    const p=DB_CACHE[NOTIFY_PLAN_KEY]||{};
     return {syncedAt:p.syncedAt||null,nativeSynced:!!p.nativeSynced,calendarSynced:!!p.calendarSynced,calendarCount:p.calendarCount||0,items:Array.isArray(p.items)?p.items:[],permission:p.permission||'unknown'};
   }catch{return {syncedAt:null,nativeSynced:false,calendarSynced:false,calendarCount:0,items:[],permission:'unknown'}}
 }
@@ -1172,11 +1349,10 @@ function initNotificationTapHandler(){
    ========================= */
 function getStorageUsageBytes(){
   let total=0;
-  for(let i=0;i<localStorage.length;i++){
-    const k=localStorage.key(i)||'';
-    const v=localStorage.getItem(k)||'';
-    total+=(k.length+v.length)*2;
-  }
+  [...Object.keys(DB_CACHE),...Object.keys(EXTRA_KV)].forEach(k=>{
+    const v=k in DB_CACHE?DB_CACHE[k]:EXTRA_KV[k];
+    total+=(k.length+JSON.stringify(v||'').length)*2;
+  });
   return total;
 }
 function formatBytes(bytes){
@@ -1209,7 +1385,7 @@ function renderSettings(){
       <div class="sys-kpi"><span>Tổng hồ sơ &amp; đối tượng</span><b>${lawsuits+cases+others+subjects}</b><small>${lawsuits} án · ${cases} việc · ${others} khác · ${subjects} ĐT</small></div>
       <div class="sys-kpi"><span>Thông báo đã lên lịch</span><b>${planMeta.items.length}</b><small>Giờ báo: ${esc(s.notifyTime)} · ${s.notifyEnabled?'Đang bật':'Đang tắt'}</small></div>
       <div class="sys-kpi"><span>Thùng rác</span><b>${trash}</b><small>Có thể khôi phục hoặc dọn sạch</small></div>
-      <div class="sys-kpi"><span>Dung lượng đã dùng</span><b>${usage}</b><small>Lưu trữ cục bộ trên thiết bị</small></div>
+      <div class="sys-kpi"><span>Dung lượng đã dùng</span><b>${usage}</b><small>${esc(storageEngineLabel())} · Lưu trữ cục bộ trên thiết bị</small></div>
     </div>
 
     <div id="settings-notice" class="case-notice hidden" role="status"></div>
@@ -1481,7 +1657,11 @@ function renderSettings(){
     if(!confirm('CẢNH BÁO: Thao tác này sẽ xóa toàn bộ Vụ án, Vụ việc, Hồ sơ khác, Đối tượng, Thùng rác và Thiết lập. Tiếp tục?'))return;
     const code=prompt('Nhập chữ XOA để xác nhận xóa sạch toàn bộ dữ liệu:');
     if((code||'').trim().toUpperCase()!=='XOA')return;
-    Object.keys(localStorage).filter(k=>k.startsWith('qlhs_')).forEach(k=>localStorage.removeItem(k));
+    Object.keys(DB_CACHE).forEach(k=>{DB_CACHE[k]=Array.isArray(DB_CACHE[k])?[]:null});
+    Object.keys(EXTRA_KV).forEach(k=>delete EXTRA_KV[k]);
+    removeAllLocalStorageQlhs();
+    if(idbReady){try{await idbClearAll()}catch(e){console.warn('Không xóa được IndexedDB:',e)}}
+    saveSettings({...DEFAULT_SETTINGS});
     applySettings(DEFAULT_SETTINGS);
     refreshDashboardSafely();
     await syncDeadlineNotifications(false);
@@ -1496,7 +1676,7 @@ function renderSettings(){
    ========================= */
 function getBackupMeta(){
   try{
-    const m=JSON.parse(localStorage.getItem(BACKUP_META_KEY)||'{}');
+    const m=DB_CACHE[BACKUP_META_KEY]||{};
     return {lastBackupAt:m.lastBackupAt||null,logs:Array.isArray(m.logs)?m.logs:[]};
   }catch{return {lastBackupAt:null,logs:[]}}
 }
@@ -1505,7 +1685,7 @@ function recordBackupLog(action,detail,updateBackupTime=false){
   const now=new Date().toISOString();
   if(updateBackupTime)meta.lastBackupAt=now;
   meta.logs=[{at:now,action,detail},...meta.logs].slice(0,12);
-  try{localStorage.setItem(BACKUP_META_KEY,JSON.stringify(meta))}catch{}
+  DB_CACHE[BACKUP_META_KEY]=cloneJson(meta);persistStorageKey(BACKUP_META_KEY);
 }
 function formatDateTimeVi(iso){
   if(!iso)return 'Chưa thực hiện';
@@ -1545,13 +1725,7 @@ function buildBackupPayload(options={includeTrash:true,includeSettings:true}){
   if(options.includeTrash)data[TRASH_KEY]=getTrash();
   if(options.includeSettings)data[SETTINGS_KEY]=getSettings();
 
-  for(let i=0;i<localStorage.length;i++){
-    const k=localStorage.key(i);
-    if(!k||!k.startsWith('qlhs_')||[BACKUP_META_KEY,BACKUP_SNAPSHOT_KEY,NOTIFY_PLAN_KEY].includes(k)||k in data)continue;
-    if(!options.includeTrash&&k===TRASH_KEY)continue;
-    if(!options.includeSettings&&k===SETTINGS_KEY)continue;
-    try{data[k]=JSON.parse(localStorage.getItem(k))}catch{data[k]=localStorage.getItem(k)}
-  }
+  Object.keys(EXTRA_KV).forEach(k=>{if(![BACKUP_META_KEY,BACKUP_SNAPSHOT_KEY,NOTIFY_PLAN_KEY].includes(k)&&!(k in data))data[k]=cloneJson(EXTRA_KV[k])});
 
   return {
     app:'QLHS',
@@ -1674,7 +1848,8 @@ function mergeArrayByKey(existing,incoming,keyField){
 
 function createSafetySnapshot(){
   const snap=buildBackupPayload({includeTrash:true,includeSettings:true});
-  localStorage.setItem(BACKUP_SNAPSHOT_KEY,JSON.stringify(snap));
+  DB_CACHE[BACKUP_SNAPSHOT_KEY]=cloneJson(snap);
+  persistStorageKey(BACKUP_SNAPSHOT_KEY);
   return snap;
 }
 
@@ -1691,31 +1866,31 @@ function applyBackupRestore(parsedBackup,mode){
   if(mode==='replace'){
     mapMods.forEach(([key,mod,lbl])=>{
       if(Array.isArray(d[key])){
-        localStorage.setItem(key,JSON.stringify(d[key]));
+        saveModuleCases(mod,d[key]);
         summary.push(d[key].length+' '+lbl);
       }
     });
-    if(Array.isArray(d[TRASH_KEY])){localStorage.setItem(TRASH_KEY,JSON.stringify(d[TRASH_KEY]));summary.push(d[TRASH_KEY].length+' thùng rác')}
+    if(Array.isArray(d[TRASH_KEY])){saveTrash(d[TRASH_KEY]);summary.push(d[TRASH_KEY].length+' thùng rác')}
     if(d[SETTINGS_KEY]&&typeof d[SETTINGS_KEY]==='object'){saveSettings({...DEFAULT_SETTINGS,...d[SETTINGS_KEY]});summary.push('Thiết lập')}
     Object.keys(d).forEach(k=>{
       if(k.startsWith('qlhs_')&&![LAWSUIT_KEY,CASE_KEY,OTHER_KEY,SUBJECT_KEY,TRASH_KEY,SETTINGS_KEY,BACKUP_META_KEY,BACKUP_SNAPSHOT_KEY,NOTIFY_PLAN_KEY].includes(k)){
-        localStorage.setItem(k,typeof d[k]==='string'?d[k]:JSON.stringify(d[k]));
+        EXTRA_KV[k]=cloneJson(d[k]);persistStorageKey(k);
       }
     });
   }else{
     mapMods.forEach(([key,mod,lbl])=>{
       if(Array.isArray(d[key])){
         const res=mergeArrayByKey(getModuleCases(mod),d[key],'code');
-        localStorage.setItem(key,JSON.stringify(res.merged));
+        saveModuleCases(mod,res.merged);
         summary.push('+'+res.added+' '+lbl);
       }
     });
     if(Array.isArray(d[TRASH_KEY])){
       const res=mergeArrayByKey(getTrash(),d[TRASH_KEY],'trashId');
-      localStorage.setItem(TRASH_KEY,JSON.stringify(res.merged));
+      saveTrash(res.merged);
       summary.push('+'+res.added+' thùng rác');
     }
-    if(d[SETTINGS_KEY]&&typeof d[SETTINGS_KEY]==='object'&&!localStorage.getItem(SETTINGS_KEY)){
+    if(d[SETTINGS_KEY]&&typeof d[SETTINGS_KEY]==='object'&&!DB_CACHE[SETTINGS_KEY]){
       saveSettings({...DEFAULT_SETTINGS,...d[SETTINGS_KEY]});
       summary.push('Thiết lập');
     }
@@ -1737,7 +1912,7 @@ function renderBackup(){
   const trash=getTrash().length;
   const usage=formatBytes(getStorageUsageBytes());
   let snapshotInfo=null;
-  try{snapshotInfo=JSON.parse(localStorage.getItem(BACKUP_SNAPSHOT_KEY)||'null')}catch{}
+  snapshotInfo=DB_CACHE[BACKUP_SNAPSHOT_KEY]||null;
 
   root.innerHTML=`
     <div class="case-hero">
@@ -2004,7 +2179,8 @@ function viewDetail(code){
 }
 function closeModal(){document.getElementById('detail-modal').classList.add('hidden')}
 
-document.addEventListener('DOMContentLoaded',()=>{
+document.addEventListener('DOMContentLoaded',async()=>{
+  await initStorage();
   applySettings();
   renderNav();
   renderStats();
