@@ -194,7 +194,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
     <hr class="side-sep"/>
     <div class="side-label">Hệ thống</div>
     <nav id="system-nav"></nav>
-    <div class="side-foot"><strong>● Giao diện quản lý hồ sơ</strong>Dữ liệu lưu trên thiết bị</div>
+    <div class="side-foot"><strong>● Bản quyền: Bùi Tiên Sinh</strong>Đơn vị: PC01<br/>SĐT: <a href="tel:0939935467" style="color:#dbe7ff;text-decoration:none;font-weight:700">0939.935.467</a></div>
   </aside>
   <main class="main">
     <div id="tab-tong-quan">
@@ -232,6 +232,9 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
       <p>Phân hệ này đang được phát triển.</p>
       <button class="btn-primary" onclick="switchTab('tong-quan')">← Quay lại tổng quan</button>
     </div>
+    <footer style="margin-top:34px;padding-top:16px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:12px">
+      © 2026 Phần mềm Theo dõi Tiến độ Hồ sơ · Tác giả: <strong style="color:var(--ink)">Bùi Tiên Sinh</strong> · Đơn vị: <strong style="color:var(--ink)">PC01</strong> · Hỗ trợ: <a href="tel:0939935467" style="color:var(--blue);font-weight:700;text-decoration:none">0939.935.467</a>
+    </footer>
   </main>
 </div>
 
@@ -1349,7 +1352,32 @@ function renderSettings(){
         <button type="button" class="btn-danger" id="cfg-wipe-all">⚠ Xóa toàn bộ dữ liệu</button>
       </div>
     </section>
+
+    <section class="case-card" style="background:linear-gradient(135deg,#f8faff,#ffffff)">
+      <h2>6. Thông tin phần mềm &amp; Bản quyền</h2>
+      <p class="intro">Thông tin tác giả và đầu mối liên hệ hỗ trợ kỹ thuật.</p>
+      <div class="case-detail-grid" style="margin-top:0">
+        <div class="case-detail-item"><div class="detail-label">Tác giả phát triển</div><div class="case-detail-value" style="font-weight:750">Bùi Tiên Sinh</div></div>
+        <div class="case-detail-item"><div class="detail-label">Đơn vị công tác</div><div class="case-detail-value" style="font-weight:750">PC01</div></div>
+        <div class="case-detail-item"><div class="detail-label">Điện thoại / Zalo hỗ trợ</div><div class="case-detail-value" style="font-weight:750;color:#315fe9">0939.935.467</div></div>
+        <div class="case-detail-item"><div class="detail-label">Phiên bản ứng dụng</div><div class="case-detail-value" style="font-weight:750">v1.0 · Web &amp; Android (Offline)</div></div>
+      </div>
+      <div class="sys-btn-row">
+        <a class="btn-primary" href="tel:0939935467" style="text-decoration:none;display:inline-flex;align-items:center">📞 Gọi hỗ trợ (0939.935.467)</a>
+        <button type="button" class="btn-light" id="cfg-copy-phone">⎘ Sao chép số điện thoại</button>
+      </div>
+    </section>
   `;
+
+  const copyPhoneBtn=document.getElementById('cfg-copy-phone');
+  if(copyPhoneBtn)copyPhoneBtn.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText('0939935467');
+      showSettingsNotice('Đã sao chép số điện thoại hỗ trợ: 0939.935.467');
+    }catch{
+      showSettingsNotice('Số điện thoại hỗ trợ: 0939.935.467');
+    }
+  };
 
   const noticeEl=document.getElementById('settings-notice');
   function showSettingsNotice(msg,type=''){
