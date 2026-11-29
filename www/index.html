@@ -2218,10 +2218,18 @@ function sbInit() {
   if (!sbClient) sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   return sbClient;
 }
+function sbWithTimeout(promise, ms, fallback) {
+  return Promise.race([
+    promise,
+    new Promise(resolve => setTimeout(() => resolve(fallback), ms)),
+  ]).catch(() => fallback);
+}
 async function sbCurrentUser() {
   const c = sbInit(); if (!c) return null;
-  try { const { data } = await c.auth.getUser(); return data && data.user ? data.user : null; }
-  catch { return null; }
+  try {
+    const { data } = await sbWithTimeout(c.auth.getUser(), 8000, { data: null });
+    return data && data.user ? data.user : null;
+  } catch { return null; }
 }
 function sbRowFromRecord(userId, rec) {
   const r = (rec && typeof rec === 'object') ? rec : {};
@@ -2271,33 +2279,52 @@ async function sbPushAll() {
     return ok;
   } catch (e) { console.warn('Supabase push all thất bại:', e); sbSyncStatus = 'error'; return false; }
 }
-/* Kéo toàn bộ từ cloud về, ghi đè cache + IndexedDB rồi render lại.
-   CHỈ gọi khi cloud có dữ liệu. Nếu cloud trống mà máy có dữ liệu thì push lên. */
+/* Kéo toàn bộ từ cloud về.
+   SỬA LỖI NGHIÊM TRỌNG (29/11/2026): bản cũ ghi đè DB_CACHE = [] ngay khi
+   cloud trống, rồi persist xuống IndexedDB, sau đó mới kiểm tra local có
+   dữ liệu không — lúc đó local đã trống nên không push lên, dữ liệu máy bị
+   xóa sạch. Bản này: tải cloud vào BIẾN TẠM trước, chỉ ghi đè cache khi
+   cloud thực sự có dữ liệu. Nếu cloud trống thì giữ nguyên dữ liệu máy
+   và đẩy máy lên cloud. Nếu 1 bảng lỗi thì dừng ngay, không động vào cache. */
 async function sbPullAll() {
   const c = sbInit(); if (!c) return false;
   const user = await sbCurrentUser(); if (!user) return false;
   sbSyncStatus = 'syncing';
   try {
+    const cloudData = {};
+    const cloudKv = {};
     let cloudHasAny = false;
     for (const [key, table] of Object.entries(SUPABASE_TABLE_BY_KEY)) {
-      const { data, error } = await c.from(table).select('data').eq('user_id', user.id);
-      if (error) { console.warn('Supabase kéo thất bại (' + table + '):', error); sbSyncStatus = 'error'; return false; }
-      const rows = Array.isArray(data) ? data : [];
-      if (rows.length) cloudHasAny = true;
-      DB_CACHE[key] = rows.map(sbRecordFromRow);
+      const { data, error } = await sbWithTimeout(
+        c.from(table).select('data').eq('user_id', user.id), 10000, { data: null, error: new Error('timeout') });
+      if (error || !Array.isArray(data)) { console.warn('Supabase kéo thất bại (' + table + '):', error); sbSyncStatus = 'error'; return false; }
+      cloudData[key] = data.map(sbRecordFromRow);
+      if (data.length) cloudHasAny = true;
+    }
+    const kvRes = await sbWithTimeout(
+      c.from('app_kv').select('key,value').eq('user_id', user.id), 10000, { data: null, error: new Error('timeout') });
+    if (kvRes.error || !Array.isArray(kvRes.data)) { console.warn('Supabase kéo KV thất bại:', kvRes.error); sbSyncStatus = 'error'; return false; }
+    (kvRes.data || []).forEach(({ key, value }) => {
+      if (SUPABASE_KV_KEYS.includes(key)) { cloudKv[key] = cloneJson(value); cloudHasAny = true; }
+    });
+    if (!cloudHasAny) {
+      // Cloud trống: KHÔNG động vào dữ liệu máy, đẩy máy lên cloud.
+      const localHasAny = Object.keys(SUPABASE_TABLE_BY_KEY).some(k => safeReadArray(k).length)
+        || SUPABASE_KV_KEYS.some(k => DB_CACHE[k] !== null && DB_CACHE[k] !== undefined);
+      if (localHasAny) return await sbPushAll();
+      sbSyncStatus = 'ready'; sbLastSyncAt = new Date().toISOString();
+      return true;
+    }
+    // Cloud có dữ liệu: lúc này mới ghi đè cache + IndexedDB.
+    for (const [key, rows] of Object.entries(cloudData)) {
+      DB_CACHE[key] = rows;
       persistStorageKey(key);
     }
-    const { data: kvRows, error: kvErr } = await c.from('app_kv').select('key,value').eq('user_id', user.id);
-    if (kvErr) { console.warn('Supabase kéo KV thất bại:', kvErr); sbSyncStatus = 'error'; return false; }
-    (kvRows || []).forEach(({ key, value }) => {
-      if (SUPABASE_KV_KEYS.includes(key)) { DB_CACHE[key] = cloneJson(value); persistStorageKey(key); cloudHasAny = true; }
-    });
-    await flushStorage();
-    if (!cloudHasAny) {
-      // Cloud trống, máy có dữ liệu -> đẩy lên thay vì ghi đè mất dữ liệu máy.
-      const localHasAny = Object.keys(SUPABASE_TABLE_BY_KEY).some(k => safeReadArray(k).length);
-      if (localHasAny) return await sbPushAll();
+    for (const [key, value] of Object.entries(cloudKv)) {
+      DB_CACHE[key] = value;
+      persistStorageKey(key);
     }
+    await flushStorage();
     sbSyncStatus = 'ready'; sbLastSyncAt = new Date().toISOString();
     return true;
   } catch (e) { console.warn('Supabase pull thất bại:', e); sbSyncStatus = 'error'; return false; }
@@ -2413,8 +2440,11 @@ function sbBindLoginUI() {
 
   document.addEventListener('DOMContentLoaded',async()=>{
   await initStorage();
-  try{ sbInit(); sbHookLocalSaves(); if(await sbCurrentUser()){ await sbPullAll(); } }catch(e){ console.warn('Supabase chưa đồng bộ:', e); }
+  try{ sbInit(); sbHookLocalSaves(); }catch(e){ console.warn('Supabase chưa đồng bộ:', e); }
   applySettings();
+  // Đồng bộ chạy nền SAU khi giao diện đã render xong, không chặn mở app.
+  // Nếu mạng chậm / lỗi, app vẫn dùng được offline, dữ liệu local không bị động vào.
+  setTimeout(()=>{ sbCurrentUser().then(u=>{ if(u) sbPullAll().then(ok=>{ if(ok){ try{ renderStats(); renderTables(); }catch{} } }); }).catch(()=>{}); }, 500);
   renderNav();
   renderStats();
   renderTables();
