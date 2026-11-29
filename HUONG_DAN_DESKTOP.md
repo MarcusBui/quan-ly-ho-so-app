@@ -1,0 +1,93 @@
+# Hướng dẫn chạy bản Desktop (Tauri + Rust) — Quản lý Hồ sơ
+
+Bản desktop dùng **Tauri 2**: giao diện vẫn là `www/index.html` như bản
+Android/Web, phần lõi chạy bằng Rust nên app nhẹ (vài MB) và mở rất nhanh.
+Không cần viết lại giao diện.
+
+## 1. Cài đặt trên máy Windows (chỉ làm 1 lần)
+
+1. **Rust**: vào https://rustup.rs, tải `rustup-init.exe` và cài mặc định.
+   Kiểm tra: mở PowerShell/Terminal mới, gõ `rustc --version` (phải ra số
+   phiên bản, ví dụ `1.8x`).
+2. **Node.js 20 trở lên**: https://nodejs.org (bản LTS). Kiểm tra:
+   `node --version`.
+3. **Visual Studio Build Tools** (phần C++): tải
+   https://visualstudio.microsoft.com/visual-cpp-build-tools/, lúc cài tick
+   chọn **Desktop development with C++**. (Tauri cần nó để biên dịch Rust
+   trên Windows.)
+4. **WebView2**: Windows 10/11 thường đã có sẵn. Nếu chưa, tải tại
+   https://developer.microsoft.com/microsoft-edge/webview2/.
+
+## 2. Chạy thử (dev)
+
+```powershell
+cd <thư mục repo quan-ly-ho-so-app>
+npm install
+npm run desktop:dev
+```
+
+Lệnh này mở một cửa sổ desktop chạy đúng app trong `www/`. Sửa
+`www/index.html` rồi lưu là cửa sổ tự tải lại.
+
+## 3. Đóng gói ra file cài đặt
+
+```powershell
+npm run desktop:build
+```
+
+File cài đặt nằm ở:
+
+```
+src-tauri\target\release\bundle\nsis\Quan ly Ho so_1.0.0_x64-setup.exe
+src-tauri\target\release\bundle\msi\Quan ly Ho so_1.0.0_x64_en-US.msi
+```
+
+Gửi 1 trong 2 file đó cho máy khác cài là dùng được, không cần cài thêm gì.
+
+## 4. Dữ liệu trên bản desktop
+
+- **Dữ liệu lưu riêng trên từng máy**: IndexedDB trên máy tính là kho riêng,
+  khác với kho trên điện thoại. Muốn thấy cùng dữ liệu thì đăng nhập cùng
+  tài khoản Supabase trong app (mục Thiết lập) rồi bấm **Đồng bộ ngay** —
+  dữ liệu sẽ kéo từ cloud về.
+- **Offline vẫn dùng được**: không có mạng thì app vẫn chạy bằng dữ liệu
+  trong máy, có mạng thì đồng bộ lên Supabase như bản Android.
+- **Sao lưu**: mục Sao lưu trong app xuất/khôi phục file JSON như bình thường.
+
+## 5. Những gì khác với bản Android
+
+- **Thông báo nhắc hạn không chạy trên desktop**: tính năng nhắc bằng
+  LocalNotifications / AndroidBridge chỉ có trên Android. Trên desktop các
+  nút xin quyền thông báo sẽ không làm gì (app đã tự kiểm tra và bỏ qua).
+  Muốn có nhắc trên desktop thì dùng plugin notification của Tauri — làm sau
+  khi bản desktop chạy ổn.
+- **Xuất / chia sẻ file**: trên desktop nút xuất file sẽ tải file về thư mục
+  Downloads thay vì gọi AndroidBridge, vì app đã có sẵn đường fallback
+  bằng Blob.
+
+## 6. Cấu trúc phần desktop trong repo
+
+```
+src-tauri/
+  Cargo.toml            # gói Rust: tên quan-ly-ho-so, dùng tauri 2
+  tauri.conf.json       # cấu hình: frontendDist = ../www, cửa sổ 1280x800
+  src/main.rs           # điểm vào Rust
+  src/lib.rs            # khởi tạo Tauri (chưa có command Rust riêng)
+  capabilities/default.json  # quyền: core:default + opener:default
+  icons/                # icon QLHS (icon.png, icon.ico, 32x32, 128x128)
+  build.rs              # tauri_build::build()
+```
+
+`package.json` ở gốc repo có thêm 3 script: `tauri`, `desktop:dev`,
+`desktop:build`, và devDependency `@tauri-apps/cli`.
+
+## 7. Lỗi thường gặp
+
+- `rustc: command not found` / `cargo: command not found`: đóng Terminal
+  cũ, mở Terminal mới sau khi cài Rust.
+- Lỗi thiếu `link.exe` / MSVC: chưa cài Visual Studio Build Tools
+  (mục 1, bước 3), hoặc cài rồi nhưng chưa mở Terminal mới.
+- Chạy `desktop:dev` báo không tải được trang: kiểm tra `www/index.html`
+  có tồn tại không; cổng dev mặc định là `http://localhost:1420`.
+- Lần build đầu tiên hơi lâu (Rust biên dịch Tauri lần đầu), các lần sau
+  nhanh hơn nhiều vì đã có cache trong `src-tauri/target/`.

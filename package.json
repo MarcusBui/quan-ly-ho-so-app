@@ -6,7 +6,10 @@
   "scripts": {
     "cap:sync": "npx cap sync android",
     "cap:open": "npx cap open android",
-    "apk:debug": "cd android && gradlew.bat assembleDebug"
+    "apk:debug": "cd android && gradlew.bat assembleDebug",
+    "tauri": "tauri",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
@@ -14,6 +17,7 @@
     "@capacitor/local-notifications": "^7.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^7.0.0",
+    "@tauri-apps/cli": "^2"
   }
 }
