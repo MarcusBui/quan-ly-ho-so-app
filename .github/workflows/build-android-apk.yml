@@ -5,6 +5,16 @@ on:
     branches:
       - main
       - master
+    # Chỉ chạy khi file liên quan tới Android/Web đổi; commit chỉ đụng
+    # tới bản desktop (src-tauri/, HUONG_DAN_DESKTOP.md) sẽ không kích
+    # hoạt workflow APK nữa.
+    paths:
+      - 'www/**'
+      - 'android/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/build-android-apk.yml'
   workflow_dispatch:
 
 jobs:
