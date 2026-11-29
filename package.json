@@ -9,7 +9,8 @@
     "apk:debug": "cd android && gradlew.bat assembleDebug",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
-    "desktop:build": "tauri build"
+    "desktop:build": "tauri build",
+    "desktop:icons": "tauri icon src-tauri/icons/icon.svg"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",

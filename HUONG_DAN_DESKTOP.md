@@ -18,18 +18,28 @@ Không cần viết lại giao diện.
 4. **WebView2**: Windows 10/11 thường đã có sẵn. Nếu chưa, tải tại
    https://developer.microsoft.com/microsoft-edge/webview2/.
 
-## 2. Chạy thử (dev)
+## 2. Tạo icon cho app (chỉ làm 1 lần)
+
+Repo chỉ lưu file gốc `src-tauri/icons/icon.svg` (file ảnh nhị phân không
+đẩy lên GitHub bằng công cụ hiện tại được). Chạy 1 lệnh này để Tauri tự
+sinh đủ các cỡ icon (PNG, .ico cho Windows, .icns cho macOS):
 
 ```powershell
 cd <thư mục repo quan-ly-ho-so-app>
 npm install
+npm run desktop:icons
+```
+
+## 3. Chạy thử (dev)
+
+```powershell
 npm run desktop:dev
 ```
 
 Lệnh này mở một cửa sổ desktop chạy đúng app trong `www/`. Sửa
 `www/index.html` rồi lưu là cửa sổ tự tải lại.
 
-## 3. Đóng gói ra file cài đặt
+## 4. Đóng gói ra file cài đặt
 
 ```powershell
 npm run desktop:build
@@ -44,7 +54,7 @@ src-tauri\target\release\bundle\msi\Quan ly Ho so_1.0.0_x64_en-US.msi
 
 Gửi 1 trong 2 file đó cho máy khác cài là dùng được, không cần cài thêm gì.
 
-## 4. Dữ liệu trên bản desktop
+## 5. Dữ liệu trên bản desktop
 
 - **Dữ liệu lưu riêng trên từng máy**: IndexedDB trên máy tính là kho riêng,
   khác với kho trên điện thoại. Muốn thấy cùng dữ liệu thì đăng nhập cùng
@@ -54,7 +64,7 @@ Gửi 1 trong 2 file đó cho máy khác cài là dùng được, không cần c
   trong máy, có mạng thì đồng bộ lên Supabase như bản Android.
 - **Sao lưu**: mục Sao lưu trong app xuất/khôi phục file JSON như bình thường.
 
-## 5. Những gì khác với bản Android
+## 6. Những gì khác với bản Android
 
 - **Thông báo nhắc hạn không chạy trên desktop**: tính năng nhắc bằng
   LocalNotifications / AndroidBridge chỉ có trên Android. Trên desktop các
@@ -65,7 +75,7 @@ Gửi 1 trong 2 file đó cho máy khác cài là dùng được, không cần c
   Downloads thay vì gọi AndroidBridge, vì app đã có sẵn đường fallback
   bằng Blob.
 
-## 6. Cấu trúc phần desktop trong repo
+## 7. Cấu trúc phần desktop trong repo
 
 ```
 src-tauri/
@@ -81,7 +91,7 @@ src-tauri/
 `package.json` ở gốc repo có thêm 3 script: `tauri`, `desktop:dev`,
 `desktop:build`, và devDependency `@tauri-apps/cli`.
 
-## 7. Lỗi thường gặp
+## 8. Lỗi thường gặp
 
 - `rustc: command not found` / `cargo: command not found`: đóng Terminal
   cũ, mở Terminal mới sau khi cài Rust.
