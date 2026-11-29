@@ -175,6 +175,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
 @media(max-width:950px){.sys-grid-2{grid-template-columns:1fr}.sys-kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}.backup-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.sys-kpi-row,.radio-group,.backup-preview-grid{grid-template-columns:1fr}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 <header>
@@ -1390,6 +1391,8 @@ function renderSettings(){
 
     <div id="settings-notice" class="case-notice hidden" role="status"></div>
 
+    ${sbLoginSectionHtml()}
+
     <form id="settings-form">
       <section class="case-card">
         <h2>1. Thông tin đơn vị &amp; Cán bộ sử dụng</h2>
@@ -1563,6 +1566,7 @@ function renderSettings(){
     noticeEl.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
 
+  try{ sbBindLoginUI(); sbRefreshLoginUI(); }catch(e){ console.warn('Supabase login UI:', e); }
   document.getElementById('cfg-test-notify').onclick=async()=>{
     const res=await sendTestNotification();
     showSettingsNotice(res.msg,res.ok?'':'warn');
@@ -2179,8 +2183,237 @@ function viewDetail(code){
 }
 function closeModal(){document.getElementById('detail-modal').classList.add('hidden')}
 
-document.addEventListener('DOMContentLoaded',async()=>{
+/* ============================================================================
+   SUPABASE SYNC — bản nháp, chèn vào www/index.html (trước DOMContentLoaded)
+   Điền SUPABASE_URL / SUPABASE_ANON_KEY thật khi có project, hoặc để
+   'https://moxmgcqjtxfcapnlxaac.supabase.co' thì sync tự tắt và app chạy y như bản offline hiện tại.
+   Nguyên tắc: IndexedDB vẫn là nguồn chính offline. Supabase chỉ đồng bộ
+   khi đã đăng nhập + có mạng. Không dùng service_role key trong app.
+   Bảng: vuan / vuviec / hosokhac / doituong / trash / app_kv (xem schema.sql)
+   Khóa đồng bộ: code (theo phân hệ) vì hồ sơ trong app không có id ổn định.
+   ============================================================================ */
+const SUPABASE_URL = 'https://moxmgcqjtxfcapnlxaac.supabase.co';       // vd: https://xyzcompany.supabase.co
+const SUPABASE_ANON_KEY = 'sb_publishable_5wJ-3MMC7QDIKSmZQmNc1g_dbS2CsfE'; // anon public key, KHÔNG phải service_role
+const SUPABASE_TABLE_BY_KEY = {
+  [LAWSUIT_KEY]: 'vuan',
+  [CASE_KEY]: 'vuviec',
+  [OTHER_KEY]: 'hosokhac',
+  [SUBJECT_KEY]: 'doituong',
+  [TRASH_KEY]: 'trash',
+};
+const SUPABASE_KV_KEYS = [SETTINGS_KEY, BACKUP_META_KEY, BACKUP_SNAPSHOT_KEY, NOTIFY_PLAN_KEY];
+
+let sbClient = null;
+let sbSyncStatus = 'off'; // off | ready | syncing | error | offline
+let sbSyncTimer = null;
+let sbLastSyncAt = null;
+
+function sbConfigured() {
+  return SUPABASE_URL && SUPABASE_URL.startsWith('https://')
+    && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('__SUPABASE')
+    && typeof window.supabase !== 'undefined' && window.supabase.createClient;
+}
+function sbInit() {
+  if (!sbConfigured()) { sbSyncStatus = 'off'; return null; }
+  if (!sbClient) sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return sbClient;
+}
+async function sbCurrentUser() {
+  const c = sbInit(); if (!c) return null;
+  try { const { data } = await c.auth.getUser(); return data && data.user ? data.user : null; }
+  catch { return null; }
+}
+function sbRowFromRecord(userId, rec) {
+  const r = (rec && typeof rec === 'object') ? rec : {};
+  return { user_id: userId, code: r.code != null ? String(r.code) : null, status: r.status != null ? String(r.status) : null, date: r.date != null ? String(r.date) : null, data: cloneJson(r) };
+}
+function sbRecordFromRow(row) {
+  return (row && row.data && typeof row.data === 'object') ? cloneJson(row.data) : {};
+}
+
+/* Đẩy 1 collection lên cloud (upsert toàn bộ, theo code). */
+async function sbPushCollection(key) {
+  const c = sbInit(); if (!c) return false;
+  const user = await sbCurrentUser(); if (!user) return false;
+  const table = SUPABASE_TABLE_BY_KEY[key]; if (!table) return false;
+  const rows = safeReadArray(key).map(rec => sbRowFromRecord(user.id, rec));
+  // Xóa các dòng cũ của user rồi chèn lại: đơn giản, chắc chắn đúng cho app 1 người dùng.
+  // (Upsert theo code cũng được, nhưng delete+insert tránh kẹt khi code bị sửa.)
+  const del = await c.from(table).delete().eq('user_id', user.id);
+  if (del.error) { console.warn('Supabase xóa cũ thất bại (' + table + '):', del.error); return false; }
+  if (!rows.length) return true;
+  const ins = await c.from(table).insert(rows);
+  if (ins.error) { console.warn('Supabase đẩy thất bại (' + table + '):', ins.error); return false; }
+  return true;
+}
+async function sbPushKv(key) {
+  const c = sbInit(); if (!c) return false;
+  const user = await sbCurrentUser(); if (!user) return false;
+  if (!SUPABASE_KV_KEYS.includes(key)) return false;
+  const val = DB_CACHE[key];
+  if (val === null || val === undefined) return true;
+  const { error } = await c.from('app_kv').upsert(
+    { user_id: user.id, key, value: cloneJson(val) },
+    { onConflict: 'user_id,key' });
+  if (error) { console.warn('Supabase đẩy KV thất bại (' + key + '):', error); return false; }
+  return true;
+}
+/* Đẩy tất cả (dùng khi đăng nhập xong lần đầu, hoặc bấm "Đồng bộ ngay"). */
+async function sbPushAll() {
+  if (!sbInit()) return false;
+  sbSyncStatus = 'syncing';
+  try {
+    let ok = true;
+    for (const key of Object.keys(SUPABASE_TABLE_BY_KEY)) ok = (await sbPushCollection(key)) && ok;
+    for (const key of SUPABASE_KV_KEYS) ok = (await sbPushKv(key)) && ok;
+    sbSyncStatus = ok ? 'ready' : 'error';
+    if (ok) sbLastSyncAt = new Date().toISOString();
+    return ok;
+  } catch (e) { console.warn('Supabase push all thất bại:', e); sbSyncStatus = 'error'; return false; }
+}
+/* Kéo toàn bộ từ cloud về, ghi đè cache + IndexedDB rồi render lại.
+   CHỈ gọi khi cloud có dữ liệu. Nếu cloud trống mà máy có dữ liệu thì push lên. */
+async function sbPullAll() {
+  const c = sbInit(); if (!c) return false;
+  const user = await sbCurrentUser(); if (!user) return false;
+  sbSyncStatus = 'syncing';
+  try {
+    let cloudHasAny = false;
+    for (const [key, table] of Object.entries(SUPABASE_TABLE_BY_KEY)) {
+      const { data, error } = await c.from(table).select('data').eq('user_id', user.id);
+      if (error) { console.warn('Supabase kéo thất bại (' + table + '):', error); sbSyncStatus = 'error'; return false; }
+      const rows = Array.isArray(data) ? data : [];
+      if (rows.length) cloudHasAny = true;
+      DB_CACHE[key] = rows.map(sbRecordFromRow);
+      persistStorageKey(key);
+    }
+    const { data: kvRows, error: kvErr } = await c.from('app_kv').select('key,value').eq('user_id', user.id);
+    if (kvErr) { console.warn('Supabase kéo KV thất bại:', kvErr); sbSyncStatus = 'error'; return false; }
+    (kvRows || []).forEach(({ key, value }) => {
+      if (SUPABASE_KV_KEYS.includes(key)) { DB_CACHE[key] = cloneJson(value); persistStorageKey(key); cloudHasAny = true; }
+    });
+    await flushStorage();
+    if (!cloudHasAny) {
+      // Cloud trống, máy có dữ liệu -> đẩy lên thay vì ghi đè mất dữ liệu máy.
+      const localHasAny = Object.keys(SUPABASE_TABLE_BY_KEY).some(k => safeReadArray(k).length);
+      if (localHasAny) return await sbPushAll();
+    }
+    sbSyncStatus = 'ready'; sbLastSyncAt = new Date().toISOString();
+    return true;
+  } catch (e) { console.warn('Supabase pull thất bại:', e); sbSyncStatus = 'error'; return false; }
+}
+/* Gọi sau mỗi lần lưu local: debounce 1.5s để không spam khi sửa nhiều lần. */
+function sbSchedulePush() {
+  if (!sbInit()) return;
+  if (sbSyncTimer) clearTimeout(sbSyncTimer);
+  sbSyncTimer = setTimeout(() => { sbPushAll().catch(() => {}); }, 1500);
+}
+function sbHookLocalSaves() {
+  // Bọc các hàm lưu sẵn có: lưu local xong thì hẹn đẩy lên cloud.
+  const origSaveModule = saveModuleCases;
+  saveModuleCases = function (module, a) { origSaveModule(module, a); sbSchedulePush(); };
+  const origSaveTrash = saveTrash;
+  saveTrash = function (a) { origSaveTrash(a); sbSchedulePush(); };
+  const origSaveSettings = saveSettings;
+  saveSettings = function (cfg) { origSaveSettings(cfg); sbSchedulePush(); };
+}
+async function sbSignIn(email, password) {
+  const c = sbInit(); if (!c) return { ok: false, msg: 'Chưa cấu hình Supabase.' };
+  const { error } = await c.auth.signInWithPassword({ email, password });
+  if (error) return { ok: false, msg: error.message };
+  await sbPullAll();
+  return { ok: true, msg: 'Đã đăng nhập và đồng bộ.' };
+}
+async function sbSignUp(email, password) {
+  const c = sbInit(); if (!c) return { ok: false, msg: 'Chưa cấu hình Supabase.' };
+  const { error } = await c.auth.signUp({ email, password });
+  if (error) return { ok: false, msg: error.message };
+  return { ok: true, msg: 'Đã tạo tài khoản. Kiểm tra email nếu Supabase yêu cầu xác nhận.' };
+}
+async function sbSignOut() {
+  const c = sbInit(); if (!c) return;
+  await c.auth.signOut();
+  sbSyncStatus = 'off';
+}
+function sbStatusText() {
+  if (!sbConfigured()) return 'Chưa cấu hình Supabase — dữ liệu chỉ lưu trên máy.';
+  if (sbSyncStatus === 'syncing') return 'Đang đồng bộ...';
+  if (sbSyncStatus === 'error') return 'Đồng bộ lỗi — dữ liệu vẫn an toàn trên máy, thử lại sau.';
+  if (sbLastSyncAt) return 'Đã đồng bộ lúc ' + new Date(sbLastSyncAt).toLocaleString('vi-VN', { hour12: false });
+  return 'Đã kết nối Supabase.';
+}
+/* --- Giao diện đăng nhập / đồng bộ trong mục Thiết lập --- */
+function sbLoginSectionHtml() {
+  return `
+    <section class="case-card" id="sb-cloud-card">
+      <h2>Đồng bộ đám mây (Supabase)</h2>
+      <p class="intro">Dữ liệu vẫn lưu trên máy (IndexedDB) để dùng offline. Đăng nhập để đồng bộ lên cloud, đổi máy vẫn còn dữ liệu.</p>
+      <div class="case-grid">
+        <div class="case-field"><label for="sb-email">Email đăng nhập</label><input id="sb-email" type="email" placeholder="vd: ten@email.com" autocomplete="email"/></div>
+        <div class="case-field"><label for="sb-password">Mật khẩu</label><input id="sb-password" type="password" placeholder="Ít nhất 6 ký tự" autocomplete="current-password"/></div>
+      </div>
+      <div class="case-actions" style="justify-content:flex-start">
+        <button type="button" class="btn-primary" id="sb-login-btn">Đăng nhập</button>
+        <button type="button" class="btn-light" id="sb-signup-btn">Tạo tài khoản mới</button>
+        <button type="button" class="btn-light" id="sb-sync-btn">Đồng bộ ngay</button>
+        <button type="button" class="btn-light" id="sb-logout-btn">Đăng xuất</button>
+      </div>
+      <p id="sb-status" style="margin:12px 0 0;color:#65738c;font-size:12px">${sbStatusText()}</p>
+    </section>`;
+}
+async function sbRefreshLoginUI() {
+  const st = document.getElementById('sb-status');
+  const user = await sbCurrentUser();
+  if (st) st.textContent = user ? ('Đã đăng nhập: ' + user.email + ' — ' + sbStatusText()) : sbStatusText();
+  const syncBtn = document.getElementById('sb-sync-btn');
+  const logoutBtn = document.getElementById('sb-logout-btn');
+  if (syncBtn) syncBtn.disabled = !user;
+  if (logoutBtn) logoutBtn.disabled = !user;
+}
+function sbBindLoginUI() {
+  const getCreds = () => ({
+    email: (document.getElementById('sb-email') || {}).value || '',
+    password: (document.getElementById('sb-password') || {}).value || '',
+  });
+  const setStatus = (msg) => { const st = document.getElementById('sb-status'); if (st) st.textContent = msg; };
+  const loginBtn = document.getElementById('sb-login-btn');
+  if (loginBtn) loginBtn.onclick = async () => {
+    const { email, password } = getCreds();
+    if (!email || !password) { setStatus('Nhập email và mật khẩu trước đã.'); return; }
+    setStatus('Đang đăng nhập...');
+    const r = await sbSignIn(email, password);
+    setStatus(r.msg);
+    await sbRefreshLoginUI();
+    if (r.ok) { try { renderStats(); renderTables(); } catch {} }
+  };
+  const signupBtn = document.getElementById('sb-signup-btn');
+  if (signupBtn) signupBtn.onclick = async () => {
+    const { email, password } = getCreds();
+    if (!email || password.length < 6) { setStatus('Tạo tài khoản cần email và mật khẩu ít nhất 6 ký tự.'); return; }
+    setStatus('Đang tạo tài khoản...');
+    const r = await sbSignUp(email, password);
+    setStatus(r.msg);
+    if (r.ok) setStatus(r.msg + ' Sau đó bấm Đăng nhập.');
+  };
+  const syncBtn = document.getElementById('sb-sync-btn');
+  if (syncBtn) syncBtn.onclick = async () => {
+    setStatus('Đang đồng bộ...');
+    const ok = await sbPullAll();
+    setStatus(ok ? 'Đã đồng bộ xong.' : 'Đồng bộ lỗi — dữ liệu vẫn an toàn trên máy.');
+    await sbRefreshLoginUI();
+    try { renderStats(); renderTables(); } catch {}
+  };
+  const logoutBtn = document.getElementById('sb-logout-btn');
+  if (logoutBtn) logoutBtn.onclick = async () => {
+    await sbSignOut();
+    await sbRefreshLoginUI();
+    setStatus('Đã đăng xuất. Dữ liệu vẫn còn trên máy.');
+  };
+}
+
+  document.addEventListener('DOMContentLoaded',async()=>{
   await initStorage();
+  try{ sbInit(); sbHookLocalSaves(); if(await sbCurrentUser()){ await sbPullAll(); } }catch(e){ console.warn('Supabase chưa đồng bộ:', e); }
   applySettings();
   renderNav();
   renderStats();
