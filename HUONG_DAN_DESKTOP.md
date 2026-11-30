@@ -58,7 +58,24 @@ Gửi file đó cho máy khác cài là dùng được, không cần cài thêm 
 > 1 byte, mà cả 1252 lẫn 1258 đều thiếu chữ ả, ồ, ý). Giữ nguyên tên
 > tiếng Việt và chỉ dùng NSIS thì không gặp lỗi này.
 
-## 5. Dữ liệu trên bản desktop
+## 5. Thông báo nhắc hạn trên máy tính (Windows)
+
+- **Không cần xin quyền như trên điện thoại**: Windows cho phép app đã
+  cài đặt tự phát thông báo (toast) ở góc phải màn hình, không có màn
+  hình xin quyền.
+- **Lịch nhắc chỉ phát khi ứng dụng đang mở**: plugin thông báo của
+  Tauri không hẹn giờ được trên desktop (chỉ mobile mới hẹn giờ hệ
+  thống), nên app tự hẹn giờ bằng bộ hẹn giờ trong ứng dụng — tới giờ
+  hẹn (mặc định 08:00, chỉnh trong Thiết lập) thì phát toast.
+- **Muốn nhắc đúng giờ mỗi ngày**: trong Thiết lập > mục 3, bật
+  **"Mở ứng dụng cùng Windows"** — máy sẽ tự mở app mỗi lần đăng nhập
+  để nhắc lịch. Nút **"Gửi thông báo thử"** để kiểm tra toast có hiện
+  không; nếu không hiện, vào Cài đặt Windows > Hệ thống > Thông báo
+  để bật thông báo cho Quản lý Hồ sơ.
+- Mục 3 trong Thiết lập trên bản desktop chỉ hiện các tùy chọn của
+  Windows (không còn mục xin quyền điện thoại hay thêm Lịch Android).
+
+## 6. Dữ liệu trên bản desktop
 
 - **Dữ liệu lưu riêng trên từng máy**: IndexedDB trên máy tính là kho riêng,
   khác với kho trên điện thoại. Muốn thấy cùng dữ liệu thì đăng nhập cùng
@@ -68,7 +85,7 @@ Gửi file đó cho máy khác cài là dùng được, không cần cài thêm 
   trong máy, có mạng thì đồng bộ lên Supabase như bản Android.
 - **Sao lưu**: mục Sao lưu trong app xuất/khôi phục file JSON như bình thường.
 
-## 6. Những gì khác với bản Android
+## 7. Những gì khác với bản Android
 
 - **Thông báo nhắc hạn không chạy trên desktop**: tính năng nhắc bằng
   LocalNotifications / AndroidBridge chỉ có trên Android. Trên desktop các
@@ -79,7 +96,7 @@ Gửi file đó cho máy khác cài là dùng được, không cần cài thêm 
   Downloads thay vì gọi AndroidBridge, vì app đã có sẵn đường fallback
   bằng Blob.
 
-## 7. Cấu trúc phần desktop trong repo
+## 8. Cấu trúc phần desktop trong repo
 
 ```
 src-tauri/
@@ -95,7 +112,7 @@ src-tauri/
 `package.json` ở gốc repo có thêm 3 script: `tauri`, `desktop:dev`,
 `desktop:build`, và devDependency `@tauri-apps/cli`.
 
-## 8. Lỗi thường gặp
+## 9. Lỗi thường gặp
 
 - `rustc: command not found` / `cargo: command not found`: đóng Terminal
   cũ, mở Terminal mới sau khi cài Rust.

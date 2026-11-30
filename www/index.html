@@ -1101,6 +1101,91 @@ function getLocalNotificationsPlugin(){
 function isNativeAndroidApp(){
   return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
 }
+
+/* ==================================================
+   HỆ THỐNG THÔNG BÁO DESKTOP (TAURI / WINDOWS)
+   - Dùng lệnh Rust của tauri-plugin-notification để phát toast Windows
+     (giao diện web gọi trực tiếp qua window.__TAURI__.core.invoke,
+     không cần gói npm riêng). Trên desktop không cần xin quyền như
+     Android: Windows cho phép toast sẵn, chỉ cần app đã được cài đặt.
+   - Plugin notification KHÔNG hẹn giờ được trên desktop (chỉ mobile
+     mới schedule), nên lịch nhắc chạy bằng bộ hẹn giờ JS trong app:
+     mỗi mốc hẹn được arm bằng setTimeout, hẹn lại sau mỗi lần lưu
+     hồ sơ / lưu thiết lập và định kỳ 5 phút. Vì vậy thông báo chỉ
+     phát khi ứng dụng đang mở — bật "Mở cùng Windows" để máy tự
+     mở app mỗi lần đăng nhập là nhắc đúng giờ.
+   ================================================== */
+function getTauriInvoke(){
+  return (window.__TAURI__&&window.__TAURI__.core&&typeof window.__TAURI__.core.invoke==='function')
+    ? window.__TAURI__.core.invoke.bind(window.__TAURI__.core) : null;
+}
+function isTauriDesktop(){
+  return !!getTauriInvoke();
+}
+let desktopAutostartEnabled=false;
+async function refreshDesktopAutostartState(){
+  const invoke=getTauriInvoke(); if(!invoke)return false;
+  try{ desktopAutostartEnabled=!!(await invoke('plugin:autostart|is_enabled')); }
+  catch(e){ console.warn('Autostart check:',e); }
+  return desktopAutostartEnabled;
+}
+async function setDesktopAutostart(enabled){
+  const invoke=getTauriInvoke(); if(!invoke)return false;
+  try{
+    await invoke(enabled?'plugin:autostart|enable':'plugin:autostart|disable');
+    desktopAutostartEnabled=!!enabled; return true;
+  }catch(e){ console.warn('Autostart set:',e); return false; }
+}
+async function sendDesktopNotification(title,body){
+  const invoke=getTauriInvoke(); if(!invoke)return false;
+  try{ await invoke('plugin:notification|notify',{options:{title,body}}); return true; }
+  catch(e){ console.warn('Desktop notify:',e); return false; }
+}
+async function ensureDesktopNotificationPermission(){
+  const invoke=getTauriInvoke();
+  if(!invoke)return {mode:'none',granted:false,display:'unsupported'};
+  try{
+    const granted=await invoke('plugin:notification|is_permission_granted');
+    if(granted===true)return {mode:'tauri',granted:true,display:'granted'};
+    if(granted===false)return {mode:'tauri',granted:false,display:'denied'};
+    const state=await invoke('plugin:notification|request_permission');
+    return {mode:'tauri',granted:String(state)==='granted',display:String(state)};
+  }catch(e){ return {mode:'tauri',granted:false,error:String(e)}; }
+}
+const desktopFiredKeys=new Set();
+const desktopArmedTimers=new Map();
+let desktopNotifyTimer=null;
+function desktopNotifyKey(ev){ return ev.module+'|'+ev.code+'|'+ev.atIso; }
+function armDesktopNotifications(){
+  if(!isTauriDesktop())return;
+  // Hủy các hẹn giờ cũ rồi hẹn lại từ lịch mới nhất (chạy sau mỗi lần
+  // lưu hồ sơ / lưu thiết lập, và định kỳ để đón các mốc bước vào 24h tới).
+  desktopArmedTimers.forEach(id=>clearTimeout(id));
+  desktopArmedTimers.clear();
+  const cfg=getSettings();
+  if(!cfg.notifyEnabled)return;
+  const now=Date.now();
+  for(const ev of buildNotificationCandidates(cfg)){
+    const at=new Date(ev.atIso).getTime();
+    if(Number.isNaN(at))continue;
+    const delay=at-now;
+    if(delay<=0||delay>24*3600*1000)continue;
+    const key=desktopNotifyKey(ev);
+    const id=setTimeout(async()=>{
+      desktopArmedTimers.delete(key);
+      if(desktopFiredKeys.has(key))return;
+      desktopFiredKeys.add(key);
+      if(desktopFiredKeys.size>500)desktopFiredKeys.delete(desktopFiredKeys.values().next().value);
+      await sendDesktopNotification(ev.title,ev.body);
+    },delay);
+    desktopArmedTimers.set(key,id);
+  }
+}
+function startDesktopNotifyTimer(){
+  if(!isTauriDesktop()||desktopNotifyTimer)return;
+  armDesktopNotifications();
+  desktopNotifyTimer=setInterval(()=>{ armDesktopNotifications(); },5*60*1000);
+}
 function buildNotificationCandidates(cfg=getSettings()){
   if(!cfg.notifyEnabled)return [];
   const {hour,minute}=parseNotifyTime(cfg.notifyTime);
@@ -1184,11 +1269,14 @@ function saveNotifyPlanMeta(plan){
 function getNotifyPlanMeta(){
   try{
     const p=DB_CACHE[NOTIFY_PLAN_KEY]||{};
-    return {syncedAt:p.syncedAt||null,nativeSynced:!!p.nativeSynced,calendarSynced:!!p.calendarSynced,calendarCount:p.calendarCount||0,items:Array.isArray(p.items)?p.items:[],permission:p.permission||'unknown'};
-  }catch{return {syncedAt:null,nativeSynced:false,calendarSynced:false,calendarCount:0,items:[],permission:'unknown'}}
+    return {syncedAt:p.syncedAt||null,nativeSynced:!!p.nativeSynced,desktopSynced:!!p.desktopSynced,calendarSynced:!!p.calendarSynced,calendarCount:p.calendarCount||0,items:Array.isArray(p.items)?p.items:[],permission:p.permission||'unknown'};
+  }catch{return {syncedAt:null,nativeSynced:false,desktopSynced:false,calendarSynced:false,calendarCount:0,items:[],permission:'unknown'}}
 }
 
 async function ensureNotificationChannelAndPermission(requestIfNeeded=false){
+  if(isTauriDesktop()){
+    return await ensureDesktopNotificationPermission();
+  }
   const LN=getLocalNotificationsPlugin();
   if(LN){
     try{
@@ -1290,9 +1378,18 @@ async function syncDeadlineNotifications(requestPermission=false){
 
   const calRes=syncCalendarRemindersNative(candidates,requestPermission);
 
+  // Desktop: không có LocalNotifications để hẹn giờ hệ thống, nhưng
+  // bộ hẹn giờ JS trong app sẽ phát toast Windows khi tới giờ.
+  if(isTauriDesktop()){
+    armDesktopNotifications();
+    startDesktopNotifyTimer();
+    nativeSynced=true;
+  }
+
   const plan={
     syncedAt:new Date().toISOString(),
     nativeSynced,
+    desktopSynced:isTauriDesktop(),
     calendarSynced:!!(calRes&&calRes.ok),
     calendarCount:calRes&&calRes.ok?(calRes.count||0):0,
     permission:perm.display||'unknown',
@@ -1303,6 +1400,16 @@ async function syncDeadlineNotifications(requestPermission=false){
 }
 
 async function sendTestNotification(){
+  if(isTauriDesktop()){
+    const perm=await ensureNotificationChannelAndPermission(true);
+    if(!perm.granted){
+      return {ok:false,msg:'Windows đang chặn thông báo của ứng dụng. Hãy vào Cài đặt Windows > Hệ thống > Thông báo để bật thông báo cho Quản lý Hồ sơ.'};
+    }
+    const ok=await sendDesktopNotification('[Thử nghiệm] Hệ thống Quản lý Hồ sơ','Thông báo trên máy tính đang hoạt động tốt! Khi đến hạn hồ sơ, máy sẽ tự báo vào lúc '+getSettings().notifyTime+'.');
+    return ok
+      ?{ok:true,msg:'Đã gửi thông báo thử lên Windows! Thông báo sẽ hiện ở góc phải màn hình sau vài giây.'}
+      :{ok:false,msg:'Không gửi được thông báo thử trên máy tính.'};
+  }
   const perm=await ensureNotificationChannelAndPermission(true);
   const LN=getLocalNotificationsPlugin();
   if(LN){
@@ -1372,13 +1479,15 @@ function renderSettings(){
   const usage=formatBytes(getStorageUsageBytes());
   const planMeta=getNotifyPlanMeta();
   const health=getAndroidNotificationHealth();
+  const notifyTitle=isTauriDesktop()?'Thiết lập hệ thống & Thông báo máy tính':(isNativeAndroidApp()?'Thiết lập hệ thống & Thông báo Android':'Thiết lập hệ thống & Thông báo');
+  const notifyIntro=isTauriDesktop()?'Cấu hình đơn vị, ngưỡng cảnh báo thời hạn và hẹn giờ phát thông báo tự động trên máy tính Windows.':(isNativeAndroidApp()?'Cấu hình đơn vị, ngưỡng cảnh báo thời hạn và hẹn giờ phát thông báo tự động trên điện thoại Android.':'Cấu hình đơn vị, ngưỡng cảnh báo thời hạn và hẹn giờ phát thông báo tự động.');
 
   root.innerHTML=`
     <div class="case-hero">
       <div>
         <p class="eyebrow">HỆ THỐNG / THIẾT LẬP</p>
-        <h1>Thiết lập hệ thống &amp; Thông báo Android</h1>
-        <p>Cấu hình đơn vị, ngưỡng cảnh báo thời hạn và hẹn giờ phát thông báo tự động trên điện thoại Android.</p>
+        <h1>${notifyTitle}</h1>
+        <p>${notifyIntro}</p>
       </div>
     </div>
 
@@ -1425,8 +1534,8 @@ function renderSettings(){
       </section>
 
       <section class="case-card">
-        <h2>3. Cài đặt Thông báo tự động trên máy Android</h2>
-        <p class="intro">Khi cài bản APK trên Android, ứng dụng sẽ tự hẹn giờ hệ thống để phát thông báo ngay cả khi đã đóng màn hình.</p>
+        <h2>3. ${isTauriDesktop()?'Cài đặt Thông báo tự động trên máy tính (Windows)':(isNativeAndroidApp()?'Cài đặt Thông báo tự động trên máy Android':'Cài đặt Thông báo tự động')}</h2>
+        <p class="intro">${isTauriDesktop()?'Khi mở ứng dụng trên máy tính, hệ thống sẽ tự phát thông báo Windows vào giờ đã hẹn khi hồ sơ đến mốc hạn. Bật thêm "Mở ứng dụng cùng Windows" bên dưới để máy tự mở app mỗi lần đăng nhập, nhắc đúng giờ ngay cả khi bạn chưa mở app.':(isNativeAndroidApp()?'Khi cài bản APK trên Android, ứng dụng sẽ tự hẹn giờ hệ thống để phát thông báo ngay cả khi đã đóng màn hình.':'Khi mở ứng dụng trên trình duyệt, thông báo sẽ hiện khi ứng dụng đang mở.')}</p>
         <div class="case-grid">
           <div class="case-field">
             <label for="cfg-notify-time">Giờ phát thông báo trong ngày <span>*</span></label>
@@ -1442,7 +1551,7 @@ function renderSettings(){
             <label>Trạng thái thông báo</label>
             <label class="sys-check" style="margin:0;padding:10px 12px">
               <input type="checkbox" id="cfg-notify-enabled" name="notifyEnabled" ${s.notifyEnabled?'checked':''}/>
-              <span><strong>Bật thông báo Android</strong><small>Tự đồng bộ lịch báo khi thêm/sửa hồ sơ.</small></span>
+              <span><strong>${isTauriDesktop()?'Bật thông báo Windows':(isNativeAndroidApp()?'Bật thông báo Android':'Bật thông báo')}</strong><small>${isTauriDesktop()?'Tự phát thông báo Windows khi đến mốc hạn (ứng dụng đang mở).':'Tự đồng bộ lịch báo khi thêm/sửa hồ sơ.'}</small></span>
             </label>
           </div>
         </div>
@@ -1467,11 +1576,25 @@ function renderSettings(){
             <input type="checkbox" id="cfg-notify-overdue" name="notifyOverdueDaily" ${s.notifyOverdueDaily?'checked':''}/>
             <span><strong>Nhắc hồ sơ đến hạn hôm nay / quá hạn</strong><small>Hẹn nhắc vào giờ cài đặt gần nhất nếu đang có hồ sơ quá hạn.</small></span>
           </label>
+          ${isTauriDesktop()?'':`
           <label class="sys-check">
             <input type="checkbox" id="cfg-notify-calendar" name="notifySyncCalendar" ${s.notifySyncCalendar?'checked':''}/>
             <span><strong>Tự động thêm nhắc nhở vào Lịch của máy Android</strong><small>Ghi sự kiện &amp; chuông nhắc trực tiếp vào ứng dụng Lịch hệ thống (báo kể cả khi tắt hẳn app).</small></span>
-          </label>
+          </label>`}
         </div>
+
+        ${isTauriDesktop()?`
+        <div class="backup-preview" style="margin-top:14px;background:#eef4ff;border-color:#c4d6f5">
+          <div style="font-weight:750;color:#1d3f8f;margin-bottom:8px">Thông báo trên máy tính (Windows)</div>
+          <div style="display:grid;gap:6px;font-size:12px">
+            <div>• Thông báo Windows: <b style="color:#187444">Đã sẵn sàng — không cần xin quyền như trên điện thoại</b></div>
+            <div>• Lịch nhắc chỉ phát khi ứng dụng đang mở. Bật "Mở ứng dụng cùng Windows" để máy tự mở app mỗi lần đăng nhập.</div>
+          </div>
+          <label class="sys-check" style="margin-top:10px">
+            <input type="checkbox" id="cfg-autostart-desktop" ${desktopAutostartEnabled?'checked':''}/>
+            <span><strong>Mở ứng dụng cùng Windows</strong><small>App tự mở mỗi lần đăng nhập Windows để nhắc lịch đúng giờ.</small></span>
+          </label>
+        </div>`:''}
 
         ${health?`
         <div class="backup-preview" style="margin-top:14px;background:#fff8ec;border-color:#f3dcb3">
@@ -1490,12 +1613,12 @@ function renderSettings(){
 
         <div class="sys-btn-row">
           <button type="button" class="btn-light" id="cfg-test-notify">🔔 Gửi thông báo thử (Xin quyền)</button>
-          <button type="button" class="btn-light" id="cfg-sync-notify">↻ Đồng bộ thông báo &amp; Lịch máy ngay</button>
+          <button type="button" class="btn-light" id="cfg-sync-notify">${isTauriDesktop()?'↻ Đồng bộ lịch thông báo ngay':'↻ Đồng bộ thông báo & Lịch máy ngay'}</button>
         </div>
         <div class="backup-preview">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <strong>Lịch thông báo dự kiến sắp tới (${planMeta.items.length} mốc)</strong>
-            <span class="count">Quyền: ${esc(planMeta.permission)} · ${planMeta.nativeSynced?'Đã nạp Android':'Chế độ Web'}${planMeta.calendarSynced?` · Lịch máy: ${planMeta.calendarCount} nhắc nhở`:''}</span>
+            <span class="count">Quyền: ${esc(planMeta.permission)} · ${isTauriDesktop()?(planMeta.desktopSynced?'Đã nạp lịch máy tính':'Chưa nạp lịch máy tính'):(planMeta.nativeSynced?'Đã nạp Android':'Chế độ Web')}${planMeta.calendarSynced?` · Lịch máy: ${planMeta.calendarCount} nhắc nhở`:''}</span>
           </div>
           ${planMeta.items.length
             ?`<div style="margin-top:10px;display:grid;gap:7px">${planMeta.items.slice(0,6).map(it=>`<div style="background:#fff;border:1px solid #e4ecf7;border-radius:9px;padding:8px 11px;font-size:12px"><b>${esc(formatDateTimeVi(it.atIso))}</b> — ${esc(it.title)}<div style="color:#65738c;font-size:11px">${esc(it.body)}</div></div>`).join('')}</div>`
@@ -1539,7 +1662,7 @@ function renderSettings(){
         <div class="case-detail-item"><div class="detail-label">Tác giả phát triển</div><div class="case-detail-value" style="font-weight:750">Bùi Tiên Sinh</div></div>
         <div class="case-detail-item"><div class="detail-label">Đơn vị công tác</div><div class="case-detail-value" style="font-weight:750">PC01</div></div>
         <div class="case-detail-item"><div class="detail-label">Điện thoại / Zalo hỗ trợ</div><div class="case-detail-value" style="font-weight:750;color:#315fe9">0939.935.467</div></div>
-        <div class="case-detail-item"><div class="detail-label">Phiên bản ứng dụng</div><div class="case-detail-value" style="font-weight:750">v1.0 · Web &amp; Android (Offline)</div></div>
+        <div class="case-detail-item"><div class="detail-label">Phiên bản ứng dụng</div><div class="case-detail-value" style="font-weight:750">${isTauriDesktop()?'v1.0 · Windows Desktop (Offline)':(isNativeAndroidApp()?'v1.0 · Android (Offline)':'v1.0 · Web & Android (Offline)')}</div></div>
       </div>
       <div class="sys-btn-row">
         <a class="btn-primary" href="tel:0939935467" style="text-decoration:none;display:inline-flex;align-items:center">📞 Gọi hỗ trợ (0939.935.467)</a>
@@ -1571,6 +1694,11 @@ function renderSettings(){
     const res=await sendTestNotification();
     showSettingsNotice(res.msg,res.ok?'':'warn');
   };
+  const autostartBox=document.getElementById('cfg-autostart-desktop');
+  if(autostartBox)autostartBox.onchange=async()=>{
+    const ok=await setDesktopAutostart(autostartBox.checked);
+    showSettingsNotice(ok?(autostartBox.checked?'Đã bật: ứng dụng sẽ tự mở cùng Windows.':'Đã tắt: ứng dụng không tự mở cùng Windows nữa.'):'Không thay đổi được cài đặt mở cùng Windows.','warn');
+  };
   const exactBtn=document.getElementById('cfg-exact-alarm');
   if(exactBtn)exactBtn.onclick=()=>window.AndroidBridge?.requestExactAlarmPermission?.();
   const battBtn=document.getElementById('cfg-battery-opt');
@@ -1586,7 +1714,8 @@ function renderSettings(){
     const el=document.getElementById('settings-notice');
     if(el){
       const calTxt=res.calRes&&res.calRes.ok?` Đã thêm ${res.calRes.count} nhắc nhở vào Lịch máy.`:'';
-      el.textContent=`Đã đồng bộ ${res.total} mốc thông báo thời hạn (Trạng thái quyền: ${res.perm.display}).${calTxt}`;
+      const permTxt=isTauriDesktop()?'Thông báo Windows đã sẵn sàng.':`Trạng thái quyền: ${res.perm.display}.`;
+      el.textContent=`Đã đồng bộ ${res.total} mốc thông báo thời hạn (${permTxt})${calTxt}`;
       el.className='case-notice';
       el.classList.remove('hidden');
     }
@@ -1620,7 +1749,7 @@ function renderSettings(){
       notifyUrgentMark:document.getElementById('cfg-notify-urgent').checked,
       notifyModuleThreshold:document.getElementById('cfg-notify-threshold').checked,
       notifyOverdueDaily:document.getElementById('cfg-notify-overdue').checked,
-      notifySyncCalendar:document.getElementById('cfg-notify-calendar').checked
+      notifySyncCalendar:(()=>{const el=document.getElementById('cfg-notify-calendar');return el?el.checked:getSettings().notifySyncCalendar})()
     };
     try{
       saveSettings(next);
@@ -2450,6 +2579,7 @@ function sbBindLoginUI() {
   renderTables();
   initNotificationTapHandler();
   syncDeadlineNotifications(false);
+  if(isTauriDesktop())refreshDesktopAutostartState().catch(()=>{});
   document.getElementById('current-date').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
   document.getElementById('table-search').addEventListener('input',filterRows);
   document.getElementById('global-search').addEventListener('input',e=>{document.getElementById('table-search').value=e.target.value;switchTab('tong-quan');filterRows()});
