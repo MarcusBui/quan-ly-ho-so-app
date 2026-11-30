@@ -41,7 +41,11 @@
     ],
     "windows": {
       "wix": {
-        "language": "vi-VN"
+        "language": {
+          "vi-VN": {
+            "localePath": "wix/vi-VN.wxl"
+          }
+        }
       }
     }
   }
