@@ -75,7 +75,27 @@ Gửi file đó cho máy khác cài là dùng được, không cần cài thêm 
 - Mục 3 trong Thiết lập trên bản desktop chỉ hiện các tùy chọn của
   Windows (không còn mục xin quyền điện thoại hay thêm Lịch Android).
 
-## 6. Dữ liệu trên bản desktop
+## 6. Kích hoạt bản quyền trên máy tính (QLHS1)
+
+- **Mỗi máy dùng một mã kích hoạt riêng**: mở app lần đầu sẽ hiện màn
+  hình kích hoạt. Mã máy của máy tính (tính từ MachineGuid của Windows,
+  ổn định kể cả khi gỡ/cài lại app) hiện sẵn trên màn hình — bấm
+  **"Sao chép mã máy"** rồi đưa mã đó cho người cấp khóa.
+- **Lấy mã kích hoạt ở đâu**: mở app **TuVanBan-Keygen** trên điện thoại,
+  chọn hồ sơ **"Quản lý Hồ sơ"**, tab **Cấp khóa**, nhập mã máy vào ô
+  mã máy, chọn **Vĩnh viễn** hoặc **Theo số ngày**, bấm tạo khóa rồi
+  nhập mã `QLHS1-...` vào app trên máy tính.
+- **Chưa kích hoạt vẫn xem được**: dữ liệu hiện tại vẫn xem và xuất sao
+  lưu bình thường, chỉ không thêm / sửa / xóa hồ sơ, không phục hồi sao
+  lưu và không đồng bộ Supabase được. Kích hoạt xong thì dùng như bình
+  thường, không cần nhập lại.
+- **Hủy kích hoạt**: trong Thiết lập > mục Kích hoạt bản quyền, bấm
+  **"Hủy kích hoạt trên máy này"**. Xóa toàn bộ dữ liệu (mục 5 trong
+  Thiết lập) cũng xóa luôn trạng thái kích hoạt.
+- **Khóa master**: mã cấp với ô mã máy để trống dùng được cho mọi máy
+  (và không hết hạn nếu chọn Vĩnh viễn) — chỉ dùng khi thật sự cần.
+
+## 7. Dữ liệu trên bản desktop
 
 - **Dữ liệu lưu riêng trên từng máy**: IndexedDB trên máy tính là kho riêng,
   khác với kho trên điện thoại. Muốn thấy cùng dữ liệu thì đăng nhập cùng
@@ -85,7 +105,7 @@ Gửi file đó cho máy khác cài là dùng được, không cần cài thêm 
   trong máy, có mạng thì đồng bộ lên Supabase như bản Android.
 - **Sao lưu**: mục Sao lưu trong app xuất/khôi phục file JSON như bình thường.
 
-## 7. Những gì khác với bản Android
+## 8. Những gì khác với bản Android
 
 - **Thông báo nhắc hạn không chạy trên desktop**: tính năng nhắc bằng
   LocalNotifications / AndroidBridge chỉ có trên Android. Trên desktop các
@@ -96,7 +116,7 @@ Gửi file đó cho máy khác cài là dùng được, không cần cài thêm 
   Downloads thay vì gọi AndroidBridge, vì app đã có sẵn đường fallback
   bằng Blob.
 
-## 8. Cấu trúc phần desktop trong repo
+## 9. Cấu trúc phần desktop trong repo
 
 ```
 src-tauri/
@@ -112,7 +132,7 @@ src-tauri/
 `package.json` ở gốc repo có thêm 3 script: `tauri`, `desktop:dev`,
 `desktop:build`, và devDependency `@tauri-apps/cli`.
 
-## 9. Lỗi thường gặp
+## 10. Lỗi thường gặp
 
 - `rustc: command not found` / `cargo: command not found`: đóng Terminal
   cũ, mở Terminal mới sau khi cài Rust.

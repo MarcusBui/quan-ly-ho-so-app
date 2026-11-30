@@ -175,6 +175,19 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+        // Mã máy cho kích hoạt bản quyền: ANDROID_ID (ổn định trên cùng một
+        // máy, kể cả khi gỡ/cài lại app). Giao diện web dùng nó để tính mã
+        // máy 5 byte (SHA-256 "QLHS-MACHINE|" + id). Trả về "" nếu không lấy được.
+        @JavascriptInterface
+        public String getAndroidId() {
+            try {
+                String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+                return id != null ? id : "";
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
         @JavascriptInterface
         public String getAndroidNotificationHealth() {
             JSONObject obj = new JSONObject();
