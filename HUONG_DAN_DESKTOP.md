@@ -48,11 +48,15 @@ npm run desktop:build
 File cài đặt nằm ở:
 
 ```
-src-tauri\target\release\bundle\nsis\Quan ly Ho so_1.0.0_x64-setup.exe
-src-tauri\target\release\bundle\msi\Quan ly Ho so_1.0.0_x64_en-US.msi
+src-tauri\target\release\bundle\nsis\Quản lý Hồ sơ_1.0.0_x64-setup.exe
 ```
 
-Gửi 1 trong 2 file đó cho máy khác cài là dùng được, không cần cài thêm gì.
+Gửi file đó cho máy khác cài là dùng được, không cần cài thêm gì.
+
+> Chỉ có bản .exe (NSIS), không có .msi: tên app có dấu tiếng Việt nên
+> WiX không đóng gói được MSI (MSI của WiX v3 chỉ dùng được bảng mã
+> 1 byte, mà cả 1252 lẫn 1258 đều thiếu chữ ả, ồ, ý). Giữ nguyên tên
+> tiếng Việt và chỉ dùng NSIS thì không gặp lỗi này.
 
 ## 5. Dữ liệu trên bản desktop
 

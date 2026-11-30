@@ -28,7 +28,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["nsis"],
     "category": "Productivity",
     "shortDescription": "Theo dõi tiến độ hồ sơ vụ án, vụ việc",
     "longDescription": "Ứng dụng Quản lý Hồ sơ — theo dõi tiến độ hồ sơ vụ án, vụ việc, hồ sơ khác và đối tượng tạm giữ / tạm giam. Dữ liệu lưu offline trên máy và đồng bộ lên Supabase khi có mạng.",
