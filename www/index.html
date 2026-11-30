@@ -496,10 +496,9 @@ function flushStorage(){return idbPersistQueue;}
      hoặc cloud ghi đè dữ liệu máy).
    ================================================== */
 const LICENSE_PREFIX='QLHS1';
-/* TODO (khóa công khai thật): dán 64 ký tự hex của khóa công khai QLHS
-   (lấy ở tab Cài đặt của app Keygen, hồ sơ "Quản lý Hồ sơ") thay cho
-   chuỗi giữ chỗ dưới đây. Khi chưa có khóa thật thì không kích hoạt được. */
-const LICENSE_PUBLIC_KEY_HEX='__QLHS_PUBLIC_KEY_HEX__';
+/* Khóa công khai QLHS (lấy ở tab Cài đặt của app Keygen, hồ sơ
+   "Quản lý Hồ sơ") — nhúng vào app để xác thực mã kích hoạt offline. */
+const LICENSE_PUBLIC_KEY_HEX='bfb246371471929ec046f1f74735c3f9e61d9db9940e3157bf5d8f64b0338050';
 const LICENSE_MACHINE_UUID_KEY='qlhs_machine_uuid_v1';
 let licenseActivated=false;
 let licenseEnforced=false;
