@@ -21,6 +21,10 @@ jobs:
   build-exe:
     name: Đóng gói EXE Windows
     runs-on: windows-latest
+    # Quyền ghi lên Release: repo mới GitHub mặc định token CI chỉ đọc,
+    # không có dòng này thì bước tải file lên Release bị chặn 403.
+    permissions:
+      contents: write
 
     steps:
       - name: Tải mã nguồn
