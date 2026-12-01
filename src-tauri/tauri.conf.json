@@ -28,6 +28,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["nsis"],
     "category": "Productivity",
     "shortDescription": "Theo dõi tiến độ hồ sơ vụ án, vụ việc",
