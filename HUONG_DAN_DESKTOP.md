@@ -89,13 +89,47 @@ Gửi file đó cho máy khác cài là dùng được, không cần cài thêm 
   lưu bình thường, chỉ không thêm / sửa / xóa hồ sơ, không phục hồi sao
   lưu và không đồng bộ Supabase được. Kích hoạt xong thì dùng như bình
   thường, không cần nhập lại.
-- **Hủy kích hoạt**: trong Thiết lập > mục Kích hoạt bản quyền, bấm
-  **"Hủy kích hoạt trên máy này"**. Xóa toàn bộ dữ liệu (mục 5 trong
-  Thiết lập) cũng xóa luôn trạng thái kích hoạt.
+- **Hủy kích hoạt**: chỉ còn qua **"Xóa toàn bộ dữ liệu"** trong Thiết
+  lập (xóa luôn cả hồ sơ). Máy chưa kích hoạt vẫn nhập mã được từ màn
+  hình kích hoạt lúc mở app hoặc nút "Nhập mã kích hoạt" trên banner
+  ở trang Tổng quan.
 - **Khóa master**: mã cấp với ô mã máy để trống dùng được cho mọi máy
   (và không hết hạn nếu chọn Vĩnh viễn) — chỉ dùng khi thật sự cần.
 
-## 7. Dữ liệu trên bản desktop
+## 7. Cập nhật lên bản mới (tự động, không cần gỡ bản cũ)
+
+- **Cách dùng**: mở app lên, nếu có bản mới thì trang Tổng quan hiện
+  banner xanh "Có bản cập nhật mới" — bấm **"Cập nhật ngay"** là app tự
+  tải, cài tại chỗ rồi khởi động lại. Hoặc vào **Thiết lập > mục 5.
+  Cập nhật phần mềm**, bấm **"Kiểm tra cập nhật"**.
+- **An toàn**: bản cập nhật được ký số bằng khóa riêng của bạn; app chỉ
+  cài đúng bản do bạn phát hành (kiểm tra chữ ký trước khi cài). Dữ liệu
+  hồ sơ trong máy không bị động vào khi cập nhật.
+- **Lần đầu (bản 1.1.0) vẫn phải cài tay một lần**: tính năng tự cập nhật
+  chỉ có từ bản 1.1.0 trở đi, nên máy đang chạy 1.0.0 thì cài file .exe
+  bản 1.1.0 đè lên bản cũ (không cần gỡ), từ đó về sau các bản mới đều
+  tự cập nhật trong app.
+- **Phát hành bản mới (dành cho người phát hành)**:
+  1. Tăng số phiên bản lên giống nhau ở 3 chỗ: `tauri.conf.json`
+     (`"version"`), `src-tauri/Cargo.toml` (`version`) và
+     `package.json` (+ `package-lock.json`).
+  2. Commit + push lên `main` như bình thường.
+  3. Tạo tag trùng số phiên bản, vd `v1.1.1` (trên github.com: Releases
+     > Draft a new release > Choose a tag > gõ `v1.1.1` > Publish,
+     hoặc `git tag v1.1.1 && git push origin v1.1.1`).
+  4. CI tự build, ký gói cập nhật rồi tạo GitHub Release kèm file
+     `latest.json`. App trên các máy sẽ tự thấy bản mới.
+- **Khóa ký cập nhật**: cặp khóa Ed25519 riêng của app (khác khóa
+  bản quyền QLHS1). Khóa công khai nằm trong `tauri.conf.json`
+  (`plugins.updater.pubkey`); **khóa riêng** chỉ nằm ở GitHub secret
+  `TAURI_SIGNING_PRIVATE_KEY` của repo. **Mất khóa riêng thì các bản
+  đã cài không nhận được bản cập nhật nào nữa**, nên cất bản sao khóa
+  riêng ở chỗ an toàn. Muốn app tạo gói cập nhật (`.nsis.zip` +
+  `.sig`) thì `tauri.conf.json` phải bật `"createUpdaterArtifacts": true`
+  trong `bundle` (bật sau khi secret đã có, vì build không có khóa
+  sẽ lỗi ở bước ký).
+
+## 8. Dữ liệu trên bản desktop
 
 - **Dữ liệu lưu riêng trên từng máy**: IndexedDB trên máy tính là kho riêng,
   khác với kho trên điện thoại. Muốn thấy cùng dữ liệu thì đăng nhập cùng
@@ -105,7 +139,7 @@ Gửi file đó cho máy khác cài là dùng được, không cần cài thêm 
   trong máy, có mạng thì đồng bộ lên Supabase như bản Android.
 - **Sao lưu**: mục Sao lưu trong app xuất/khôi phục file JSON như bình thường.
 
-## 8. Những gì khác với bản Android
+## 9. Những gì khác với bản Android
 
 - **Thông báo nhắc hạn không chạy trên desktop**: tính năng nhắc bằng
   LocalNotifications / AndroidBridge chỉ có trên Android. Trên desktop các
@@ -116,7 +150,7 @@ Gửi file đó cho máy khác cài là dùng được, không cần cài thêm 
   Downloads thay vì gọi AndroidBridge, vì app đã có sẵn đường fallback
   bằng Blob.
 
-## 9. Cấu trúc phần desktop trong repo
+## 10. Cấu trúc phần desktop trong repo
 
 ```
 src-tauri/
@@ -132,7 +166,7 @@ src-tauri/
 `package.json` ở gốc repo có thêm 3 script: `tauri`, `desktop:dev`,
 `desktop:build`, và devDependency `@tauri-apps/cli`.
 
-## 10. Lỗi thường gặp
+## 11. Lỗi thường gặp
 
 - `rustc: command not found` / `cargo: command not found`: đóng Terminal
   cũ, mở Terminal mới sau khi cài Rust.

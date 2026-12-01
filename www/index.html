@@ -223,6 +223,14 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
         </div>
         <button type="button" onclick="showLicenseScreen('banner')">Nhập mã kích hoạt</button>
       </div>
+      <div class="hidden alert-banner" id="update-banner" style="background:linear-gradient(110deg,#0b5e3a,#187444)">
+        <div class="alert-bubble">⬆</div>
+        <div>
+          <strong id="update-banner-title">Có bản cập nhật mới</strong>
+          <p id="update-banner-desc"></p>
+        </div>
+        <button type="button" id="update-banner-btn">Cập nhật ngay</button>
+      </div>
 
       <div class="stats" id="stats"></div>
       <div class="section-heading" id="deadlines">
@@ -1645,6 +1653,44 @@ async function ensureDesktopNotificationPermission(){
     return {mode:'tauri',granted:String(state)==='granted',display:String(state)};
   }catch(e){ return {mode:'tauri',granted:false,error:String(e)}; }
 }
+
+// --- Cập nhật phần mềm (chỉ bản desktop Tauri) ---
+// App tự kiểm tra bản mới trên GitHub Releases (latest.json), tải gói cập nhật
+// đã ký, cài đặt tại chỗ rồi tự khởi động lại — không cần gỡ bản cũ.
+// Kết quả kiểm tra được cache trong phiên để không gọi mạng lặp lại.
+let updateInfoCache=null;
+async function checkAppUpdate(){
+  if(!isTauriDesktop())return null;
+  if(updateInfoCache)return updateInfoCache;
+  const invoke=getTauriInvoke(); if(!invoke)return null;
+  try{
+    const info=await invoke('check_app_update');
+    updateInfoCache=info||null;
+    return updateInfoCache;
+  }catch(e){ console.warn('Check update:',e); return {available:false,error:String(e&&e.message||e)}; }
+}
+function showUpdateBanner(info){
+  const b=document.getElementById('update-banner'); if(!b)return;
+  const t=document.getElementById('update-banner-title');
+  const d=document.getElementById('update-banner-desc');
+  if(t)t.textContent='Có bản cập nhật mới: '+info.version;
+  if(d)d.textContent='Bản '+info.version+' đã có (bản hiện tại '+info.currentVersion+').'+(info.notes?(' '+String(info.notes).split('\n')[0].slice(0,120)):'');
+  b.classList.remove('hidden');
+}
+async function installAppUpdate(statusEl){
+  const info=updateInfoCache||await checkAppUpdate();
+  if(!info||!info.available){ if(statusEl)statusEl.textContent='Không có bản cập nhật nào.'; return false; }
+  if(!confirm('Tải và cài đặt bản '+info.version+'? Ứng dụng sẽ khởi động lại sau khi cài xong.'))return false;
+  const invoke=getTauriInvoke(); if(!invoke)return false;
+  if(statusEl)statusEl.textContent='Đang tải và cài đặt bản '+info.version+'… Ứng dụng sẽ tự khởi động lại.';
+  try{
+    await invoke('install_app_update');
+    return true; // thường không tới đây vì app đã khởi động lại
+  }catch(e){
+    if(statusEl)statusEl.textContent='Cập nhật lỗi: '+(e&&e.message||e);
+    return false;
+  }
+}
 const desktopFiredKeys=new Set();
 const desktopArmedTimers=new Map();
 let desktopNotifyTimer=null;
@@ -2134,6 +2180,17 @@ function renderSettings(){
       </div>
     </section>
 
+    ${isTauriDesktop()?`
+    <section class="case-card">
+      <h2>5. Cập nhật phần mềm</h2>
+      <p class="intro">Phiên bản hiện tại: <strong id="upd-current-version">…</strong>. App tự kiểm tra bản mới trên GitHub Releases; bản cập nhật được ký số nên chỉ cài đúng bản do bạn phát hành. Cài đặt tại chỗ, không cần gỡ bản cũ; xong app tự khởi động lại.</p>
+      <p class="muted" id="upd-status">Chưa kiểm tra.</p>
+      <div class="sys-btn-row">
+        <button type="button" class="btn-primary" id="cfg-check-update">↻ Kiểm tra cập nhật</button>
+        <button type="button" class="btn-primary hidden" id="cfg-install-update">⬆ Cập nhật ngay</button>
+      </div>
+    </section>`:''}
+
   `;
 
   const noticeEl=document.getElementById('settings-notice');
@@ -2324,6 +2381,38 @@ function renderSettings(){
     const el=document.getElementById('settings-notice');
     if(el){el.textContent='Đã xóa sạch toàn bộ dữ liệu cục bộ.';el.className='case-notice warn';el.classList.remove('hidden')}
   };
+
+  // Cập nhật phần mềm (chỉ bản desktop; các nút không tồn tại trên Android/Web).
+  const updVerEl=document.getElementById('upd-current-version');
+  const updStatusEl=document.getElementById('upd-status');
+  const updCheckBtn=document.getElementById('cfg-check-update');
+  const updInstallBtn=document.getElementById('cfg-install-update');
+  if(updVerEl){
+    if(updateInfoCache&&updateInfoCache.currentVersion)updVerEl.textContent=updateInfoCache.currentVersion;
+    else if(window.__TAURI__&&window.__TAURI__.app&&typeof window.__TAURI__.app.getVersion==='function')
+      window.__TAURI__.app.getVersion().then(v=>{updVerEl.textContent=v;}).catch(()=>{});
+  }
+  const updShowResult=(info)=>{
+    if(!updStatusEl)return;
+    if(!info){updStatusEl.textContent='Không kiểm tra được (không có mạng hoặc chưa có bản phát hành nào).';return;}
+    if(info.error){updStatusEl.textContent='Không kiểm tra được: '+info.error;return;}
+    if(updVerEl&&info.currentVersion)updVerEl.textContent=info.currentVersion;
+    if(info.available){
+      updStatusEl.textContent='Có bản mới '+info.version+' (bản hiện tại '+info.currentVersion+').'+(info.notes?(' '+String(info.notes).split('\n')[0].slice(0,120)):'');
+      if(updInstallBtn)updInstallBtn.classList.remove('hidden');
+    }else{
+      updStatusEl.textContent='Đã dùng bản mới nhất ('+info.currentVersion+').';
+      if(updInstallBtn)updInstallBtn.classList.add('hidden');
+    }
+  };
+  if(updCheckBtn)updCheckBtn.onclick=async()=>{
+    if(updStatusEl)updStatusEl.textContent='Đang kiểm tra…';
+    if(updInstallBtn)updInstallBtn.classList.add('hidden');
+    updateInfoCache=null;
+    updShowResult(await checkAppUpdate());
+  };
+  if(updInstallBtn)updInstallBtn.onclick=()=>installAppUpdate(updStatusEl);
+  if(updStatusEl&&updateInfoCache)updShowResult(updateInfoCache);
 }
 
 /* =========================
@@ -2874,6 +2963,10 @@ function sbBindLoginUI() {
   initNotificationTapHandler();
   syncDeadlineNotifications(false);
   if(isTauriDesktop())refreshDesktopAutostartState().catch(()=>{});
+  // Tự kiểm tra bản mới khi mở app (chỉ desktop, chạy nền, có bản mới mới hiện banner).
+  if(isTauriDesktop())checkAppUpdate().then(info=>{ if(info&&info.available)showUpdateBanner(info); }).catch(()=>{});
+  const updBannerBtn=document.getElementById('update-banner-btn');
+  if(updBannerBtn)updBannerBtn.onclick=()=>installAppUpdate(null);
   document.getElementById('current-date').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
   document.getElementById('table-search').addEventListener('input',filterRows);
   document.getElementById('global-search').addEventListener('input',e=>{document.getElementById('table-search').value=e.target.value;switchTab('tong-quan');filterRows()});

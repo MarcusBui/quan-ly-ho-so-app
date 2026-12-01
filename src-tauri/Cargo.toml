@@ -1,6 +1,6 @@
 [package]
 name = "quan-ly-ho-so"
-version = "1.0.0"
+version = "1.1.0"
 description = "Ứng dụng Quản lý Hồ sơ — theo dõi tiến độ hồ sơ vụ án, vụ việc (bản desktop Tauri)"
 authors = ["Bùi Tiên Sinh"]
 edition = "2024"
@@ -25,6 +25,11 @@ tauri-plugin-autostart = "2"
 winreg = "0.56"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+# Cập nhật phần mềm (tauri-plugin-updater): chỉ biên dịch trên desktop
+# (Windows/macOS/Linux). Bản mobile là Capacitor nên không cần.
+[target.'cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))'.dependencies]
+tauri-plugin-updater = "2"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

@@ -30,6 +30,59 @@ fn get_machine_id() -> Option<String> {
     }
 }
 
+// --- Cập nhật phần mềm (chỉ bản desktop Tauri) ---
+// App tự kiểm tra bản mới trên GitHub Releases (latest.json), tải gói cập nhật
+// đã ký, cài đặt tại chỗ rồi tự khởi động lại — không cần gỡ bản cũ.
+// Chữ ký Ed25519 của gói cập nhật được kiểm tra bằng khóa công khai trong
+// tauri.conf.json (plugins.updater.pubkey); khóa riêng chỉ nằm ở CI (secret
+// TAURI_SIGNING_PRIVATE_KEY), không có trong repo.
+#[cfg(desktop)]
+#[tauri::command]
+async fn check_app_update(app: tauri::AppHandle) -> Result<serde_json::Value, String> {
+    use tauri_plugin_updater::UpdaterExt;
+    let update = app
+        .updater()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| e.to_string())?;
+    match update {
+        Some(u) => Ok(serde_json::json!({
+            "available": true,
+            "currentVersion": u.current_version,
+            "version": u.version,
+            "notes": u.body.clone().unwrap_or_default(),
+        })),
+        None => Ok(serde_json::json!({
+            "available": false,
+            "currentVersion": app.package_info().version.to_string(),
+            "version": null,
+            "notes": "",
+        })),
+    }
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+async fn install_app_update(app: tauri::AppHandle) -> Result<(), String> {
+    use tauri_plugin_updater::UpdaterExt;
+    let update = app
+        .updater()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| e.to_string())?;
+    let Some(update) = update else {
+        return Ok(());
+    };
+    update
+        .download_and_install(|_, _| {}, || {})
+        .await
+        .map_err(|e| e.to_string())?;
+    // restart() không bao giờ trả về (kiểu `!`): app tắt và mở lại bản mới.
+    app.restart()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -39,7 +92,21 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
         ))
-        .invoke_handler(tauri::generate_handler![get_machine_id])
+        .setup(|app| {
+            // Updater đăng ký trong setup (theo hướng dẫn Tauri v2), không
+            // gắn trực tiếp vào Builder như các plugin khác.
+            #[cfg(desktop)]
+            app.handle()
+                .plugin(tauri_plugin_updater::Builder::new().build())?;
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            get_machine_id,
+            #[cfg(desktop)]
+            check_app_update,
+            #[cfg(desktop)]
+            install_app_update
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
