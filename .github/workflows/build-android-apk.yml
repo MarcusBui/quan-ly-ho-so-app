@@ -58,11 +58,43 @@ jobs:
       - name: Cấp quyền thực thi cho Gradle Wrapper
         run: chmod +x android/gradlew
 
-      - name: Biên dịch APK (Debug - cài đặt trực tiếp trên Android)
+      - name: Chuẩn bị keystore bản Release
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "${{ github.workspace }}/release.jks"
+            echo "KEYSTORE_FILE=${{ github.workspace }}/release.jks" >> "$GITHUB_ENV"
+            echo "HAS_KEYSTORE=true" >> "$GITHUB_ENV"
+          else
+            echo "HAS_KEYSTORE=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Biên dịch APK Release (đã ký)
+        if: env.HAS_KEYSTORE == 'true'
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Tải lên file APK Release
+        if: env.HAS_KEYSTORE == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: quan-ly-ho-so-android-apk-release
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Biên dịch APK Debug (dự phòng khi chưa có keystore)
+        if: env.HAS_KEYSTORE != 'true'
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Tải lên file APK thành phẩm
+      - name: Tải lên file APK Debug
+        if: env.HAS_KEYSTORE != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: quan-ly-ho-so-android-apk
