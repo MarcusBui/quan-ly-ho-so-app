@@ -5,6 +5,8 @@ on:
     branches:
       - main
       - master
+    tags:
+      - 'v*'
     # Chỉ chạy khi file liên quan tới bản desktop/Web đổi; commit chỉ đụng
     # tới Android sẽ không kích hoạt workflow này.
     paths:
@@ -23,6 +25,8 @@ jobs:
     steps:
       - name: Tải mã nguồn
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Cài đặt Node.js
         uses: actions/setup-node@v4
@@ -41,6 +45,11 @@ jobs:
 
       - name: Build Tauri (EXE NSIS)
         run: npm run desktop:build
+        env:
+          # Khóa riêng ký gói cập nhật (secret TAURI_SIGNING_PRIVATE_KEY).
+          # Khi tauri.conf.json chưa bật createUpdaterArtifacts thì biến này
+          # chưa được dùng; bật xong thì build nào cũng ký được.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
 
       - name: Tải lên file cài đặt Windows
         uses: actions/upload-artifact@v4
@@ -50,3 +59,53 @@ jobs:
             src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
           retention-days: 30
+
+      # Phát hành bản cập nhật: chỉ chạy khi push tag v* (vd: v1.1.0).
+      # Tạo latest.json + GitHub Release chứa bộ cài .exe, gói cập nhật
+      # .nsis.zip và chữ ký .sig để app tự cập nhật tại chỗ.
+      - name: Tạo latest.json cho updater
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          cat > /tmp/make-latest-json.mjs <<'EOF'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const tag = process.env.TAG_NAME;
+          const version = tag.replace(/^v/, '');
+          const dir = 'src-tauri/target/release/bundle/nsis';
+          const zips = fs.readdirSync(dir).filter(f => f.endsWith('.nsis.zip'));
+          if (zips.length !== 1) throw new Error('Cần đúng 1 file .nsis.zip, thấy: ' + zips.join(', '));
+          const zip = zips[0];
+          const sig = fs.readFileSync(path.join(dir, zip + '.sig'), 'utf8').trim();
+          const manifest = {
+            version,
+            notes: 'Quản lý Hồ sơ ' + tag,
+            pub_date: new Date().toISOString(),
+            platforms: {
+              'windows-x86_64': {
+                signature: sig,
+                url: 'https://github.com/MarcusBui/quan-ly-ho-so-app/releases/download/' + tag + '/' + encodeURIComponent(zip),
+              },
+            },
+          };
+          fs.writeFileSync('latest.json', JSON.stringify(manifest, null, 2));
+          console.log('Đã tạo latest.json cho ' + tag + ' -> ' + zip);
+          EOF
+          node /tmp/make-latest-json.mjs
+
+      - name: Tạo GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG_NAME" \
+            --title "Quản lý Hồ sơ $TAG_NAME" \
+            --notes "Bản phát hành tự động từ tag $TAG_NAME. Cài file .exe lần đầu; các bản sau app sẽ tự cập nhật tại chỗ." \
+            src-tauri/target/release/bundle/nsis/*.exe \
+            src-tauri/target/release/bundle/nsis/*.nsis.zip \
+            src-tauri/target/release/bundle/nsis/*.nsis.zip.sig \
+            latest.json
