@@ -1152,7 +1152,7 @@ function openCaseView(view){
     }else if(currentModule==='ho-so-khac'){
       root.innerHTML=`
         <div class="case-hero"><div><p class="eyebrow">QUẢN LÝ HỒ SƠ KHÁC / THÊM MỚI</p><h1>Thêm mới hồ sơ khác</h1><p>Quản lý tin báo, kiến nghị, hồ sơ xác minh, ủy thác và các công việc theo thời hạn.</p></div></div>
-        <section class="case-card"><h2>Thông tin hồ sơ</h2><p class="intro">Các trường đánh dấu * là bắt buộc.</p>
+        <section class="case-card"><h2>Thông tin hồ sơ khác</h2><p class="intro">Các trường đánh dấu * là bắt buộc.</p>
         <div id="case-success" class="case-notice hidden" role="status"></div>
         <form id="case-form"><div class="case-grid">
           <div class="case-field"><label for="case-code">Mã hồ sơ <span>*</span></label><input id="case-code" name="code" maxlength="80" placeholder="VD: HSK-2026-001" required></div>
@@ -1167,7 +1167,7 @@ function openCaseView(view){
     }else{
       root.innerHTML=`
         <div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / THÊM MỚI</p><h1>Thêm mới ${moduleLabel().toLowerCase()}</h1><p>Nhập thông tin và lưu hồ sơ ${moduleLabel().toLowerCase()} vào thiết bị.</p></div></div>
-        <section class="case-card"><h2>Thông tin vụ việc</h2><p class="intro">Các trường đánh dấu * là bắt buộc.</p>
+        <section class="case-card"><h2>Thông tin ${moduleLabel().toLowerCase()}</h2><p class="intro">Các trường đánh dấu * là bắt buộc.</p>
         <div id="case-success" class="case-notice hidden" role="status"></div>
         <form id="case-form"><div class="case-grid">
           <div class="case-field"><label for="case-code">Mã vụ <span>*</span></label><input id="case-code" name="code" maxlength="80" placeholder="VD: VV-2026-064" required></div>
@@ -1210,11 +1210,12 @@ function openCaseView(view){
   const viewTitle=(viewMap[view]||'Hiện hành').replace(/^[^\p{L}\p{N}]+\s*/u,'');
   const cases=getCases().filter(x=>x.status===view);
   const warnLimit=getModuleWarnLimit(currentModule);
+  const dateColHeader=dateLabelForStatus(view);
   const headers=currentModule==='doi-tuong'
     ?'<th>STT</th><th>Mã / Số lệnh</th><th>Họ tên đối tượng</th><th>Biện pháp &amp; Vụ</th><th>Hạn tạm giữ/giam</th><th>Nơi giam giữ</th><th>Thao tác</th>'
     :(currentModule==='ho-so-khac'
-      ?'<th>STT</th><th>Mã hồ sơ</th><th>Tên / Nội dung</th><th>Phân loại</th><th>Hạn xử lý</th><th>Số hồ sơ</th><th>Thao tác</th>'
-      :'<th>STT</th><th>Mã vụ</th><th>Tên vụ</th><th>Đối tượng</th><th>Hạn xử lý</th><th>Số hồ sơ</th><th>Thao tác</th>');
+      ?'<th>STT</th><th>Mã hồ sơ</th><th>Tên / Nội dung</th><th>Phân loại</th><th>'+dateColHeader+'</th><th>Số hồ sơ</th><th>Thao tác</th>'
+      :'<th>STT</th><th>Mã vụ</th><th>Tên vụ</th><th>Đối tượng</th><th>'+dateColHeader+'</th><th>Số hồ sơ</th><th>Thao tác</th>');
 
   root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / ${viewTitle.toUpperCase()}</p><h1>${moduleLabel()} - ${viewTitle}</h1><p>Danh sách đã lưu trên thiết bị này.</p></div><button class="btn-primary" id="case-export">Kết xuất</button></div><div class="case-card"><div class="case-list-tools"><input id="case-filter" placeholder="⌕  Tìm kiếm theo mã, tên, đối tượng..." aria-label="Tìm kiếm"><span class="count">${cases.length} mục</span></div><div class="table-scroll"><table class="case-table"><thead><tr>${headers}</tr></thead><tbody id="case-rows"></tbody></table></div><div class="case-empty hidden" id="case-empty">Chưa có dữ liệu phù hợp.</div></div>`;
   document.getElementById('case-export').onclick=()=>printCaseList(view,document.getElementById('case-filter').value);
@@ -1304,6 +1305,34 @@ function renderTrash(){
   root.querySelectorAll('[data-permanent]').forEach(b=>b.onclick=()=>removeTrash(b.dataset.permanent));
 }
 
+/* Nhãn ngày theo trạng thái hồ sơ: hồ sơ đã kết thúc thì không còn hạn
+   xử lý nữa, ngày lưu trong hồ sơ là ngày kết thúc; tạm đình chỉ thì là
+   ngày tạm đình chỉ. */
+function dateLabelForStatus(status){
+  return status==='ket-thuc'?'Ngày kết thúc':(status==='tam-dinh-chi'?'Ngày tạm đình chỉ':'Hạn xử lý');
+}
+/* Nhãn trường Số quyết định theo kết quả giải quyết (vụ án / vụ việc). */
+function resolutionLabelForResult(module,result){
+  if(module==='vu-an'){
+    if(result==='ket-luan-dieu-tra')return 'Số Bản kết luận điều tra đề nghị truy tố';
+    if(result==='dinh-chi-dieu-tra')return 'Số Quyết định/Bản Kết luận đình chỉ điều tra';
+    if(result==='tam-dinh-chi')return 'Số quyết định tạm đình chỉ';
+  }else if(module==='vu-viec'){
+    if(result==='tam-dinh-chi')return 'Số quyết định tạm đình chỉ';
+    if(result==='khoi-to')return 'Số quyết định khởi tố vụ án';
+    if(result==='khong-khoi-to')return 'Số quyết định không khởi tố';
+  }
+  return 'Số quyết định';
+}
+/* Trạng thái suy ra từ kết quả giải quyết (một nguồn duy nhất, dùng chung
+   cho form cập nhật và các chỗ hiển thị). */
+function statusForResult(module,result){
+  if(module==='doi-tuong')return result==='hien-hanh'?'hien-hanh':'ket-thuc';
+  if(module==='ho-so-khac')return (result==='hoan-thanh'||result==='chuyen-xu-ly')?'ket-thuc':result;
+  if(module==='vu-an')return (result==='ket-luan-dieu-tra'||result==='dinh-chi-dieu-tra')?'ket-thuc':result;
+  return (result==='khoi-to'||result==='khong-khoi-to')?'ket-thuc':result;
+}
+
 function updateCaseProgress(code){
   if(!licenseWriteAllowed()){licenseWriteBlocked('write');return;}
   const x=getCases().find(r=>r.code===code);if(!x)return;
@@ -1340,7 +1369,7 @@ function updateCaseProgress(code){
     startInput.oninput=()=>{startInput.value=normalizeDate(startInput.value);startInput.setCustomValidity('')};
   }else if(currentModule==='ho-so-khac'){
     root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ HỒ SƠ KHÁC / CẬP NHẬT DIỄN BIẾN</p><h1>Cập nhật tiến độ hồ sơ</h1></div></div>
-<section class="case-card case-info-compact"><h2>Thông tin hồ sơ</h2><div class="case-grid">
+<section class="case-card case-info-compact"><h2>Thông tin hồ sơ khác</h2><div class="case-grid">
 <div class="case-field"><label>Mã hồ sơ</label><div class="case-readonly">${esc(x.code)}</div></div>
 <div class="case-field"><label>Hạn xử lý</label><div class="case-readonly">${x.status==='hien-hanh'?esc(x.date):''}</div></div>
 <div class="case-field wide"><label>Tên / Nội dung hồ sơ</label><div class="case-readonly">${esc(x.name)}</div></div>
@@ -1363,31 +1392,41 @@ function updateCaseProgress(code){
 <div class="case-field"><label for="progress-resolution-number">Số văn bản / Quyết định</label><input id="progress-resolution-number" name="resolutionNumber" maxlength="200" value="${esc(x.resolutionNumber||'')}"></div>
 </div><div class="case-actions"><button type="button" class="btn-light" id="progress-back">Quay lại</button><button class="btn-primary" type="submit">Lưu cập nhật</button></div></form></section>`;
   }else{
+    const isLawsuit=currentModule==='vu-an';
+    const resultOptions=isLawsuit
+      ?`<option value="hien-hanh" ${x.status==='hien-hanh'?'selected':''}>Hiện hành</option>
+<option value="tam-dinh-chi" ${x.status==='tam-dinh-chi'?'selected':''}>Tạm đình chỉ</option>
+<option value="ket-luan-dieu-tra" ${x.result==='ket-luan-dieu-tra'?'selected':''}>Kết luận điều tra đề nghị truy tố</option>
+<option value="dinh-chi-dieu-tra" ${x.result==='dinh-chi-dieu-tra'?'selected':''}>Đình chỉ điều tra</option>${(x.result==='khoi-to'||x.result==='khong-khoi-to')?`<option value="${x.result}" selected>${x.result==='khoi-to'?'Khởi tố vụ án':'Không khởi tố vụ án'} (kết quả cũ)</option>`:''}`
+      :`<option value="hien-hanh" ${x.status==='hien-hanh'?'selected':''}>Hiện hành</option>
+<option value="tam-dinh-chi" ${x.status==='tam-dinh-chi'?'selected':''}>Tạm đình chỉ</option>
+<option value="khoi-to" ${x.result==='khoi-to'?'selected':''}>Khởi tố vụ án</option>
+<option value="khong-khoi-to" ${x.result==='khong-khoi-to'?'selected':''}>Không khởi tố vụ án</option>`;
     root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / CẬP NHẬT DIỄN BIẾN</p><h1>Cập nhật diễn biến</h1></div></div>
-<section class="case-card case-info-compact"><h2>Thông tin vụ việc</h2><div class="case-grid">
+<section class="case-card case-info-compact"><h2>Thông tin ${moduleLabel().toLowerCase()}</h2><div class="case-grid">
 <div class="case-field"><label>Mã vụ</label><div class="case-readonly">${esc(x.code)}</div></div>
-<div class="case-field"><label>Hạn xử lý</label><div class="case-readonly">${x.status==='hien-hanh'?esc(x.date):''}</div></div>
+<div class="case-field"><label>${dateLabelForStatus(x.status)}</label><div class="case-readonly">${esc(x.date)||''}</div></div>
 <div class="case-field wide"><label>Tên vụ</label><div class="case-readonly">${esc(x.name)}</div></div>
 </div></section>
 <section class="case-card case-progress-compact case-progress-aligned"><h2>Điều chỉnh và bổ sung thông tin</h2><form id="progress-form"><div class="case-grid">
 <div class="case-field"><label for="progress-code">Mã vụ</label><input id="progress-code" name="code" required maxlength="80" value="${esc(x.code)}"></div>
 <div class="case-field"><label for="progress-decision">Quyết định phân công</label><input id="progress-decision" name="decision" maxlength="500" value="${esc(x.decision||'')}"></div>
-<div class="case-field"><label for="progress-date">Thời hạn</label><input id="progress-date" name="date" required maxlength="10" inputmode="numeric" value="${esc(x.date)}"></div>
+<div class="case-field"><label for="progress-date" id="progress-date-label">Thời hạn</label><input id="progress-date" name="date" required maxlength="10" inputmode="numeric" value="${esc(x.date)}"></div>
 <div class="case-field wide"><label for="progress-name">Tên vụ</label><input id="progress-name" name="name" required maxlength="500" value="${esc(x.name)}"></div>
 <div class="case-field"><label for="progress-subject">Tên đối tượng</label><input id="progress-subject" name="subject" maxlength="300" value="${esc(x.subject||'')}"></div>
 <div class="case-field"><label for="progress-number">Số hồ sơ</label><input id="progress-number" name="fileNumber" maxlength="120" value="${esc(x.fileNumber||'')}"></div>
 <div class="case-field"><label for="progress-officer">Cán bộ quản lý</label><input id="progress-officer" name="officer" maxlength="200" value="${esc(x.officer||'')}"></div>
 <div class="case-field"><label for="progress-notes">Ghi chú</label><input id="progress-notes" name="notes" maxlength="2000" value="${esc(x.notes||'')}"></div>
 <div class="case-field"><label for="progress-result">Kết quả giải quyết</label><select id="progress-result" name="result">
-<option value="hien-hanh" ${x.status==='hien-hanh'?'selected':''}>Hiện hành</option>
-<option value="tam-dinh-chi" ${x.status==='tam-dinh-chi'?'selected':''}>Tạm đình chỉ</option>
-<option value="khoi-to" ${x.result==='khoi-to'?'selected':''}>Khởi tố vụ án</option>
-<option value="khong-khoi-to" ${x.result==='khong-khoi-to'?'selected':''}>Không khởi tố vụ án</option>
+${resultOptions}
 </select></div><div class="case-field"><label for="progress-resolution-number" id="progress-resolution-label">Số quyết định</label><input id="progress-resolution-number" name="resolutionNumber" maxlength="200" value="${esc(x.resolutionNumber||'')}"></div></div><div class="case-actions"><button type="button" class="btn-light" id="progress-back">Quay lại</button><button class="btn-primary" type="submit">Lưu cập nhật</button></div></form></section>`;
     const resultSelect=document.getElementById('progress-result');
     const resolutionLabel=document.getElementById('progress-resolution-label');
+    const dateLabel=document.getElementById('progress-date-label');
     function updateResolutionLabel(){
-      resolutionLabel.textContent={'tam-dinh-chi':'Số quyết định tạm đình chỉ','khoi-to':'Số quyết định khởi tố vụ án','khong-khoi-to':'Số quyết định không khởi tố'}[resultSelect.value]||'Số quyết định';
+      resolutionLabel.textContent=resolutionLabelForResult(currentModule,resultSelect.value);
+      const st=statusForResult(currentModule,resultSelect.value);
+      dateLabel.textContent=st==='ket-thuc'?'Ngày kết thúc':(st==='tam-dinh-chi'?'Ngày tạm đình chỉ':'Thời hạn');
     }
     resultSelect.addEventListener('change',updateResolutionLabel);
     updateResolutionLabel();
@@ -1406,14 +1445,7 @@ function updateCaseProgress(code){
     const all=getCases();const idx=all.findIndex(r=>r.code===code);if(idx<0)return;
     if(all.some((r,i)=>i!==idx&&r.code.toLocaleLowerCase('vi')===values.code.toLocaleLowerCase('vi'))){alert('Mã đã tồn tại');return}
     const result=values.result;
-    let status='hien-hanh';
-    if(currentModule==='doi-tuong'){
-      status=result==='hien-hanh'?'hien-hanh':'ket-thuc';
-    }else if(currentModule==='ho-so-khac'){
-      status=(result==='hoan-thanh'||result==='chuyen-xu-ly')?'ket-thuc':result;
-    }else{
-      status=(result==='khoi-to'||result==='khong-khoi-to')?'ket-thuc':result;
-    }
+    const status=statusForResult(currentModule,result);
     if(currentModule==='vu-viec'&&result==='khoi-to'){
       const lawsuits=getModuleCases('vu-an');
       const linkId=all[idx].linkedLawsuitId||('from-vuviec:'+all[idx].createdAt+':'+code);
@@ -1444,8 +1476,9 @@ function printCaseList(view,search=''){
   const unitLine=s.printHeaderTitle||s.unitName;
   const col4Title=currentModule==='doi-tuong'?'Biện pháp':(currentModule==='ho-so-khac'?'Phân loại':'Tên đối tượng');
   const col6Title=currentModule==='doi-tuong'?'Nơi giam giữ':'Số hồ sơ';
+  const col5Title=dateLabelForStatus(view);
   const body=rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.code)+'</td><td class="name">'+esc(x.name)+'</td><td>'+esc(currentModule==='doi-tuong'?(MEASURE_LABELS[x.measureType]||x.measureType||''):(currentModule==='ho-so-khac'?(x.category||''):(x.subject||'')))+'</td><td>'+esc(x.date)+'</td><td>'+esc(currentModule==='doi-tuong'?(x.detentionPlace||''):(x.fileNumber||''))+'</td></tr>').join('');
-  win.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Danh sách '+moduleLabel().toLowerCase()+' - '+viewLabel+'</title><style>body{font:13px Arial,sans-serif;margin:24px;color:#111}p.unit{text-align:center;margin:0 0 4px;font-weight:700}h2{text-align:center;margin:0 0 22px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:9px;text-align:center}th{background:#eee}.name{text-align:left}@page{size:A4 landscape;margin:14mm}@media print{body{margin:0}}</style></head><body>'+(unitLine?'<p class="unit">'+esc(unitLine.toUpperCase())+'</p>':'')+'<h2>DANH SÁCH '+moduleLabel().toUpperCase()+' - '+viewLabel.toUpperCase()+'</h2><table><thead><tr><th>STT</th><th>Mã</th><th>Tên / Nội dung</th><th>'+col4Title+'</th><th>Hạn xử lý</th><th>'+col6Title+'</th></tr></thead><tbody>'+body+'</tbody></table></body></html>');
+  win.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Danh sách '+moduleLabel().toLowerCase()+' - '+viewLabel+'</title><style>body{font:13px Arial,sans-serif;margin:24px;color:#111}p.unit{text-align:center;margin:0 0 4px;font-weight:700}h2{text-align:center;margin:0 0 22px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:9px;text-align:center}th{background:#eee}.name{text-align:left}@page{size:A4 landscape;margin:14mm}@media print{body{margin:0}}</style></head><body>'+(unitLine?'<p class="unit">'+esc(unitLine.toUpperCase())+'</p>':'')+'<h2>DANH SÁCH '+moduleLabel().toUpperCase()+' - '+viewLabel.toUpperCase()+'</h2><table><thead><tr><th>STT</th><th>Mã</th><th>Tên / Nội dung</th><th>'+col4Title+'</th><th>'+col5Title+'</th><th>'+col6Title+'</th></tr></thead><tbody>'+body+'</tbody></table></body></html>');
   win.document.close();win.focus();setTimeout(()=>win.print(),350);
 }
 
@@ -1461,8 +1494,8 @@ function showSavedCase(code){
     fields=[['Mã hồ sơ',x.code],['Phân loại hồ sơ',x.category],['Thời hạn',x.status==='hien-hanh'?x.date:''],['Tên / Nội dung hồ sơ',x.name],['Cá nhân / Tổ chức liên quan',x.subject],['Số hồ sơ / Công văn',x.fileNumber],['Cán bộ quản lý',x.officer],['Kết quả xử lý',resMap[x.result]||x.status],['Số văn bản / Quyết định',x.resolutionNumber],['Ghi chú',x.notes]];
   }else{
     const status={'hien-hanh':'Hiện hành','tam-dinh-chi':'Tạm đình chỉ','ket-thuc':'Kết thúc'};
-    const result={'hien-hanh':'Hiện hành','tam-dinh-chi':'Tạm đình chỉ','khoi-to':'Khởi tố vụ án','khong-khoi-to':'Không khởi tố vụ án'};
-    fields=[['Mã vụ',x.code],['Quyết định phân công',x.decision],['Thời hạn',x.status==='hien-hanh'?x.date:''],['Tên vụ',x.name],['Tên đối tượng',x.subject],['Số hồ sơ',x.fileNumber],['Cán bộ quản lý',x.officer],['Ghi chú',x.notes],['Diễn biến',x.progress],['Kết quả giải quyết',result[x.result]||status[x.status]],['Số quyết định',x.resolutionNumber]];
+    const result={'hien-hanh':'Hiện hành','tam-dinh-chi':'Tạm đình chỉ','khoi-to':'Khởi tố vụ án','khong-khoi-to':'Không khởi tố vụ án','ket-luan-dieu-tra':'Kết luận điều tra đề nghị truy tố','dinh-chi-dieu-tra':'Đình chỉ điều tra'};
+    fields=[['Mã vụ',x.code],['Quyết định phân công',x.decision],[dateLabelForStatus(x.status),x.date],['Tên vụ',x.name],['Tên đối tượng',x.subject],['Số hồ sơ',x.fileNumber],['Cán bộ quản lý',x.officer],['Ghi chú',x.notes],['Diễn biến',x.progress],['Kết quả giải quyết',result[x.result]||status[x.status]],[resolutionLabelForResult(currentModule,x.result),x.resolutionNumber]];
   }
   root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / CHI TIẾT</p><h1>Chi tiết ${moduleLabel().toLowerCase()}</h1></div><div style="display:flex;gap:8px"><button class="btn-primary" id="detail-edit">✎ Cập nhật</button><button class="btn-light" id="detail-back">← Quay lại</button></div></div><section class="case-card"><h2>${esc(x.name)}</h2><div class="case-detail-grid">${fields.map(([label,value])=>`<div class="case-detail-item"><div class="detail-label">${esc(label)}</div><div class="detail-value">${esc(value||'—')}</div></div>`).join('')}</div></section>`;
   document.getElementById('detail-back').onclick=()=>openCaseView(currentCaseView);
