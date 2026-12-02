@@ -10,6 +10,32 @@
 <title>Hệ thống Quản lý Hồ sơ Vụ án &amp; Vụ việc</title>
 <style>
 :root{--navy:#101d36;--navy2:#172b4c;--blue:#315fe9;--ink:#17243c;--muted:#75829a;--line:#e8edf5;--bg:#f5f7fb;--white:#fff;--radius:17px}*{box-sizing:border-box}html{scroll-behavior:smooth;font-size:14px}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a6baff;outline-offset:2px}.hidden{display:none!important}header{height:calc(76px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;display:flex;align-items:center;padding-left:30px;padding-right:30px;gap:22px}.brand{display:flex;align-items:center;gap:13px;min-width:270px}.brand-logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#315fe9,#173a9e);color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 6px 18px #315fe92a;flex:none}.brand strong{display:block;font-size:15px;letter-spacing:.15px}.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500}.header-search{margin-left:auto;max-width:370px;flex:1;position:relative}.header-search input{width:100%;background:#f4f6fa;border:1px solid #edf0f6;border-radius:12px;padding:11px 15px 11px 39px;color:var(--ink)}.header-search:before{content:'⌕';position:absolute;left:14px;top:3px;font-size:25px;color:#8b97ad}.user-pill{display:flex;align-items:center;gap:11px;padding-left:18px;border-left:1px solid var(--line);white-space:nowrap;font-weight:600}.avatar{height:35px;width:35px;display:grid;place-items:center;background:#e7edff;color:#315fe9;border-radius:12px;font-size:12px;font-weight:800}.layout{display:flex;min-height:calc(100vh - 76px)}aside{width:252px;flex:none;background:var(--navy);color:#b6c2d8;display:flex;flex-direction:column;padding:25px 13px;position:sticky;top:76px;height:calc(100vh - 76px);z-index:25}.side-label{font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#7287a8;padding:10px 15px 12px}.nav-btn{border:0;background:transparent;color:#b8c5d9;display:flex;align-items:center;text-align:left;gap:13px;width:100%;padding:12px 15px;border-radius:11px;font-weight:600;margin-bottom:5px;transition:.2s}.nav-btn:hover{background:#263b5c;color:#fff}.nav-btn.active{background:#315fe9;color:#fff;box-shadow:0 7px 17px #09172b50}.nav-icon{width:23px;text-align:center;font-size:17px}.nav-btn .label{flex:1}.side-sep{border:0;border-top:1px solid #31415b;margin:19px 12px}.side-foot{margin-top:auto;padding:15px;border-radius:13px;background:#1b3050;font-size:11px;line-height:1.8;color:#a5b7d1}.side-foot strong{color:white;display:block;font-size:12px}.main{flex:1;min-width:0;padding:32px clamp(18px,3vw,44px) 70px;max-width:1700px;margin:0 auto}.page-top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#71809b;font-weight:800;margin:0 0 6px}.page-title{font-size:clamp(23px,2.3vw,31px);line-height:1.2;letter-spacing:-.8px;margin:0;font-weight:800}.page-desc{color:var(--muted);margin:7px 0 0}.date-pill{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 14px;color:#50607c;white-space:nowrap;font-size:12px;font-weight:700}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}.stat{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:21px 22px 17px;box-shadow:0 5px 20px #1c30520a;overflow:hidden}.stat:before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:var(--accent)}.stat-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.stat-label{font-size:12px;color:#697790;font-weight:700}.stat-number{font-size:36px;font-weight:800;letter-spacing:-1.4px;margin:5px 0 0;line-height:1.25}.stat-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-size:21px;flex:none}.stat-bottom{border-top:1px solid #eff2f7;margin-top:16px;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}.stat-bottom span{font-size:12px;color:#65738c}.stat-bottom b{font-size:11px;color:var(--accent);background:var(--soft);padding:5px 9px;border-radius:8px;white-space:nowrap}.alert-banner{background:linear-gradient(110deg,#172b4c,#23416c);border-radius:var(--radius);padding:22px 25px;color:white;display:flex;align-items:center;gap:16px;margin-bottom:27px;box-shadow:0 12px 26px #172b4c1c}.alert-bubble{height:45px;width:45px;display:grid;place-items:center;border-radius:13px;background:#ffffff20;font-size:22px;flex:none}.alert-banner strong{font-size:16px}.alert-banner p{color:#d0d9eb;margin:3px 0 0;font-size:12px}.alert-banner button{margin-left:auto;background:#fff;color:#1c3b68;border:0;border-radius:10px;padding:10px 15px;font-weight:750;white-space:nowrap}.section-heading{display:flex;align-items:center;justify-content:space-between;margin:28px 0 15px;gap:12px}.section-heading h2{font-size:18px;letter-spacing:-.3px;margin:0}.section-heading p{font-size:12px;color:var(--muted);margin:3px 0 0}.count{background:#f0f3fa;color:#506180;padding:6px 10px;border-radius:9px;font-size:11px;font-weight:800}.panel{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 25px #172b4c09;overflow:hidden;margin-bottom:21px}.panel-head{padding:19px 23px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}.panel-title{display:flex;align-items:center;gap:11px}.panel-symbol{height:35px;width:35px;display:grid;place-items:center;border-radius:10px;background:var(--soft);color:var(--accent);font-size:16px;flex:none}.panel-head h3{margin:0;font-size:15px;letter-spacing:-.2px}.panel-head small{color:var(--muted);font-size:11px}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;min-width:780px}th{background:#f9fafc;color:#78849a;text-transform:uppercase;letter-spacing:.65px;font-size:10px;font-weight:800;padding:14px 17px;white-space:nowrap}td{border-top:1px solid #eff2f7;padding:16px 17px;font-size:12px;color:#5c6880;vertical-align:middle}tbody tr:hover{background:#f9fbff}td:nth-child(2){font-weight:800;color:#315fe9;white-space:nowrap}td:nth-child(3){font-weight:650;color:#22314b;max-width:320px}td:first-child,th:first-child{text-align:center;color:#9aa5b7}.deadline{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:750;white-space:nowrap}.deadline.urgent{background:#fff0f0;color:#d94343}.deadline.warning{background:#fff5e5;color:#b66a15}.deadline.safe{background:#ecf9f1;color:#21895a}.btn-primary{border:0;background:#315fe9;color:white;padding:11px 17px;border-radius:10px;font-weight:700}.btn-primary:hover{background:#254fd1}.btn-light{border:1px solid var(--line);background:white;color:#42516d;padding:10px 16px;border-radius:10px;font-weight:700}.btn-light:hover{background:#f5f7fc}.btn-danger{border:1px solid #f7cfd4;background:#fff5f6;color:#c33e4d;padding:10px 16px;border-radius:10px;font-weight:700}.btn-danger:hover{background:#ffe8eb}.modal-overlay{position:fixed;inset:0;z-index:60;background:#0b1832a6;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}.modal{background:white;border-radius:20px;width:min(100%,540px);box-shadow:0 30px 80px #06132955;overflow:hidden}.modal-head{padding:22px 25px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.modal-head h3{margin:0;font-size:19px}.close{border:0;background:#f1f4f9;border-radius:9px;width:34px;height:34px;font-size:20px;color:#6a7890}.modal-body{padding:25px}.modal-wide{width:min(100%,940px)}.modal-wide .modal-body{max-height:calc(92vh - 130px);overflow-y:auto}.detail-label{font-size:11px;color:#8190a8;font-weight:750;text-transform:uppercase;letter-spacing:.5px}.detail-value{font-weight:750;margin:5px 0 20px}.modal-foot{padding:16px 25px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px;background:#fafbfe}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 15px}.toolbar input{border:1px solid var(--line);border-radius:10px;padding:10px 13px;width:min(100%,320px);background:white}.mobile-toggle{display:none;border:0;background:#f1f4f9;border-radius:9px;width:38px;height:38px;font-size:20px}.overlay{display:none}.no-results{display:none;text-align:center;padding:20px;color:#8a96a9}
+/* Lịch tháng + Ưu tiên (mục 1) */
+.priority-list{display:grid;gap:8px}
+.priority-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;text-align:left;width:100%}
+.priority-row:hover{background:#f9fbff}
+.priority-row .p-code{color:var(--blue);font-weight:800;white-space:nowrap}
+.priority-row .p-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#22314b;font-weight:650}
+.priority-row .p-mod{font-size:11px;color:#75829a;white-space:nowrap}
+.cal-wrap{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 25px #172b4c09;overflow:hidden;margin-bottom:21px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.cal-head h3{margin:0;font-size:17px}
+.cal-nav{display:flex;gap:8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-dow{padding:10px 4px;text-align:center;font-size:11px;font-weight:800;color:#78849a;text-transform:uppercase;background:#f9fafc;border-bottom:1px solid var(--line)}
+.cal-cell{min-height:74px;padding:7px 8px;border-right:1px solid #eff2f7;border-bottom:1px solid #eff2f7;text-align:left;background:#fff;cursor:pointer}
+.cal-cell:nth-child(7n){border-right:0}
+.cal-cell.dim{background:#fafbfe;color:#aab4c4}
+.cal-cell.today .cal-num{background:var(--blue);color:#fff}
+.cal-cell.sel{background:#eef3ff;box-shadow:inset 0 0 0 2px var(--blue)}
+.cal-num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font-weight:800;font-size:12px}
+.cal-dots{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.cal-dot{width:8px;height:8px;border-radius:50%}
+.cal-dot.overdue{background:#d94343}.cal-dot.urgent{background:#e8a13a}.cal-dot.waiting{background:#e5c53d}.cal-dot.done{background:#2fae6e}
+.cal-count{font-size:10px;color:#75829a;font-weight:700}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#fff;color:#42516d;border-radius:999px;padding:7px 13px;font-weight:700;font-size:12px;cursor:pointer}
+.chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
 @media(max-width:1280px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1050px){.stats{gap:11px}.stat{padding:18px}.main{padding:24px 19px}.brand{min-width:auto}}
 @media(max-width:760px){header{height:calc(66px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;gap:10px}.brand strong{font-size:12px}.brand small{font-size:10px}.brand-logo{height:37px;width:37px}.mobile-toggle{display:block}.header-search{display:none}.user-pill{margin-left:auto;padding-left:0;border:0}.user-pill .user-text{display:none}.layout{min-height:calc(100vh - 66px)}aside{position:fixed;left:0;top:calc(66px + env(safe-area-inset-top));bottom:0;height:auto;transform:translateX(-100%);transition:transform .25s;box-shadow:20px 0 50px #07172c35}.sidebar-open aside{transform:translateX(0)}.sidebar-open .overlay{display:block;position:fixed;inset:calc(66px + env(safe-area-inset-top)) 0 0;background:#0a173777;z-index:24}.stats{grid-template-columns:1fr}.stat-number{font-size:32px}.page-top{align-items:flex-start;flex-direction:column}.alert-banner{align-items:flex-start;flex-wrap:wrap}.alert-banner button{margin-left:0}.panel-head{padding:15px}.main{padding:20px 14px 50px}.date-pill{font-size:11px}}
@@ -233,6 +259,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
       </div>
 
       <div class="stats" id="stats"></div>
+      <div id="priority-panel" style="margin-bottom:21px"></div>
       <div class="section-heading" id="deadlines">
         <div><h2>Danh sách theo dõi thời hạn</h2><p>Phân loại theo vụ án, vụ việc, hồ sơ khác và đối tượng tạm giữ / tạm giam</p></div>
         <span class="count" id="total-urgent"></span>
@@ -240,6 +267,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
       <div class="toolbar"><input aria-label="Lọc danh sách hồ sơ" id="table-search" placeholder="⌕  Lọc danh sách hồ sơ, đối tượng..."/><span class="count" id="filtered-count"></span></div>
       <div id="tables"></div>
     </div>
+    <div class="hidden case-page" id="tab-lich"></div>
     <div class="hidden case-page" id="tab-case"></div>
     <div class="hidden case-page" id="tab-settings"></div>
     <div class="hidden case-page" id="tab-trash"></div>
@@ -296,8 +324,8 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
 </script>
 <script>
 const DATA=[[],[],[],[]];
-const NAV=[['tong-quan','◫','Tổng quan'],['vu-an','⚖','Vụ án'],['vu-viec','▣','Vụ việc'],['ho-so-khac','▤','Hồ sơ khác'],['doi-tuong','♙','Đối tượng'],['thiet-lap','⚙','Thiết lập'],['thung-rac','♲','Thùng rác']];
-const TITLES={'vu-an':'Quản lý vụ án','vu-viec':'Quản lý vụ việc','ho-so-khac':'Quản lý hồ sơ khác','doi-tuong':'Quản lý đối tượng tạm giữ / tạm giam','thiet-lap':'Thiết lập hệ thống','thung-rac':'Thùng rác'};
+const NAV=[['tong-quan','◫','Tổng quan'],['lich','▦','Lịch'],['vu-an','⚖','Vụ án'],['vu-viec','▣','Vụ việc'],['ho-so-khac','▤','Hồ sơ khác'],['doi-tuong','♙','Đối tượng'],['thiet-lap','⚙','Thiết lập'],['thung-rac','♲','Thùng rác']];
+const TITLES={'lich':'Lịch thời hạn','vu-an':'Quản lý vụ án','vu-viec':'Quản lý vụ việc','ho-so-khac':'Quản lý hồ sơ khác','doi-tuong':'Quản lý đối tượng tạm giữ / tạm giam','thiet-lap':'Thiết lập hệ thống','thung-rac':'Thùng rác'};
 
 const CASE_KEY='qlhs_vuviec_v1';
 const LAWSUIT_KEY='qlhs_vuan_v1';
@@ -938,7 +966,7 @@ function renderNav(){
     b.className='nav-btn'+(i===0?' active':'');
     b.innerHTML=`<span class="nav-icon">${icon}</span><span class="label">${label}</span>`;
     b.onclick=()=>switchTab(id);
-    document.getElementById(i<5?'main-nav':'system-nav').appendChild(b);
+    document.getElementById(i<6?'main-nav':'system-nav').appendChild(b);
     if(MODULE_CONFIG[id]){
       const sub=document.createElement('div');
       sub.className='case-subnav';
@@ -986,6 +1014,94 @@ function dashboardAlerts(){
   const limits=dashboardThresholds();
   return dashboardGroups().map((group,i)=>group.filter(x=>x.status==='hien-hanh'&&validDate(x.date)&&daysLeft(x.date)<=limits[i]).sort((a,b)=>parseDate(a.date)-parseDate(b.date)));
 }
+/* =========================
+   MỤC 1 — LỊCH THÁNG + ƯU TIÊN (suy ra từ dữ liệu đã có, không đổi schema/sync)
+   ========================= */
+const fmtDMY=dt=>String(dt.getDate()).padStart(2,'0')+'/'+String(dt.getMonth()+1).padStart(2,'0')+'/'+dt.getFullYear();
+const CAL_MODULES=[['vu-an','Vụ án'],['vu-viec','Vụ việc'],['ho-so-khac','Hồ sơ khác'],['doi-tuong','Đối tượng']];
+let calYear=0,calMonth=0,calSelected=null;
+let currentDeadlineFilter='all';
+
+// Hồ sơ Hiện hành, còn hạn ≤ 7 ngày (kể cả quá hạn), xếp theo ngày — khối Ưu tiên ở Tổng quan.
+function buildPriorityItems(){
+  const s=getSettings();
+  const out=[];
+  CAL_MODULES.forEach(([mod,label])=>{
+    getModuleCases(mod).forEach(x=>{
+      if(x.status!=='hien-hanh'||!validDate(x.date))return;
+      const d=daysLeft(x.date);
+      if(d>7)return;
+      out.push({mod,label,code:x.code,name:x.name,date:x.date,d,tag:d<0?'overdue':(d===0?'today':(d<=s.urgentDays?'urgent':'warning'))});
+    });
+  });
+  return out.sort((a,b)=>parseDate(a.date)-parseDate(b.date));
+}
+function renderPriorityList(){
+  const host=document.getElementById('priority-panel');
+  if(!host)return;
+  const items=buildPriorityItems();
+  const overdue=items.filter(x=>x.d<0).length;
+  const rows=items.map(x=>`<button type="button" class="priority-row" data-dashboard-module="${x.mod}" data-dashboard-code="${esc(x.code)}"><span class="deadline ${x.tag==='warning'?'warning':'urgent'}">${x.d<0?`Quá hạn ${-x.d} ngày`:x.d===0?'Hạn hôm nay':`Còn ${x.d} ngày`}</span><span class="p-code">${esc(x.code)}</span><span class="p-name">${esc(x.name)}</span><span class="p-mod">${esc(x.label)} · ${esc(x.date)}</span></button>`).join('');
+  host.innerHTML=`<section class="panel" style="margin-bottom:0"><div class="panel-head"><div class="panel-title"><span class="panel-symbol">⚠</span><div><h3>Ưu tiên xử lý</h3><small>Quá hạn / sắp đến hạn trong 7 ngày tới — bấm vào để mở hồ sơ</small></div></div><span class="count">${items.length} hồ sơ${overdue?` · ${overdue} quá hạn`:''}</span></div><div style="padding:16px 20px"><div class="priority-list">${rows||'<p style="margin:0;color:#75829a;font-size:13px">Không có hồ sơ quá hạn hay sắp đến hạn trong 7 ngày tới.</p>'}</div></div></section>`;
+  host.querySelectorAll('[data-dashboard-code]').forEach(b=>b.onclick=()=>{
+    currentModule=b.dataset.dashboardModule;
+    switchTab(currentModule);
+    showSavedCase(b.dataset.dashboardCode);
+  });
+}
+
+// Mọi hồ sơ có ngày hợp lệ (Hiện hành + đã kết thúc) — nguồn sự kiện cho lưới lịch tháng.
+function buildCalendarEvents(){
+  const evs=[];
+  CAL_MODULES.forEach(([mod,label])=>{
+    getModuleCases(mod).forEach(x=>{
+      if(!validDate(x.date))return;
+      evs.push({mod,label,code:x.code,name:x.name,date:x.date,d:daysLeft(x.date),done:x.status!=='hien-hanh'});
+    });
+  });
+  return evs;
+}
+function renderCalendar(){
+  const host=document.getElementById('tab-lich');
+  if(!host)return;
+  const now=new Date();
+  if(!calYear){calYear=now.getFullYear();calMonth=now.getMonth();}
+  if(!calSelected)calSelected=fmtDMY(now);
+  const evs=buildCalendarEvents();
+  const first=new Date(calYear,calMonth,1);
+  const startOffset=(first.getDay()+6)%7; // lưới bắt đầu thứ 2
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const prevDays=new Date(calYear,calMonth,0).getDate();
+  const monthLabel=first.toLocaleDateString('vi-VN',{month:'long',year:'numeric'});
+  const cells=[];
+  for(let i=0;i<42;i++){
+    const n=i-startOffset+1;
+    let d,m,y,dim=false;
+    if(n<1){d=prevDays+n;m=calMonth-1;y=calYear;dim=true;}
+    else if(n>daysInMonth){d=n-daysInMonth;m=calMonth+1;y=calYear;dim=true;}
+    else{d=n;m=calMonth;y=calYear;}
+    if(m<0){m=11;y--;}
+    if(m>11){m=0;y++;}
+    const key=fmtDMY(new Date(y,m,d));
+    const dayEvs=evs.filter(e=>e.date===key);
+    const hasOver=dayEvs.some(e=>!e.done&&e.d<0);
+    const hasUrg=dayEvs.some(e=>!e.done&&e.d>=0&&e.d<=7);
+    const hasWait=dayEvs.some(e=>!e.done&&e.d>7);
+    const hasDone=dayEvs.some(e=>e.done);
+    cells.push(`<button type="button" class="cal-cell${dim?' dim':''}${key===fmtDMY(now)?' today':''}${calSelected===key?' sel':''}" data-cal-date="${key}"><span class="cal-num">${d}</span><span class="cal-dots">${hasOver?'<span class="cal-dot overdue" title="Quá hạn"></span>':''}${hasUrg?'<span class="cal-dot urgent" title="Sắp đến hạn"></span>':''}${hasWait?'<span class="cal-dot waiting" title="Đang chờ"></span>':''}${hasDone?'<span class="cal-dot done" title="Đã kết thúc"></span>':''}${dayEvs.length?`<span class="cal-count">${dayEvs.length}</span>`:''}</span></button>`);
+  }
+  const selEvs=evs.filter(e=>e.date===calSelected).sort((a,b)=>a.d-b.d);
+  const selRows=selEvs.map(e=>`<button type="button" class="priority-row" data-cal-module="${e.mod}" data-cal-code="${esc(e.code)}"><span class="deadline ${e.done?'safe':(e.d<=getSettings().urgentDays?'urgent':'warning')}">${e.done?'Đã kết thúc':deadlineText(e.date)}</span><span class="p-code">${esc(e.code)}</span><span class="p-name">${esc(e.name)}</span><span class="p-mod">${esc(e.label)} · ${esc(e.date)}</span></button>`).join('');
+  host.innerHTML=`<div class="page-top"><div><p class="eyebrow">LỊCH THỜI HẠN</p><h1 class="page-title">Lịch tháng</h1><p class="page-desc">Chấm đỏ: quá hạn &nbsp;·&nbsp; chấm cam: ≤ 7 ngày &nbsp;·&nbsp; chấm vàng: đang chờ &nbsp;·&nbsp; chấm xanh: đã kết thúc. Bấm vào ngày để xem hồ sơ.</p></div></div>
+  <div class="cal-wrap"><div class="cal-head"><h3 style="text-transform:capitalize">${esc(monthLabel)}</h3><div class="cal-nav"><button type="button" class="btn-light" id="cal-prev">‹ Tháng trước</button><button type="button" class="btn-light" id="cal-today">Hôm nay</button><button type="button" class="btn-light" id="cal-next">Tháng sau ›</button></div></div>
+  <div class="cal-grid">${['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<div class="cal-dow">${d}</div>`).join('')}${cells.join('')}</div></div>
+  <section class="panel"><div class="panel-head"><div class="panel-title"><span class="panel-symbol">▦</span><div><h3>Hồ sơ ngày ${esc(calSelected)}</h3><small>Bấm vào để mở hồ sơ</small></div></div><span class="count">${selEvs.length} hồ sơ</span></div><div style="padding:16px 20px"><div class="priority-list">${selRows||'<p style="margin:0;color:#75829a;font-size:13px">Không có hồ sơ nào đến hạn ngày này.</p>'}</div></div></section>`;
+  document.getElementById('cal-prev').onclick=()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar();};
+  document.getElementById('cal-next').onclick=()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar();};
+  document.getElementById('cal-today').onclick=()=>{const t=new Date();calYear=t.getFullYear();calMonth=t.getMonth();calSelected=fmtDMY(t);renderCalendar();};
+  host.querySelectorAll('[data-cal-date]').forEach(b=>b.onclick=()=>{calSelected=b.dataset.calDate;renderCalendar();});
+  host.querySelectorAll('[data-cal-code]').forEach(b=>b.onclick=()=>{currentModule=b.dataset.calModule;switchTab(currentModule);showSavedCase(b.dataset.calCode);});
+}
 function renderStats(){
   const groups=dashboardGroups(),alerts=dashboardAlerts(),limits=dashboardThresholds();
   const cfg=[
@@ -995,6 +1111,7 @@ function renderStats(){
     ['Đối tượng tạm giữ/giam','♙','#0e8a7d','#e8faf7',`Cảnh báo ${limits[3]} ngày`]
   ];
   document.getElementById('stats').innerHTML=cfg.map(([label,icon,color,soft,warning],i)=>`<div class="stat" style="--accent:${color};--soft:${soft}"><div class="stat-top"><div><div class="stat-label">${label}</div><div class="stat-number">${groups[i].length}</div></div><div class="stat-icon">${icon}</div></div><div class="stat-bottom"><span>${warning}</span><b>${alerts[i].length} cảnh báo</b></div></div>`).join('');
+  renderPriorityList();
   renderBackupReminderBanner();
   renderLicenseBanner();
 }
@@ -1064,11 +1181,13 @@ function switchTab(id,fromSubmenu=false){
   syncSidebar();
   document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.id==='btn-'+id));
   document.getElementById('tab-tong-quan').classList.toggle('hidden',id!=='tong-quan');
+  document.getElementById('tab-lich').classList.toggle('hidden',id!=='lich');
   document.getElementById('tab-case').classList.toggle('hidden',!isModule);
   document.getElementById('tab-settings').classList.toggle('hidden',id!=='thiet-lap');
   document.getElementById('tab-trash').classList.toggle('hidden',id!=='thung-rac');
-  document.getElementById('tab-other').classList.toggle('hidden',id==='tong-quan'||isModule||id==='thung-rac'||id==='thiet-lap');
+  document.getElementById('tab-other').classList.toggle('hidden',id==='tong-quan'||id==='lich'||isModule||id==='thung-rac'||id==='thiet-lap');
   if(isModule){if(!sameModule||fromSubmenu)openCaseView(fromSubmenu?currentCaseView:'hien-hanh')}
+  else if(id==='lich')renderCalendar();
   else if(id==='thiet-lap')renderSettings();
   else if(id==='thung-rac')renderTrash();
   else if(id!=='tong-quan')document.getElementById('other-tab-title').textContent=TITLES[id]||'Phân hệ';
@@ -1123,6 +1242,31 @@ function closeCaseModal(){
 
 /* Form thêm mới: cửa sổ nổi phía trên tab đang xem (không còn là trang
    riêng). Nhấn Lưu để lưu hồ sơ, Đóng để hủy. */
+/* =========================
+   MỤC 3 — SAFETY GUARD (kiểm tra dữ liệu trước khi lưu, mượn ý VBTM Pro)
+   Lỗi cứng thì chặn lưu; cảnh báo thì hỏi lại bằng confirm().
+   ========================= */
+function guardCaseHardErrors(values,module){
+  if(module==='doi-tuong'){
+    if(values.startDate&&validDate(values.startDate)&&validDate(values.date)&&parseDate(values.date)<parseDate(values.startDate)){
+      return {field:'start',msg:'Ngày hết hạn phải sau ngày bắt đầu hiệu lực.'};
+    }
+    if(values.idNumber&&!/^\d{9}$/.test(values.idNumber)&&!/^\d{12}$/.test(values.idNumber)){
+      return {field:'idnum',msg:'Số CCCD / CMND phải gồm 9 hoặc 12 chữ số.'};
+    }
+  }
+  return null;
+}
+function guardCaseWarnings(values,module,newStatus){
+  const warns=[];
+  if(validDate(values.date)){
+    const d=daysLeft(values.date);
+    if(d<0)warns.push(`Hạn đã quá ${-d} ngày (${values.date}). Vẫn lưu?`);
+    if(newStatus==='ket-thuc'&&d>0)warns.push(`Hạn chưa tới (còn ${d} ngày) nhưng hồ sơ sẽ chuyển sang Kết thúc. Chắc chắn?`);
+  }
+  if(newStatus==='ket-thuc'&&!values.resolutionNumber)warns.push('Chưa nhập số quyết định / văn bản kết thúc. Vẫn lưu?');
+  return warns;
+}
 function openAddForm(){
   const s=getSettings();
   const prefillOfficer=s.officerName&&s.officerName!=='Cán bộ thụ lý'?s.officerName:'';
@@ -1186,6 +1330,16 @@ function openAddForm(){
     if(cases.some(x=>x.code.toLocaleLowerCase('vi')===item.code.toLocaleLowerCase('vi'))){
       const el=document.getElementById('case-code');el.setCustomValidity('Mã đã tồn tại.');el.reportValidity();el.addEventListener('input',()=>el.setCustomValidity(''),{once:true});return;
     }
+    const guardErr=guardCaseHardErrors(item,currentModule);
+    if(guardErr){
+      const map={start:'case-start-date',idnum:'case-idnum'};
+      const el=document.getElementById(map[guardErr.field]||'case-date');
+      if(el){el.setCustomValidity(guardErr.msg);el.reportValidity();el.addEventListener('input',()=>el.setCustomValidity(''),{once:true});}
+      else alert(guardErr.msg);
+      return;
+    }
+    const warns=guardCaseWarnings(item,currentModule,'hien-hanh');
+    if(warns.length&&!confirm(warns.join('\n'))){return;}
     item.status='hien-hanh';item.result='hien-hanh';item.createdAt=new Date().toISOString();cases.unshift(item);
     try{if(saveCases(cases)===false){licenseWriteBlocked('write');return}}catch{alert('Không lưu được dữ liệu trên thiết bị này. Hãy kiểm tra dung lượng lưu trữ.');return}
     renderStats();renderTables();
@@ -1198,7 +1352,7 @@ function openAddForm(){
 
 function openCaseView(view){
   if(view==='them-moi'){openAddForm();return;}
-  currentCaseView=view;syncSidebar();
+  currentCaseView=view;currentDeadlineFilter='all';syncSidebar();
   document.querySelectorAll('[data-case-view]').forEach(x=>x.classList.toggle('selected',x.dataset.caseModule===currentModule&&x.dataset.caseView===view));
   const root=document.getElementById('tab-case');
 
@@ -1214,13 +1368,23 @@ function openCaseView(view){
       ?'<th>STT</th><th>Mã hồ sơ</th><th>Tên / Nội dung</th><th>Phân loại</th><th>'+dateColHeader+'</th><th>Số hồ sơ</th><th>Thao tác</th>'
       :'<th>STT</th><th>Mã vụ</th><th>Tên vụ</th><th>Đối tượng</th><th>'+dateColHeader+'</th><th>Số hồ sơ</th><th>Thao tác</th>');
 
-  root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / ${viewTitle.toUpperCase()}</p><h1>${moduleLabel()} - ${viewTitle}</h1><p>Danh sách đã lưu trên thiết bị này.</p></div><div style="display:flex;gap:8px"><button class="btn-primary" id="case-add">＋ Thêm mới</button><button class="btn-primary" id="case-export">Kết xuất</button></div></div><div class="case-card"><div class="case-list-tools"><input id="case-filter" placeholder="⌕  Tìm kiếm theo mã, tên, đối tượng..." aria-label="Tìm kiếm"><span class="count">${cases.length} mục</span></div><div class="table-scroll"><table class="case-table"><thead><tr>${headers}</tr></thead><tbody id="case-rows"></tbody></table></div><div class="case-empty hidden" id="case-empty">Chưa có dữ liệu phù hợp.</div></div>`;
+  const chipsHtml=view==='hien-hanh'?`<div class="chip-row" id="deadline-chips">${[['all','Tất cả'],['overdue','Quá hạn'],['d7','7 ngày tới'],['d30','30 ngày tới']].map(([k,l])=>`<button type="button" class="chip${currentDeadlineFilter===k?' active':''}" data-deadline-filter="${k}">${l}</button>`).join('')}</div>`:'';
+  root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / ${viewTitle.toUpperCase()}</p><h1>${moduleLabel()} - ${viewTitle}</h1><p>Danh sách đã lưu trên thiết bị này.</p></div><div style="display:flex;gap:8px"><button class="btn-primary" id="case-add">＋ Thêm mới</button><button class="btn-primary" id="case-export">Kết xuất</button></div></div>${chipsHtml}<div class="case-card"><div class="case-list-tools"><input id="case-filter" placeholder="⌕  Tìm kiếm theo mã, tên, đối tượng..." aria-label="Tìm kiếm"><span class="count">${cases.length} mục</span></div><div class="table-scroll"><table class="case-table"><thead><tr>${headers}</tr></thead><tbody id="case-rows"></tbody></table></div><div class="case-empty hidden" id="case-empty">Chưa có dữ liệu phù hợp.</div></div>`;
   document.getElementById('case-add').onclick=()=>openAddForm();
   document.getElementById('case-export').onclick=()=>exportCaseList(view,document.getElementById('case-filter').value);
 
   function draw(q=''){
     const ql=q.toLocaleLowerCase('vi');
-    const found=cases.filter(x=>(x.code+' '+x.name+' '+(x.subject||'')+' '+(x.category||'')+' '+(x.caseCode||'')+' '+(x.detentionPlace||'')+' '+(MEASURE_LABELS[x.measureType]||'')).toLocaleLowerCase('vi').includes(ql));
+    const found=cases.filter(x=>{
+      if(!(x.code+' '+x.name+' '+(x.subject||'')+' '+(x.category||'')+' '+(x.caseCode||'')+' '+(x.detentionPlace||'')+' '+(MEASURE_LABELS[x.measureType]||'')).toLocaleLowerCase('vi').includes(ql))return false;
+      if(currentDeadlineFilter==='all'||view!=='hien-hanh')return true;
+      if(!validDate(x.date))return false;
+      const d=daysLeft(x.date);
+      if(currentDeadlineFilter==='overdue')return d<0;
+      if(currentDeadlineFilter==='d7')return d>=0&&d<=7;
+      if(currentDeadlineFilter==='d30')return d>=0&&d<=30;
+      return true;
+    });
     document.getElementById('case-rows').innerHTML=found.map((x,i)=>{
       const col4=currentModule==='doi-tuong'
         ?`<span class="case-badge">${esc(MEASURE_LABELS[x.measureType]||x.measureType||'Tạm giữ')}</span>${x.caseCode?`<div style="font-size:11px;color:#74829b;margin-top:3px">Vụ: ${esc(x.caseCode)}</div>`:''}`
@@ -1238,6 +1402,11 @@ function openCaseView(view){
   }
   draw();
   document.getElementById('case-filter').addEventListener('input',e=>draw(e.target.value));
+  document.querySelectorAll('[data-deadline-filter]').forEach(b=>b.onclick=()=>{
+    currentDeadlineFilter=b.dataset.deadlineFilter;
+    document.querySelectorAll('[data-deadline-filter]').forEach(x=>x.classList.toggle('active',x===b));
+    draw(document.getElementById('case-filter').value);
+  });
 }
 
 function getTrash(){return safeReadArray(TRASH_KEY)}
@@ -1480,6 +1649,16 @@ ${resultOptions}
     if(all.some((r,i)=>i!==idx&&r.code.toLocaleLowerCase('vi')===values.code.toLocaleLowerCase('vi'))){alert('Mã đã tồn tại');return}
     const result=values.result;
     const status=statusForResult(currentModule,result);
+    const guardErr2=guardCaseHardErrors(values,currentModule);
+    if(guardErr2){
+      const map2={start:'progress-start-date',idnum:'progress-idnum'};
+      const el2=document.getElementById(map2[guardErr2.field]||'progress-date');
+      if(el2){el2.setCustomValidity(guardErr2.msg);el2.reportValidity();el2.addEventListener('input',()=>el2.setCustomValidity(''),{once:true});}
+      else alert(guardErr2.msg);
+      return;
+    }
+    const warns2=guardCaseWarnings(values,currentModule,status);
+    if(warns2.length&&!confirm(warns2.join('\n'))){return;}
     if(currentModule==='vu-viec'&&result==='khoi-to'){
       const lawsuits=getModuleCases('vu-an');
       const linkId=all[idx].linkedLawsuitId||('from-vuviec:'+all[idx].createdAt+':'+code);
@@ -1789,16 +1968,66 @@ function buildNotificationCandidates(cfg=getSettings()){
     });
   });
 
-  // Khử trùng lặp cùng (module + code + thời điểm) và sắp xếp gần nhất trước
+  // --- Digest tổng hợp 09:00 & 14:00 (mượn QLVB): 1 tin/ngày gom quá hạn + sắp hạn ---
+  {
+    let overdueCount=0,due7Count=0;
+    sources.forEach(([mod])=>{
+      getModuleCases(mod).forEach(x=>{
+        if(x.status!=='hien-hanh'||!validDate(x.date))return;
+        const d=Math.ceil((parseDate(x.date)-today0)/86400000);
+        if(d<0)overdueCount++;
+        else if(d<=7)due7Count++;
+      });
+    });
+    if(overdueCount+due7Count>0){
+      for(let off=0;off<7;off++){
+        [9,14].forEach(h=>{
+          const trigger=new Date(today0.getFullYear(),today0.getMonth(),today0.getDate()+off,h,0,0,0);
+          if(trigger.getTime()>now.getTime()){
+            events.push({at:trigger,atIso:trigger.toISOString(),module:'',code:'',kind:'digest',title:'[TỔNG HỢP] Hồ sơ đến hạn',body:`Có ${overdueCount} hồ sơ quá hạn, ${due7Count} hồ sơ sắp đến hạn trong 7 ngày tới.`});
+          }
+        });
+      }
+    }
+  }
+
+  // --- Nhắc sao lưu thứ 2 10:00 & 15:00 (mượn QLVB), 2 tuần tới ---
+  if(cfg.backupReminderDays>0){
+    const meta=getBackupMeta();
+    const lastTxt=meta.lastBackupAt?('Lần sao lưu gần nhất: '+formatDateTimeVi(meta.lastBackupAt)+'. '):'Bạn chưa sao lưu lần nào. ';
+    const mondays=[];
+    let probe=new Date(today0);
+    while(mondays.length<2){
+      if(probe.getDay()===1)mondays.push(new Date(probe));
+      probe=new Date(probe.getFullYear(),probe.getMonth(),probe.getDate()+1);
+    }
+    mondays.forEach(md=>{
+      [10,15].forEach(h=>{
+        const trigger=new Date(md.getFullYear(),md.getMonth(),md.getDate(),h,0,0,0);
+        if(trigger.getTime()>now.getTime()){
+          events.push({at:trigger,atIso:trigger.toISOString(),module:'',code:'',kind:'backup',title:'[NHẮC SAO LƯU] Đã đến lúc sao lưu dữ liệu',body:lastTxt+'Vào Thiết lập để xuất tệp sao lưu.'});
+        }
+      });
+    });
+  }
+
+  // Khử trùng lặp cùng (loại + module + code + thời điểm), nhắc theo hồ sơ tối đa 64,
+  // digest/sao lưu luôn giữ lại; gán dải ID cố định: 1000–1099 nhắc hạn, 1100–1199 digest,
+  // 1200–1209 sao lưu (nút thử 99999 nằm ngoài dải nên không bị hủy oan).
   const seen=new Set();
-  return events
+  const deduped=events
     .sort((a,b)=>a.at.getTime()-b.at.getTime())
     .filter(ev=>{
-      const k=ev.module+'|'+ev.code+'|'+ev.atIso;
+      const k=(ev.kind||'record')+'|'+ev.module+'|'+ev.code+'|'+ev.atIso;
       if(seen.has(k))return false;
       seen.add(k);return true;
-    })
-    .slice(0,64);
+    });
+  const perRecord=deduped.filter(ev=>!ev.kind).slice(0,64);
+  const systemEvs=deduped.filter(ev=>ev.kind);
+  perRecord.forEach((ev,i)=>{ev.id=1000+i});
+  let digestIdx=0,backupIdx=0;
+  systemEvs.forEach(ev=>{ev.id=ev.kind==='digest'?1100+(digestIdx++):1200+(backupIdx++);});
+  return [...perRecord,...systemEvs].sort((a,b)=>a.at.getTime()-b.at.getTime());
 }
 
 function saveNotifyPlanMeta(plan){
@@ -1828,7 +2057,7 @@ async function ensureNotificationChannelAndPermission(requestIfNeeded=false){
           id:NOTIFY_CHANNEL_ID,
           name:'Cảnh báo thời hạn hồ sơ',
           description:'Thông báo tự động khi vụ án, vụ việc, hồ sơ hoặc đối tượng tạm giữ/tạm giam đến hạn',
-          importance:4,
+          importance:5,
           visibility:1,
           sound:'default',
           vibration:true
@@ -1896,16 +2125,18 @@ async function syncDeadlineNotifications(requestPermission=false){
     try{
       const pending=await LN.getPending();
       if(pending&&Array.isArray(pending.notifications)&&pending.notifications.length){
-        await LN.cancel({notifications:pending.notifications.map(n=>({id:n.id}))});
+        // Chỉ hủy notification của chính QLHS (dải ID 1000–1299), không hủy của tính năng khác.
+        const ours=pending.notifications.filter(n=>n.id>=1000&&n.id<1300);
+        if(ours.length)await LN.cancel({notifications:ours.map(n=>({id:n.id}))});
       }
       if(cfg.notifyEnabled&&perm.granted&&candidates.length){
-        const payload=candidates.map((ev,idx)=>({
-          id:1000+idx,
+        const payload=candidates.map(ev=>({
+          id:ev.id,
           title:ev.title,
           body:ev.body,
           channelId:NOTIFY_CHANNEL_ID,
           schedule:{at:ev.at,allowWhileIdle:true},
-          extra:{module:ev.module,code:ev.code}
+          extra:{module:ev.module,code:ev.code,kind:ev.kind||'record'}
         }));
         await LN.schedule({notifications:payload});
       }
