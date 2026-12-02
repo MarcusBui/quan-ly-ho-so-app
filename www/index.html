@@ -368,7 +368,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
       <div class="detail-label">Mã hồ sơ</div><div class="detail-value" id="modal-code"></div>
       <div class="detail-label">Tên hồ sơ / vụ việc</div><div class="detail-value" id="modal-name"></div>
       <div class="detail-label">Đối tượng liên quan</div><div class="detail-value" id="modal-subject"></div>
-      <div class="detail-label">Hạn xử lý</div><div class="detail-value" id="modal-deadline"></div>
+      <div class="detail-label" id="modal-deadline-label">Hạn xử lý</div><div class="detail-value" id="modal-deadline"></div>
       <div id="modal-case-extra" hidden></div>
       <p style="color:var(--text-dim, #8a96a9);font-size:12px">Thông tin được lưu trên thiết bị (IndexedDB).</p>
     </div>
@@ -3002,11 +3002,20 @@ function applyBackupRestore(parsedBackup,mode){
 
 function viewDetail(code){
   document.getElementById('modal-case-extra').hidden=true;
-  const r=DATA.flat().find(x=>x.code===code);if(!r)return;
+  /* Tìm hồ sơ trong cả 4 phân hệ (DATA cũ luôn rỗng nên không tìm thấy gì);
+     cần biết phân hệ để dateLabelForStatus ghi đúng "Ngày hoàn thành" cho hồ sơ khác. */
+  const modules=['vu-an','vu-viec','ho-so-khac','doi-tuong'];
+  let r=null,mod='vu-an';
+  for(const m of modules){const hit=getModuleCases(m).find(x=>x.code===code);if(hit){r=hit;mod=m;break;}}
+  if(!r)return;
   document.getElementById('modal-code').textContent=r.code;
   document.getElementById('modal-name').textContent=r.name;
   document.getElementById('modal-subject').textContent=r.subject||'Không có thông tin trong dữ liệu mẫu';
-  document.getElementById('modal-deadline').textContent=deadlineText(r.date)+' ('+r.date+')';
+  /* Ngày hiển thị theo trạng thái (đồng bộ với bot Zalo): chỉ hồ sơ hiện hành
+     mới có hạn xử lý; tạm đình chỉ / kết thúc thì ngày đó là ngày tạm đình chỉ /
+     ngày kết thúc, không tính quá hạn. */
+  document.getElementById('modal-deadline-label').textContent=dateLabelForStatus(r.status,mod);
+  document.getElementById('modal-deadline').textContent=r.status==='hien-hanh'&&validDate(r.date)?deadlineText(r.date)+' ('+r.date+')':(r.date||'—');
   document.getElementById('detail-modal').classList.remove('hidden');
 }
 function closeModal(){document.getElementById('detail-modal').classList.add('hidden')}
