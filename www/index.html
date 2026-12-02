@@ -201,6 +201,84 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
 @media(max-width:950px){.sys-grid-2{grid-template-columns:1fr}.sys-kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}.backup-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.sys-kpi-row,.radio-group,.backup-preview-grid{grid-template-columns:1fr}}
 </style>
+<style id="theme-dark">
+/* Chế độ tối — CHỈ có hiệu lực khi <html data-theme="dark"> (do applySettings() gắn).
+   Light mode hoàn toàn không đổi: mọi rule dưới đây đều bắt đầu bằng [data-theme="dark"].
+   Lưu ý: KHÔNG dùng "[data-theme='dark'] :root" cho biến — selector đó không bao giờ khớp
+   (html là :root, không có tổ tiên nào mang attribute), nên biến định nghĩa ngay trên
+   [data-theme="dark"] (chính là thẻ <html>) để kế thừa xuống toàn app. */
+[data-theme="dark"]{
+  --navy:#0B1526; --navy2:#16233B; --blue:#7AA5FF; --ink:#F1F5F9; --muted:#C3CEDF;
+  --line:#334155; --bg:#0F172A; --white:#1E293B;
+  --surface:#1E293B; --surface-2:#16233B; --surface-hover:#243449;
+  --line-soft:#2A3A52; --input-border:#334155; --faint:#94A3B8; --label:#E2E8F0; --btn-text:#E2E8F0;
+  --blue-btn:#315FE9; --blue-btn-hover:#2B55C4;
+  --danger-text:#FCA5A5; --danger-bg:#3B1D1D; --danger-soft-bg:#3B1D1D; --danger-soft-border:#5B2A2A;
+  --danger-border:#F87171; --danger-ring:rgba(252,165,165,.25);
+  --warn-text:#FCD34D; --warn-bg:#3B2E0A; --ok-text:#6EE7B7; --ok-bg:#0B2E22;
+  --amber-text:#FCD34D; --amber-bg:#3B2E0A; --violet-text:#C4B5FD; --violet-bg:#2E1065;
+  --teal-text:#5EEAD4; --teal-bg:#042F2E; --badge-blue-bg:#24365A; --avatar-bg:#24365A;
+  --banner-1:#0B1526; --banner-2:#1B2C4A; --error-sum-bg:#2A1A1A; --error-sum-border:#5B2A2A;
+  --focus-border:#7AA5FF; --focus-ring:rgba(122,165,255,.35);
+  --text-dim:#C3CEDF; --line-dark:#334155;
+}
+/* Nền mặt phẳng chính (header / thẻ / panel / modal / ô nhập) */
+[data-theme="dark"] header,[data-theme="dark"] .stat,[data-theme="dark"] .panel,[data-theme="dark"] .case-card,[data-theme="dark"] .modal,[data-theme="dark"] .sys-kpi,[data-theme="dark"] .backup-preview-item,[data-theme="dark"] .radio-card,[data-theme="dark"] .toolbar input,[data-theme="dark"] .date-pill{background:var(--surface)}
+[data-theme="dark"] .case-field input,[data-theme="dark"] .case-field select,[data-theme="dark"] .case-field textarea{background:var(--surface)}
+/* Nền phụ */
+[data-theme="dark"] .modal-foot,[data-theme="dark"] .header-search input,[data-theme="dark"] th,[data-theme="dark"] .close,[data-theme="dark"] .mobile-toggle,[data-theme="dark"] .case-icon-btn,[data-theme="dark"] .backup-drop,[data-theme="dark"] .backup-preview,[data-theme="dark"] .case-detail-item,[data-theme="dark"] .case-readonly,[data-theme="dark"] .sys-check,[data-theme="dark"] .count{background:var(--surface-2)}
+/* Hover */
+[data-theme="dark"] tbody tr:hover,[data-theme="dark"] .btn-light:hover{background:var(--surface-hover)}
+[data-theme="dark"] .case-icon-btn:hover{background:var(--badge-blue-bg)}
+/* Nút bấm */
+[data-theme="dark"] .btn-light{background:var(--surface);color:var(--btn-text)}
+[data-theme="dark"] .btn-primary{background:var(--blue-btn)}
+[data-theme="dark"] .btn-primary:hover{background:var(--blue-btn-hover)}
+[data-theme="dark"] .btn-danger{border-color:var(--danger-soft-border);background:var(--danger-soft-bg);color:var(--danger-text)}
+[data-theme="dark"] .btn-danger:hover{background:#452222}
+[data-theme="dark"] .case-icon-btn{color:var(--blue);border-color:var(--line)}
+[data-theme="dark"] .case-icon-btn.delete{color:var(--danger-text);background:var(--danger-soft-bg)}
+[data-theme="dark"] .case-icon-btn.delete:hover{background:#452222}
+/* Chip hạn + notice lỗi */
+[data-theme="dark"] .deadline.urgent{background:var(--danger-bg);color:var(--danger-text)}
+[data-theme="dark"] .deadline.warning{background:var(--warn-bg);color:var(--warn-text)}
+[data-theme="dark"] .deadline.safe{background:var(--ok-bg);color:var(--ok-text)}
+[data-theme="dark"] .case-notice.error{background:var(--danger-bg);color:var(--danger-text)}
+/* Badge / avatar / link xanh */
+[data-theme="dark"] .case-badge{color:var(--blue);background:var(--badge-blue-bg)}
+[data-theme="dark"] .case-badge.done{background:#eaf8ee;color:#197947}
+[data-theme="dark"] .case-badge.paused{background:#fff4e6;color:#a86a18}
+[data-theme="dark"] .avatar{color:var(--blue);background:var(--avatar-bg)}
+[data-theme="dark"] .case-code-link,[data-theme="dark"] .case-table td:nth-child(2),[data-theme="dark"] td:nth-child(2){color:var(--blue)}
+[data-theme="dark"] .backup-drop.dragover{border-color:var(--blue);background:var(--badge-blue-bg)}
+[data-theme="dark"] .radio-card:has(input:checked){border-color:var(--blue);background:var(--badge-blue-bg)}
+/* Chữ phụ -> muted */
+[data-theme="dark"] .eyebrow,[data-theme="dark"] .stat-label,[data-theme="dark"] .stat-bottom span,[data-theme="dark"] .detail-label,[data-theme="dark"] .case-card .intro,[data-theme="dark"] .case-field small,[data-theme="dark"] .no-results,[data-theme="dark"] .header-search:before,[data-theme="dark"] .case-empty,[data-theme="dark"] .sys-kpi span,[data-theme="dark"] .sys-kpi small,[data-theme="dark"] .backup-preview-item span,[data-theme="dark"] .sys-check small,[data-theme="dark"] .case-hero p,[data-theme="dark"] .radio-card small,[data-theme="dark"] .date-pill,[data-theme="dark"] .count,[data-theme="dark"] .close,[data-theme="dark"] th,[data-theme="dark"] td{color:var(--muted)}
+/* Chữ chính / đậm -> ink */
+[data-theme="dark"] td:nth-child(3),[data-theme="dark"] .sys-kpi b,[data-theme="dark"] .backup-preview-item b,[data-theme="dark"] .sys-check strong,[data-theme="dark"] .radio-card strong,[data-theme="dark"] .case-detail-value{color:var(--ink)}
+[data-theme="dark"] .case-field input,[data-theme="dark"] .case-field select,[data-theme="dark"] .case-field textarea{color:var(--ink)}
+/* Cột STT nhạt hơn một nấc */
+[data-theme="dark"] td:first-child,[data-theme="dark"] th:first-child{color:var(--faint)}
+/* Nhãn form */
+[data-theme="dark"] .case-field label{color:var(--label)}
+[data-theme="dark"] .case-field label span{color:var(--danger-text)}
+/* Viền */
+[data-theme="dark"] .case-actions{border-top-color:var(--line)}
+[data-theme="dark"] .header-search input{border-color:var(--line)}
+[data-theme="dark"] .backup-drop{border-color:var(--line)}
+[data-theme="dark"] .backup-preview{border-color:var(--line)}
+[data-theme="dark"] .backup-preview-item{border-color:var(--line-soft)}
+[data-theme="dark"] .case-detail-item{border-color:var(--line-soft)}
+[data-theme="dark"] .case-list-tools input{border-color:var(--input-border)}
+[data-theme="dark"] .case-readonly{border-color:var(--line)}
+[data-theme="dark"] .sys-check{border-color:var(--line)}
+[data-theme="dark"] .case-field input,[data-theme="dark"] .case-field select,[data-theme="dark"] .case-field textarea{border-color:var(--input-border)}
+[data-theme="dark"] .json-paste-area{border-color:var(--input-border)}
+[data-theme="dark"] .radio-card{border-color:var(--line)}
+[data-theme="dark"] td{border-top-color:var(--line-soft)}
+[data-theme="dark"] .stat-bottom{border-top-color:var(--line-soft)}
+[data-theme="dark"] .case-field input:focus,[data-theme="dark"] .case-field select:focus,[data-theme="dark"] .case-field textarea:focus{border-color:var(--focus-border)}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
@@ -272,7 +350,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
     <div class="hidden case-page" id="tab-settings"></div>
     <div class="hidden case-page" id="tab-trash"></div>
     <div class="hidden other-box" id="tab-other">
-      <div style="font-size:35px;color:#315fe9">▤</div>
+      <div style="font-size:35px;color:var(--blue)">▤</div>
       <h2 id="other-tab-title">Phân hệ</h2>
       <p>Phân hệ này đang được phát triển.</p>
       <button class="btn-primary" onclick="switchTab('tong-quan')">← Quay lại tổng quan</button>
@@ -292,7 +370,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
       <div class="detail-label">Đối tượng liên quan</div><div class="detail-value" id="modal-subject"></div>
       <div class="detail-label">Hạn xử lý</div><div class="detail-value" id="modal-deadline"></div>
       <div id="modal-case-extra" hidden></div>
-      <p style="color:#8a96a9;font-size:12px">Thông tin được lưu trên thiết bị (IndexedDB).</p>
+      <p style="color:var(--text-dim, #8a96a9);font-size:12px">Thông tin được lưu trên thiết bị (IndexedDB).</p>
     </div>
     <div class="modal-foot"><button class="btn-light" onclick="closeModal()">Đóng</button></div>
   </div>
@@ -302,15 +380,15 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
   <div class="modal">
     <div class="modal-head"><h3 id="license-title">Kích hoạt Quản lý Hồ sơ</h3><button aria-label="Đóng" class="close" onclick="hideLicenseScreen()">×</button></div>
     <div class="modal-body">
-      <p id="license-screen-note" style="margin:0 0 16px;color:#42516d">Ứng dụng chưa được kích hoạt trên máy này. Nhập mã kích hoạt để thêm / sửa / xóa hồ sơ.</p>
+      <p id="license-screen-note" style="margin:0 0 16px;color:var(--text-dim, #42516d)">Ứng dụng chưa được kích hoạt trên máy này. Nhập mã kích hoạt để thêm / sửa / xóa hồ sơ.</p>
       <div class="detail-label">Mã máy của thiết bị này</div>
       <div class="detail-value" id="license-machine-code" style="font-family:monospace">Đang lấy mã máy…</div>
       <button type="button" class="btn-light" id="license-copy-machine" onclick="licenseCopyMachine()">⎘ Sao chép mã máy</button>
       <div class="detail-label" style="margin-top:18px">Mã kích hoạt (QLHS1-...)</div>
       <input id="license-key-input" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:6px 0 4px;font-family:monospace" placeholder="QLHS1-XXXXX-XXXXX-..." autocomplete="off" autocapitalize="characters" spellcheck="false"/>
       <div id="license-msg" class="case-notice hidden" role="status" style="margin-top:10px"></div>
-      <p style="color:#8a96a9;font-size:12px;margin:14px 0 0">Chưa kích hoạt vẫn xem được toàn bộ hồ sơ và xuất sao lưu. Mỗi máy dùng một mã riêng — lấy mã máy ở trên đưa cho người cấp khóa. Khóa không đồng bộ qua cloud và không nằm trong file sao lưu.</p>
-      <p id="license-status-line" style="color:#65738c;font-size:12px;margin:8px 0 0"></p>
+      <p style="color:var(--text-dim, #8a96a9);font-size:12px;margin:14px 0 0">Chưa kích hoạt vẫn xem được toàn bộ hồ sơ và xuất sao lưu. Mỗi máy dùng một mã riêng — lấy mã máy ở trên đưa cho người cấp khóa. Khóa không đồng bộ qua cloud và không nằm trong file sao lưu.</p>
+      <p id="license-status-line" style="color:var(--text-dim, #65738c);font-size:12px;margin:8px 0 0"></p>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn-light" id="license-later-btn">Chỉ xem dữ liệu</button>
@@ -859,6 +937,7 @@ const DEFAULT_SETTINGS={
   warnDetentionDays:3,
   urgentDays:5,
   fontScale:'normal',
+  theme:'light',
   confirmDelete:true,
   backupReminderDays:7,
   notifyEnabled:true,
@@ -913,6 +992,7 @@ function getSettings(){
       defaultOfficerInput:saved.defaultOfficerInput!==undefined?!!saved.defaultOfficerInput:DEFAULT_SETTINGS.defaultOfficerInput,
       confirmDelete:saved.confirmDelete!==undefined?!!saved.confirmDelete:DEFAULT_SETTINGS.confirmDelete,
       fontScale:['small','normal','large'].includes(saved.fontScale)?saved.fontScale:'normal',
+      theme:['light','dark'].includes(saved.theme)?saved.theme:'light',
       notifyEnabled:saved.notifyEnabled!==undefined?!!saved.notifyEnabled:DEFAULT_SETTINGS.notifyEnabled,
       notifyTime:parseNotifyTime(saved.notifyTime).text,
       notifyOnDueDay:saved.notifyOnDueDay!==undefined?!!saved.notifyOnDueDay:DEFAULT_SETTINGS.notifyOnDueDay,
@@ -947,6 +1027,9 @@ function applySettings(cfg=getSettings()){
   if(avatarEl)avatarEl.textContent=(cfg.avatarText||deriveInitials(cfg.officerName)).slice(0,3).toUpperCase();
   const scaleMap={small:'13px',normal:'14px',large:'15.5px'};
   document.documentElement.style.fontSize=scaleMap[cfg.fontScale]||'14px';
+  document.documentElement.setAttribute('data-theme',cfg.theme==='dark'?'dark':'light');
+  const themeMeta=document.querySelector('meta[name="theme-color"]');
+  if(themeMeta)themeMeta.setAttribute('content',cfg.theme==='dark'?'#0F172A':'#101d36');
   document.title=(cfg.appTitle||DEFAULT_SETTINGS.appTitle)+' - Theo dõi tiến độ hồ sơ';
 }
 
@@ -1387,7 +1470,7 @@ function openCaseView(view){
     });
     document.getElementById('case-rows').innerHTML=found.map((x,i)=>{
       const col4=currentModule==='doi-tuong'
-        ?`<span class="case-badge">${esc(MEASURE_LABELS[x.measureType]||x.measureType||'Tạm giữ')}</span>${x.caseCode?`<div style="font-size:11px;color:#74829b;margin-top:3px">Vụ: ${esc(x.caseCode)}</div>`:''}`
+        ?`<span class="case-badge">${esc(MEASURE_LABELS[x.measureType]||x.measureType||'Tạm giữ')}</span>${x.caseCode?`<div style="font-size:11px;color:var(--text-dim, #74829b);margin-top:3px">Vụ: ${esc(x.caseCode)}</div>`:''}`
         :(currentModule==='ho-so-khac'?esc(x.category||'—'):esc(x.subject||'—'));
       const col6=currentModule==='doi-tuong'?esc(x.detentionPlace||'—'):esc(x.fileNumber||'—');
       const deadlineBadge=view==='hien-hanh'&&validDate(x.date)
@@ -2287,6 +2370,7 @@ function renderSettings(){
             <option value="normal" ${s.fontScale==='normal'?'selected':''}>Tiêu chuẩn (14px)</option>
             <option value="large" ${s.fontScale==='large'?'selected':''}>Chữ lớn - dễ đọc trên điện thoại (15.5px)</option>
           </select></div>
+          <div class="case-field"><label>Giao diện sáng / tối</label><button type="button" class="btn-light" id="cfg-theme-toggle">${s.theme==='dark'?'Chế độ sáng':'Chế độ tối'}</button><small>Bấm để chuyển sang giao diện tối, bấm lại để về sáng. Lựa chọn được lưu trên máy.</small></div>
         </div>
       </section>
 
@@ -2354,10 +2438,10 @@ function renderSettings(){
         </div>
 
         ${isTauriDesktop()?`
-        <div class="backup-preview" style="margin-top:14px;background:#eef4ff;border-color:#c4d6f5">
+        <div class="backup-preview" style="margin-top:14px;background:var(--surface-2, #eef4ff);border-color:var(--line-dark, #c4d6f5)">
           <div style="font-weight:750;color:#1d3f8f;margin-bottom:8px">Thông báo trên máy tính (Windows)</div>
           <div style="display:grid;gap:6px;font-size:12px">
-            <div>• Thông báo Windows: <b style="color:#187444">Đã sẵn sàng — không cần xin quyền như trên điện thoại</b></div>
+            <div>• Thông báo Windows: <b style="color:var(--ok-text, #187444)">Đã sẵn sàng — không cần xin quyền như trên điện thoại</b></div>
             <div>• Lịch nhắc chỉ phát khi ứng dụng đang mở. Bật "Mở ứng dụng cùng Windows" để máy tự mở app mỗi lần đăng nhập.</div>
           </div>
           <label class="sys-check" style="margin-top:10px">
@@ -2370,9 +2454,9 @@ function renderSettings(){
         <div class="backup-preview" style="margin-top:14px;background:#fff8ec;border-color:#f3dcb3">
           <div style="font-weight:750;color:#7a4b0b;margin-bottom:8px">Kiểm tra chạy nền &amp; báo đúng giờ trên máy Android (SDK ${esc(health.sdk)})</div>
           <div style="display:grid;gap:6px;font-size:12px">
-            <div>• Báo thức đúng giờ (không bị trễ): <b style="color:${health.canExactAlarm?'#187444':'#c33e4d'}">${health.canExactAlarm?'Đã bật':'Chưa bật (sẽ bị trễ 15–60 phút)'}</b></div>
-            <div>• Chạy nền khi thoát ứng dụng (Tắt tiết kiệm pin): <b style="color:${health.ignoringBattery?'#187444':'#c33e4d'}">${health.ignoringBattery?'Đã bật (Không hạn chế)':'Đang bị hạn chế pin'}</b></div>
-            <div>• Quyền ghi Lịch nhắc nhở hệ thống: <b style="color:${health.hasCalendarPermission?'#187444':'#b66a15'}">${health.hasCalendarPermission?'Đã cấp quyền':'Chưa cấp quyền'}</b></div>
+            <div>• Báo thức đúng giờ (không bị trễ): <b style="color:${health.canExactAlarm?'var(--ok-text, #187444)':'var(--danger-text, #c33e4d)'}">${health.canExactAlarm?'Đã bật':'Chưa bật (sẽ bị trễ 15–60 phút)'}</b></div>
+            <div>• Chạy nền khi thoát ứng dụng (Tắt tiết kiệm pin): <b style="color:${health.ignoringBattery?'var(--ok-text, #187444)':'var(--danger-text, #c33e4d)'}">${health.ignoringBattery?'Đã bật (Không hạn chế)':'Đang bị hạn chế pin'}</b></div>
+            <div>• Quyền ghi Lịch nhắc nhở hệ thống: <b style="color:${health.hasCalendarPermission?'var(--ok-text, #187444)':'var(--warn-text, #b66a15)'}">${health.hasCalendarPermission?'Đã cấp quyền':'Chưa cấp quyền'}</b></div>
           </div>
           <div class="sys-btn-row" style="margin-top:10px">
             ${health.canExactAlarm?'':'<button type="button" class="btn-primary" id="cfg-exact-alarm">⚡ Bật Báo thức chính xác</button>'}
@@ -2391,8 +2475,8 @@ function renderSettings(){
             <span class="count">Quyền: ${esc(planMeta.permission)} · ${isTauriDesktop()?(planMeta.desktopSynced?'Đã nạp lịch máy tính':'Chưa nạp lịch máy tính'):(planMeta.nativeSynced?'Đã nạp Android':'Chế độ Web')}${planMeta.calendarSynced?` · Lịch máy: ${planMeta.calendarCount} nhắc nhở`:''}</span>
           </div>
           ${planMeta.items.length
-            ?`<div style="margin-top:10px;display:grid;gap:7px">${planMeta.items.slice(0,6).map(it=>`<div style="background:#fff;border:1px solid #e4ecf7;border-radius:9px;padding:8px 11px;font-size:12px"><b>${esc(formatDateTimeVi(it.atIso))}</b> — ${esc(it.title)}<div style="color:#65738c;font-size:11px">${esc(it.body)}</div></div>`).join('')}</div>`
-            :'<div style="margin-top:8px;font-size:12px;color:#65738c">Chưa có lịch thông báo nào trong thời gian tới (hãy thêm hồ sơ có thời hạn hoặc bấm "Đồng bộ lịch thông báo ngay").</div>'}
+            ?`<div style="margin-top:10px;display:grid;gap:7px">${planMeta.items.slice(0,6).map(it=>`<div style="background:var(--surface, #fff);border:1px solid var(--line-dark, #e4ecf7);border-radius:9px;padding:8px 11px;font-size:12px"><b>${esc(formatDateTimeVi(it.atIso))}</b> — ${esc(it.title)}<div style="color:var(--text-dim, #65738c);font-size:11px">${esc(it.body)}</div></div>`).join('')}</div>`
+            :'<div style="margin-top:8px;font-size:12px;color:var(--text-dim, #65738c)">Chưa có lịch thông báo nào trong thời gian tới (hãy thêm hồ sơ có thời hạn hoặc bấm "Đồng bộ lịch thông báo ngay").</div>'}
         </div>
         <div class="case-actions">
           <button type="button" class="btn-light" id="cfg-reset-btn">Khôi phục mặc định</button>
@@ -2464,6 +2548,14 @@ function renderSettings(){
     }
   };
 
+  const themeBtn=document.getElementById('cfg-theme-toggle');
+  if(themeBtn)themeBtn.onclick=()=>{
+    const cur=getSettings();
+    const next=cur.theme==='dark'?'light':'dark';
+    saveSettings({...cur,theme:next});
+    themeBtn.textContent=next==='dark'?'Chế độ sáng':'Chế độ tối';
+  };
+
   document.getElementById('settings-form').onsubmit=async e=>{
     e.preventDefault();
     const fd=new FormData(e.currentTarget);
@@ -2492,7 +2584,8 @@ function renderSettings(){
       notifyUrgentMark:document.getElementById('cfg-notify-urgent').checked,
       notifyModuleThreshold:document.getElementById('cfg-notify-threshold').checked,
       notifyOverdueDaily:document.getElementById('cfg-notify-overdue').checked,
-      notifySyncCalendar:(()=>{const el=document.getElementById('cfg-notify-calendar');return el?el.checked:getSettings().notifySyncCalendar})()
+      notifySyncCalendar:(()=>{const el=document.getElementById('cfg-notify-calendar');return el?el.checked:getSettings().notifySyncCalendar})(),
+      theme:getSettings().theme
     };
     try{
       saveSettings(next);
@@ -2523,12 +2616,12 @@ function renderSettings(){
   document.getElementById('cfg-backup').onclick=()=>{
     const body=openCaseModal('Sao lưu dữ liệu',false);
     body.innerHTML=`
-      <p style="margin-top:0;color:#42516d">Xuất toàn bộ Vụ án, Vụ việc, Hồ sơ khác, Đối tượng và Thùng rác ra tệp để cất giữ hoặc chuyển sang máy khác.</p>
+      <p style="margin-top:0;color:var(--text-dim, #42516d)">Xuất toàn bộ Vụ án, Vụ việc, Hồ sơ khác, Đối tượng và Thùng rác ra tệp để cất giữ hoặc chuyển sang máy khác.</p>
       <div class="sys-btn-row">
         <button type="button" class="btn-primary" id="cfg-backup-json">⬇ Tải file sao lưu (.json)</button>
         <button type="button" class="btn-light" id="cfg-backup-csv">▤ Tải file sao lưu (.csv)</button>
       </div>
-      <p style="font-size:12px;color:#65738c">Tệp JSON gồm cả Thiết lập hệ thống; tệp CSV chỉ gồm hồ sơ (không gồm Thiết lập) nhưng vẫn khôi phục được đầy đủ.</p>
+      <p style="font-size:12px;color:var(--text-dim, #65738c)">Tệp JSON gồm cả Thiết lập hệ thống; tệp CSV chỉ gồm hồ sơ (không gồm Thiết lập) nhưng vẫn khôi phục được đầy đủ.</p>
       <div class="case-actions"><button type="button" class="btn-light" id="cfg-backup-close">Đóng</button></div>`;
     document.getElementById('cfg-backup-close').onclick=closeCaseModal;
     document.getElementById('cfg-backup-json').onclick=async()=>{
@@ -2555,7 +2648,7 @@ function renderSettings(){
   document.getElementById('cfg-restore').onclick=()=>{
     const body=openCaseModal('Khôi phục dữ liệu',false);
     body.innerHTML=`
-      <p style="margin-top:0;color:#42516d">Chọn tệp sao lưu JSON hoặc CSV đã xuất từ ứng dụng này. Dữ liệu được <b>gộp</b> vào dữ liệu hiện tại: giữ các mã đã có, chỉ bổ sung các mã chưa có.</p>
+      <p style="margin-top:0;color:var(--text-dim, #42516d)">Chọn tệp sao lưu JSON hoặc CSV đã xuất từ ứng dụng này. Dữ liệu được <b>gộp</b> vào dữ liệu hiện tại: giữ các mã đã có, chỉ bổ sung các mã chưa có.</p>
       <div class="sys-btn-row">
         <button type="button" class="btn-primary" id="cfg-restore-json">Chọn tệp JSON</button>
         <button type="button" class="btn-light" id="cfg-restore-csv">Chọn tệp CSV</button>
@@ -3126,7 +3219,7 @@ function sbLoginSectionHtml() {
         <button type="button" class="btn-light" id="sb-sync-btn">Đồng bộ ngay</button>
         <button type="button" class="btn-light" id="sb-logout-btn">Đăng xuất</button>
       </div>
-      <p id="sb-status" style="margin:12px 0 0;color:#65738c;font-size:12px">${sbStatusText()}</p>
+      <p id="sb-status" style="margin:12px 0 0;color:var(--text-dim, #65738c);font-size:12px">${sbStatusText()}</p>
     </section>`;
 }
 async function sbRefreshLoginUI() {
