@@ -291,6 +291,48 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
 [data-theme="dark"] .stat-bottom{border-top-color:var(--line-soft)}
 [data-theme="dark"] .case-field input:focus,[data-theme="dark"] .case-field select:focus,[data-theme="dark"] .case-field textarea:focus{border-color:var(--focus-border)}
 </style>
+<style id="requested-table-fit">
+/* Bảng danh sách hiển thị đủ, không cần cuộn ngang: bố cục cố định theo colgroup (cột tên co giãn),
+   cột Hạn xếp 2 dòng ngày/số ngày, mã vụ/số hồ sơ giữ 1 dòng, đối tượng ≤4 chữ giữ 1 dòng. */
+.table-scroll table{width:100%;min-width:0;table-layout:auto}
+.table-scroll table.case-table{table-layout:fixed}
+.table-scroll table.case-table th,.table-scroll table.case-table td{padding:8px 5px}
+.table-scroll table.case-table td{font-size:11px}
+.table-scroll table.case-table td:nth-child(3){max-width:none;min-width:0}
+.table-scroll th,.table-scroll td{white-space:normal;overflow-wrap:break-word}
+.table-scroll td:nth-child(2){white-space:nowrap}
+.table-scroll td:nth-child(6){white-space:nowrap}
+.table-scroll td.nowrap-cell{white-space:nowrap}
+.table-scroll td .deadline{white-space:normal;text-align:center;line-height:1.55;display:inline-flex;flex-direction:column;align-items:center}
+/* Tiêu đề cột căn giữa, nội dung các cột căn giữa, riêng cột tên (cột 3) căn đều. */
+.table-scroll th{text-align:center!important}
+.table-scroll td{text-align:center}
+.table-scroll td:nth-child(3){text-align:justify!important}
+.table-scroll th:nth-child(3){text-align:center!important}
+@media(max-width:760px){.table-scroll th,.table-scroll td{padding:9px 6px;font-size:11px}}
+</style>
+<style id="requested-list-pager">
+.case-pager{display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 0 4px}
+.case-pager .btn-light{padding:8px 14px}
+.case-pager button:disabled{opacity:.45;cursor:default}
+#case-page-label{font-size:12px;font-weight:700;color:var(--muted)}
+</style>
+<style id="requested-cal-pick">
+.cal-title-btn{background:transparent;border:0;color:var(--ink);font-size:30px;font-weight:800;letter-spacing:-1px;padding:0;cursor:pointer;text-align:left;line-height:1.2}
+.cal-title-btn:hover{color:var(--blue)}
+.cal-title-chev{font-size:18px;color:var(--muted);margin-left:2px}
+.cal-picker{display:flex;gap:8px;align-items:center;justify-content:center;padding:2px 20px 12px}
+.cal-picker select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--ink);font-weight:700}
+@media(max-width:760px){.cal-title-btn{font-size:24px}}
+</style>
+<style id="requested-list-portrait">
+/* Xem dọc điện thoại: giữ nguyên bảng, cho kéo ngang để xem đủ cột
+   (chỉ áp dụng khi màn hình hẹp hoặc đang cầm dọc; màn hình ngang vẫn như cũ). */
+@media(max-width:560px),(max-width:760px) and (orientation:portrait){
+.table-scroll table.case-table{table-layout:auto;min-width:640px}
+.table-scroll table.case-table colgroup{display:none}
+}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
@@ -966,7 +1008,7 @@ const DEFAULT_SETTINGS={
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const parseDate=str=>{const [d,m,y]=str.split('/').map(Number);return new Date(y,m-1,d)};
 const daysLeft=str=>Math.ceil((parseDate(str)-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/86400000);
-const deadlineText=str=>{const d=daysLeft(str);return d<0?`Quá hạn ${-d} ngày`:d===0?'Hạn hôm nay':`Còn ${d} ngày`};
+const deadlineText=str=>{const d=daysLeft(str);return d<0?`Quá hạn ${-d} ngày`:d===0?'Hạn hôm nay':`${d} ngày`};
 
 function clampInt(val,fallback,min,max){
   const n=parseInt(val,10);
@@ -1117,6 +1159,34 @@ const fmtDMY=dt=>String(dt.getDate()).padStart(2,'0')+'/'+String(dt.getMonth()+1
 const CAL_MODULES=[['vu-an','Vụ án'],['vu-viec','Vụ việc'],['ho-so-khac','Hồ sơ khác'],['doi-tuong','Đối tượng']];
 let calYear=0,calMonth=0,calSelected=null;
 let currentSortKey='',currentSortDir=1; // sắp xếp cột trong danh sách: bấm tiêu đề cột để đổi chiều tăng/giảm
+let CASE_PAGE_SIZE=20; // mặc định 20 hồ sơ/trang, tự chỉnh theo chiều cao màn hình khi mở danh sách
+let currentPage=1;
+let currentDraw=null; // hàm vẽ danh sách hiện tại, để xoay màn hình tự chỉnh số dòng/trang
+// Số dòng/trang tự chỉnh theo chiều cao màn hình: lấp đầy khung hiển thị từ trên xuống rồi mới qua trang.
+function calcPageSize(){
+  const rowsEl=document.getElementById('case-rows');
+  if(!rowsEl||!rowsEl.children||!rowsEl.children.length)return CASE_PAGE_SIZE;
+  const first=rowsEl.children[0];
+  const rowH=first&&first.offsetHeight;
+  if(!rowH)return CASE_PAGE_SIZE; // không đo được chiều cao dòng thì giữ nguyên
+  const card=typeof rowsEl.closest==='function'?rowsEl.closest('.case-card'):null;
+  const top=card&&typeof card.getBoundingClientRect==='function'?Math.max(0,card.getBoundingClientRect().top):300;
+  const vh=(typeof window!=='undefined'&&window.innerHeight)||0;
+  if(!vh)return CASE_PAGE_SIZE;
+  const avail=vh-top-70; // trừ chỗ cho thanh phân trang + khoảng đệm cuối trang
+  return Math.max(5,Math.min(50,Math.floor(avail/rowH)));
+}
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+  let __pageFitTimer=null;
+  window.addEventListener('resize',()=>{
+    clearTimeout(__pageFitTimer);
+    __pageFitTimer=setTimeout(()=>{
+      if(!document.getElementById('case-rows')||!currentDraw)return;
+      const n=calcPageSize();
+      if(n!==CASE_PAGE_SIZE){CASE_PAGE_SIZE=n;currentDraw(document.getElementById('case-filter').value);}
+    },200);
+  });
+}
 
 // Hồ sơ Hiện hành, còn hạn ≤ 7 ngày (kể cả quá hạn), xếp theo ngày — khối Ưu tiên ở Tổng quan.
 function buildPriorityItems(){
@@ -1137,7 +1207,7 @@ function renderPriorityList(){
   if(!host)return;
   const items=buildPriorityItems();
   const overdue=items.filter(x=>x.d<0).length;
-  const rows=items.map(x=>`<button type="button" class="priority-row" data-dashboard-module="${x.mod}" data-dashboard-code="${esc(x.code)}"><span class="deadline ${x.tag==='warning'?'warning':'urgent'}">${x.d<0?`Quá hạn ${-x.d} ngày`:x.d===0?'Hạn hôm nay':`Còn ${x.d} ngày`}</span><span class="p-code">${esc(x.code)}</span><span class="p-name">${esc(x.name)}</span><span class="p-mod">${esc(x.label)} · ${esc(x.date)}</span></button>`).join('');
+  const rows=items.map(x=>`<button type="button" class="priority-row" data-dashboard-module="${x.mod}" data-dashboard-code="${esc(x.code)}"><span class="deadline ${x.tag==='warning'?'warning':'urgent'}">${x.d<0?`Quá hạn ${-x.d} ngày`:x.d===0?'Hạn hôm nay':`${x.d} ngày`}</span><span class="p-code">${esc(x.code)}</span><span class="p-name">${esc(x.name)}</span><span class="p-mod">${esc(x.label)} · ${esc(x.date)}</span></button>`).join('');
   host.innerHTML=`<section class="panel" style="margin-bottom:0"><div class="panel-head"><div class="panel-title"><span class="panel-symbol">⚠</span><div><h3>Ưu tiên xử lý</h3><small>Quá hạn / sắp đến hạn trong 7 ngày tới — bấm vào để mở hồ sơ</small></div></div><span class="count">${items.length} hồ sơ${overdue?` · ${overdue} quá hạn`:''}</span></div><div style="padding:16px 20px"><div class="priority-list">${rows||'<p style="margin:0;color:#75829a;font-size:13px">Không có hồ sơ quá hạn hay sắp đến hạn trong 7 ngày tới.</p>'}</div></div></section>`;
   host.querySelectorAll('[data-dashboard-code]').forEach(b=>b.onclick=()=>{
     currentModule=b.dataset.dashboardModule;
@@ -1190,13 +1260,18 @@ function renderCalendar(){
   const selEvs=evs.filter(e=>e.date===calSelected).sort((a,b)=>a.d-b.d);
   const selRows=selEvs.map(e=>`<button type="button" class="priority-row" data-cal-module="${e.mod}" data-cal-code="${esc(e.code)}"><span class="deadline ${e.done?'safe':(e.d<=getSettings().urgentDays?'urgent':'warning')}">${e.done?'Đã kết thúc':deadlineText(e.date)}</span><span class="p-code">${esc(e.code)}</span><span class="p-name">${esc(e.name)}</span><span class="p-mod">${esc(e.label)} · ${esc(e.date)}</span></button>`).join('');
   const monthTitle=monthLabel.charAt(0).toUpperCase()+monthLabel.slice(1);
-  host.innerHTML=`<div class="cal-wrap"><div class="cal-head"><h3>${esc(monthTitle)}</h3><div class="cal-nav"><button type="button" class="cal-nav-btn" id="cal-prev" aria-label="Tháng trước">‹</button><button type="button" class="cal-today-btn" id="cal-today">Hôm nay</button><button type="button" class="cal-nav-btn" id="cal-next" aria-label="Tháng sau">›</button></div></div>
+  const monthOpts=Array.from({length:12},(_,i)=>`<option value="${i}"${i===calMonth?' selected':''}>Tháng ${i+1}</option>`).join('');
+  const yearOpts=Array.from({length:21},(_,i)=>{const y=calYear-10+i;return `<option value="${y}"${y===calYear?' selected':''}>${y}</option>`;}).join('');
+  host.innerHTML=`<div class="cal-wrap"><div class="cal-head"><button type="button" class="cal-title-btn" id="cal-title" title="Bấm để chọn tháng/năm">${esc(monthTitle)} <span class="cal-title-chev">▾</span></button><div class="cal-nav"><button type="button" class="cal-nav-btn" id="cal-prev" aria-label="Tháng trước">‹</button><button type="button" class="cal-today-btn" id="cal-today">Hôm nay</button><button type="button" class="cal-nav-btn" id="cal-next" aria-label="Tháng sau">›</button></div></div>
+  <div class="cal-picker hidden" id="cal-picker"><select id="cal-pick-month" aria-label="Chọn tháng">${monthOpts}</select><select id="cal-pick-year" aria-label="Chọn năm">${yearOpts}</select><button type="button" class="btn-light" id="cal-pick-go">Xem</button></div>
   <div class="cal-grid">${['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<div class="cal-dow">${d}</div>`).join('')}${cells.join('')}</div>
   <div class="cal-foot"><span><span class="cal-dot overdue"></span>Quá hạn</span><span><span class="cal-dot urgent"></span>Sắp đến hạn</span><span><span class="cal-dot waiting"></span>Đang chờ</span><span><span class="cal-dot done"></span>Đã kết thúc</span></div></div>
   <section class="panel"><div class="panel-head"><div class="panel-title"><span class="panel-symbol">▦</span><div><h3>Hồ sơ ngày ${esc(calSelected)}</h3><small>Bấm vào để mở hồ sơ</small></div></div><span class="count">${selEvs.length} hồ sơ</span></div><div style="padding:16px 20px"><div class="priority-list">${selRows||'<p style="margin:0;color:#75829a;font-size:13px">Không có hồ sơ nào đến hạn ngày này.</p>'}</div></div></section>`;
   document.getElementById('cal-prev').onclick=()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar();};
   document.getElementById('cal-next').onclick=()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar();};
   document.getElementById('cal-today').onclick=()=>{const t=new Date();calYear=t.getFullYear();calMonth=t.getMonth();calSelected=fmtDMY(t);renderCalendar();};
+  document.getElementById('cal-title').onclick=()=>{const pk=document.getElementById('cal-picker');if(pk)pk.classList.toggle('hidden');};
+  document.getElementById('cal-pick-go').onclick=()=>{const m=document.getElementById('cal-pick-month'),y=document.getElementById('cal-pick-year');if(m)calMonth=parseInt(m.value,10);if(y)calYear=parseInt(y.value,10);renderCalendar();};
   host.querySelectorAll('[data-cal-date]').forEach(b=>b.onclick=()=>{calSelected=b.dataset.calDate;renderCalendar();});
   host.querySelectorAll('[data-cal-code]').forEach(b=>b.onclick=()=>{currentModule=b.dataset.calModule;switchTab(currentModule);showSavedCase(b.dataset.calCode);});
 }
@@ -1457,7 +1532,7 @@ function openAddForm(){
 
 function openCaseView(view){
   if(view==='them-moi'){openAddForm();return;}
-  currentCaseView=view;syncSidebar();
+  currentCaseView=view;currentPage=1;syncSidebar();
   document.querySelectorAll('[data-case-view]').forEach(x=>x.classList.toggle('selected',x.dataset.caseModule===currentModule&&x.dataset.caseView===view));
   const root=document.getElementById('tab-case');
 
@@ -1477,7 +1552,7 @@ function openCaseView(view){
         :`<tr><th>STT</th>${h('code','Mã vụ')}${h('name','Tên vụ')}${h('col4','Đối tượng')}${h('date',dateColHeader)}${h('col6','Số hồ sơ')}<th>Thao tác</th></tr>`);
   }
 
-  root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / ${viewTitle.toUpperCase()}</p><h1>${moduleLabel()} - ${viewTitle}</h1><p>Danh sách đã lưu trên thiết bị này.</p></div><div style="display:flex;gap:8px"><button class="btn-primary" id="case-add">＋ Thêm mới</button><button class="btn-primary" id="case-export">Kết xuất</button></div></div><div class="case-card"><div class="case-list-tools"><input id="case-filter" placeholder="⌕  Tìm kiếm theo mã, tên, đối tượng..." aria-label="Tìm kiếm"><span class="count">${cases.length} mục</span></div><div class="table-scroll"><table class="case-table"><thead id="case-table-head">${sortHeadersHtml()}</thead><tbody id="case-rows"></tbody></table></div><div class="case-empty hidden" id="case-empty">Chưa có dữ liệu phù hợp.</div></div>`;
+  root.innerHTML=`<div class="case-hero"><div><p class="eyebrow">QUẢN LÝ ${moduleLabel().toUpperCase()} / ${viewTitle.toUpperCase()}</p><h1>${moduleLabel()} - ${viewTitle}</h1><p>Danh sách đã lưu trên thiết bị này.</p></div><div style="display:flex;gap:8px"><button class="btn-primary" id="case-add">＋ Thêm mới</button><button class="btn-primary" id="case-export">Kết xuất</button></div></div><div class="case-card"><div class="case-list-tools"><input id="case-filter" placeholder="⌕  Tìm kiếm theo mã, tên, đối tượng..." aria-label="Tìm kiếm"><span class="count" id="case-count">${cases.length} mục</span></div><div class="table-scroll"><table class="case-table"><colgroup><col style="width:22px"><col style="width:80px"><col><col style="width:134px"><col style="width:108px"><col style="width:102px"><col style="width:88px"></colgroup><thead id="case-table-head">${sortHeadersHtml()}</thead><tbody id="case-rows"></tbody></table></div><div class="case-pager hidden" id="case-pager"><button type="button" class="btn-light" id="case-pager-prev">‹ Trước</button><span id="case-page-label">Trang 1/1</span><button type="button" class="btn-light" id="case-pager-next">Sau ›</button></div><div class="case-empty hidden" id="case-empty">Chưa có dữ liệu phù hợp.</div></div>`;
   document.getElementById('case-add').onclick=()=>openAddForm();
   document.getElementById('case-export').onclick=()=>exportCaseList(view,document.getElementById('case-filter').value);
 
@@ -1498,15 +1573,33 @@ function openCaseView(view){
         return String(va).localeCompare(String(vb),'vi',{sensitivity:'base'})*currentSortDir;
       });
     }
-    document.getElementById('case-rows').innerHTML=list.map((x,i)=>{
+    // Phân trang: quá 20 hồ sơ thì chia trang, STT chạy tiếp qua các trang.
+    const totalPages=Math.max(1,Math.ceil(list.length/CASE_PAGE_SIZE));
+    if(currentPage>totalPages)currentPage=totalPages;
+    const pageStart=(currentPage-1)*CASE_PAGE_SIZE;
+    const pageItems=list.slice(pageStart,pageStart+CASE_PAGE_SIZE);
+    const countEl=document.getElementById('case-count');
+    if(countEl)countEl.textContent=list.length>CASE_PAGE_SIZE?`Hiển thị ${pageStart+1}–${pageStart+pageItems.length} / ${list.length} mục`:`${list.length} mục`;
+    const pager=document.getElementById('case-pager');
+    if(pager){
+      pager.classList.toggle('hidden',totalPages<=1);
+      document.getElementById('case-page-label').textContent=`Trang ${currentPage}/${totalPages}`;
+      document.getElementById('case-pager-prev').disabled=currentPage<=1;
+      document.getElementById('case-pager-next').disabled=currentPage>=totalPages;
+    }
+    document.getElementById('case-rows').innerHTML=pageItems.map((x,i)=>{
       const col4=currentModule==='doi-tuong'
         ?`<span class="case-badge">${esc(MEASURE_LABELS[x.measureType]||x.measureType||'Tạm giữ')}</span>${x.caseCode?`<div style="font-size:11px;color:var(--text-dim, #74829b);margin-top:3px">Vụ: ${esc(x.caseCode)}</div>`:''}`
         :(currentModule==='ho-so-khac'?esc(x.category||'—'):esc(x.subject||'—'));
+      // Đối tượng ≤4 chữ thì giữ 1 dòng (vd "Lê Nguyễn Quốc Thắng"), dài hơn thì cho xuống dòng.
+      const col4Text=currentModule==='doi-tuong'?(MEASURE_LABELS[x.measureType]||x.measureType||''):(currentModule==='ho-so-khac'?(x.category||''):(x.subject||''));
+      const col4Words=col4Text.trim()?col4Text.trim().split(/\s+/).length:0;
+      const col4Attr=col4Words>0&&col4Words<=4?' class="nowrap-cell"':'';
       const col6=currentModule==='doi-tuong'?esc(x.detentionPlace||'—'):esc(x.fileNumber||'—');
       const deadlineBadge=view==='hien-hanh'&&validDate(x.date)
-        ?`<span class="deadline ${level(x.date,warnLimit)}">${esc(x.date)} · ${deadlineText(x.date)}</span>`
+        ?`<span class="deadline ${level(x.date,warnLimit)}"><span>${esc(x.date)}</span><span>${deadlineText(x.date)}</span></span>`
         :(validDate(x.date)?esc(x.date):'—');
-      return `<tr><td>${i+1}</td><td><button type="button" class="case-code-link" data-show="${esc(x.code)}">${esc(x.code)}</button></td><td>${esc(x.name)}</td><td>${col4}</td><td>${deadlineBadge}</td><td>${col6}</td><td><div class="case-action-icons"><button type="button" class="case-icon-btn" title="Cập nhật diễn biến" aria-label="Cập nhật diễn biến" data-update="${esc(x.code)}">✎</button><button type="button" class="case-icon-btn delete" title="Xóa" aria-label="Xóa" data-delete="${esc(x.code)}">✕</button></div></td></tr>`;
+      return `<tr><td>${pageStart+i+1}</td><td><button type="button" class="case-code-link" data-show="${esc(x.code)}">${esc(x.code)}</button></td><td>${esc(x.name)}</td><td${col4Attr}>${col4}</td><td>${deadlineBadge}</td><td>${col6}</td><td><div class="case-action-icons"><button type="button" class="case-icon-btn" title="Cập nhật diễn biến" aria-label="Cập nhật diễn biến" data-update="${esc(x.code)}">✎</button><button type="button" class="case-icon-btn delete" title="Xóa" aria-label="Xóa" data-delete="${esc(x.code)}">✕</button></div></td></tr>`;
     }).join('');
     document.getElementById('case-empty').classList.toggle('hidden',found.length!==0);
     document.querySelectorAll('[data-show]').forEach(btn=>btn.onclick=()=>showSavedCase(btn.dataset.show));
@@ -1514,7 +1607,12 @@ function openCaseView(view){
     document.querySelectorAll('[data-delete]').forEach(btn=>btn.onclick=()=>deleteSavedCase(btn.dataset.delete));
   }
   draw();
-  document.getElementById('case-filter').addEventListener('input',e=>draw(e.target.value));
+  currentDraw=draw;
+  const fitSize=calcPageSize();
+  if(fitSize!==CASE_PAGE_SIZE){CASE_PAGE_SIZE=fitSize;draw();}
+  document.getElementById('case-filter').addEventListener('input',e=>{currentPage=1;draw(e.target.value);});
+  document.getElementById('case-pager-prev').onclick=()=>{if(currentPage>1){currentPage--;draw(document.getElementById('case-filter').value);}};
+  document.getElementById('case-pager-next').onclick=()=>{currentPage++;draw(document.getElementById('case-filter').value);};
   document.getElementById('case-table-head').onclick=e=>{
     const th=e.target&&e.target.closest?e.target.closest('th[data-sort]'):null;
     if(!th)return;
@@ -1522,6 +1620,7 @@ function openCaseView(view){
     if(currentSortKey===key)currentSortDir=-currentSortDir;
     else{currentSortKey=key;currentSortDir=1;}
     document.getElementById('case-table-head').innerHTML=sortHeadersHtml();
+    currentPage=1;
     draw(document.getElementById('case-filter').value);
   };
 }
@@ -3136,7 +3235,7 @@ async function sbPushKv(key) {
   if (error) { console.warn('Supabase đẩy KV thất bại (' + key + '):', error); return false; }
   return true;
 }
-/* Đẩy tất cả (dùng khi đăng nhập xong lần đầu, hoặc bấm "Đồng bộ ngay"). */
+/* Đẩy tất cả lên cloud (nút Sao lưu trong mục đám mây; chạy nền khi lưu hồ sơ). */
 async function sbPushAll() {
   // Chưa kích hoạt: không đẩy dữ liệu máy lên cloud (tránh dữ liệu cũ ghi đè cloud).
   if (!licenseWriteAllowed()) { console.warn('Supabase push bị chặn: chưa kích hoạt.'); return false; }
@@ -3251,15 +3350,16 @@ function sbLoginSectionHtml() {
     <div id="sb-cloud-card">
       <h3 class="sys-subhead">Đồng bộ đám mây (Supabase)</h3>
       <p class="intro">Dữ liệu vẫn lưu trên máy (IndexedDB) để dùng offline. Đăng nhập để đồng bộ lên cloud, đổi máy vẫn còn dữ liệu.</p>
-      <div class="sys-grid-2">
+      <div class="sys-grid-2" id="sb-creds">
         <div class="case-field"><label for="sb-email">Email đăng nhập</label><input id="sb-email" type="email" placeholder="vd: ten@email.com" autocomplete="email"/></div>
         <div class="case-field"><label for="sb-password">Mật khẩu</label><input id="sb-password" type="password" placeholder="Ít nhất 6 ký tự" autocomplete="current-password"/></div>
       </div>
       <div class="case-actions" style="justify-content:flex-start">
         <button type="button" class="btn-primary" id="sb-login-btn">Đăng nhập</button>
         <button type="button" class="btn-light" id="sb-signup-btn">Tạo tài khoản mới</button>
-        <button type="button" class="btn-light" id="sb-sync-btn">Đồng bộ ngay</button>
-        <button type="button" class="btn-light" id="sb-logout-btn">Đăng xuất</button>
+        <button type="button" class="btn-primary hidden" id="sb-push-btn">⬆ Sao lưu</button>
+        <button type="button" class="btn-light hidden" id="sb-sync-btn">Đồng bộ</button>
+        <button type="button" class="btn-light hidden" id="sb-logout-btn">Đăng xuất</button>
       </div>
       <p id="sb-status" style="margin:12px 0 0;color:var(--text-dim, #65738c);font-size:12px">${sbStatusText()}</p>
     </div>`;
@@ -3268,10 +3368,15 @@ async function sbRefreshLoginUI() {
   const st = document.getElementById('sb-status');
   const user = await sbCurrentUser();
   if (st) st.textContent = user ? ('Đã đăng nhập: ' + user.email + ' — ' + sbStatusText()) : sbStatusText();
-  const syncBtn = document.getElementById('sb-sync-btn');
-  const logoutBtn = document.getElementById('sb-logout-btn');
-  if (syncBtn) syncBtn.disabled = !user;
-  if (logoutBtn) logoutBtn.disabled = !user;
+  // Chưa đăng nhập: chỉ hiện ô tài khoản + nút Đăng nhập / Tạo tài khoản mới.
+  // Đã đăng nhập: hiện Sao lưu (đẩy lên cloud), Đồng bộ (tải về máy), Đăng xuất.
+  const show=(id,on)=>{const el=document.getElementById(id);if(el)el.classList.toggle('hidden',!on);};
+  show('sb-creds',!user);
+  show('sb-login-btn',!user);
+  show('sb-signup-btn',!user);
+  show('sb-push-btn',!!user);
+  show('sb-sync-btn',!!user);
+  show('sb-logout-btn',!!user);
 }
 function sbBindLoginUI() {
   const getCreds = () => ({
@@ -3298,10 +3403,18 @@ function sbBindLoginUI() {
     setStatus(r.msg);
     if (r.ok) setStatus(r.msg + ' Sau đó bấm Đăng nhập.');
   };
+  const pushBtn = document.getElementById('sb-push-btn');
+  if (pushBtn) pushBtn.onclick = async () => {
+    if (!licenseWriteAllowed()) { setStatus('Chưa kích hoạt — hãy nhập mã kích hoạt trước khi sao lưu.'); showLicenseScreen('sync'); return; }
+    setStatus('Đang sao lưu lên đám mây...');
+    const ok = await sbPushAll();
+    setStatus(ok ? 'Đã sao lưu lên đám mây.' : 'Sao lưu lỗi — dữ liệu vẫn an toàn trên máy.');
+    await sbRefreshLoginUI();
+  };
   const syncBtn = document.getElementById('sb-sync-btn');
   if (syncBtn) syncBtn.onclick = async () => {
     if (!licenseWriteAllowed()) { setStatus('Chưa kích hoạt — hãy nhập mã kích hoạt trước khi đồng bộ.'); showLicenseScreen('sync'); return; }
-    setStatus('Đang đồng bộ...');
+    setStatus('Đang tải dữ liệu về...');
     const ok = await sbPullAll();
     setStatus(ok ? 'Đã đồng bộ xong.' : 'Đồng bộ lỗi — dữ liệu vẫn an toàn trên máy.');
     await sbRefreshLoginUI();
