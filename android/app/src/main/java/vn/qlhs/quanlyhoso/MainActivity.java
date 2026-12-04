@@ -299,7 +299,7 @@ public class MainActivity extends BridgeActivity {
 
         // --- Updater trong app (Android) ---
         // Giao diện web gọi các hàm này để: đọc phiên bản đang cài, kiểm tra
-        // chữ ký (phát hiện bản debug cũ), tải APK từ GitHub Releases bằng
+        // chữ ký (kiểm tra có khớp keystore release không), tải APK từ GitHub Releases bằng
         // DownloadManager rồi mở trình cài đặt hệ thống.
 
         @JavascriptInterface
@@ -341,7 +341,7 @@ public class MainActivity extends BridgeActivity {
         }
 
         // SHA-256 (dạng AA:BB:...) của chứng chỉ ký app đang cài — giao diện
-        // web so với fingerprint keystore release để phát hiện bản debug cũ.
+        // web so với fingerprint keystore release để kiểm tra chữ ký có khớp không.
         @JavascriptInterface
         public String getSigningCertSha256() {
             JSONObject obj = new JSONObject();
