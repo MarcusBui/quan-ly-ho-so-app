@@ -1,5 +1,23 @@
 apply plugin: 'com.android.application'
 
+// Phiên bản Android lấy từ package.json (nguồn duy nhất, chung với bản desktop):
+// versionName = version trong package.json, versionCode = major*10000 + minor*100 + patch
+// (vd 1.4.0 -> 10400). Đọc lỗi thì dùng 1.4.0/10400 để build không gãy.
+def appVersionName = "1.4.0"
+def appVersionCode = 10400
+try {
+    def pkgJson = new groovy.json.JsonSlurper().parse(new File(rootProject.projectDir, '../package.json'))
+    def parts = String(pkgJson.version).split('\\.')
+    if (parts.length == 3) {
+        appVersionName = String(pkgJson.version)
+        appVersionCode = Integer.parseInt(parts[0]) * 10000 + Integer.parseInt(parts[1]) * 100 + Integer.parseInt(parts[2])
+    } else {
+        logger.warn("package.json version không đúng dạng x.y.z: " + pkgJson.version)
+    }
+} catch (Exception e) {
+    logger.warn("Không đọc được version từ package.json, dùng mặc định 1.4.0/10400: " + e.getMessage())
+}
+
 android {
     namespace "vn.qlhs.quanlyhoso"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +25,8 @@ android {
         applicationId "vn.qlhs.quanlyhoso"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

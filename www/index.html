@@ -2198,6 +2198,200 @@ async function installAppUpdate(statusEl){
     return false;
   }
 }
+// --- Tự cập nhật trong app (chỉ bản Android native, qua AndroidBridge) ---
+// Khi mở app thì tự kiểm tra ~1 lần/ngày (lặng lẽ bỏ qua khi lỗi mạng hoặc
+// release chưa có APK); nút "Kiểm tra cập nhật" trong Thiết lập kiểm tra tay.
+// Chỉ tải APK từ GitHub Releases của chính repo (kiểm tra host + đường dẫn),
+// so semver với bản đang cài, rồi tải bằng DownloadManager và mở trình cài
+// đặt hệ thống — cài đè tại chỗ, không cần gỡ bản cũ (sau khi đã chuyển sang
+// bản release một lần). Bản debug cũ (khác chữ ký keystore release) thì
+// KHÔNG tải mà báo phải sao lưu rồi gỡ ra cài lại bản release một lần.
+const ANDROID_UPDATE_API='https://api.github.com/repos/MarcusBui/quan-ly-ho-so-app/releases/latest';
+const RELEASE_KEY_FINGERPRINT='43:83:9E:57:49:23:AB:FC:B0:63:3B:31:8F:7A:C4:1D:6F:FF:CE:13:0C:0B:BA:76:F6:DD:20:9B:52:8D:E8:17';
+const ANDROID_UPDATE_CHECK_KEY='qlhs_android_update_check_v1'; // lần kiểm tra tự động gần nhất (ms)
+const ANDROID_APK_DL_KEY='qlhs_android_apk_download_v1'; // {downloadId,fileName,version,size}
+let androidUpdateInfoCache=null;
+let androidUpdateCheckInFlight=null;
+let androidUpdateDownloadPending=null;
+function isAndroidUpdaterAvailable(){
+  return isNativeAndroidApp()&&!!(window.AndroidBridge&&typeof window.AndroidBridge.getAppVersion==='function');
+}
+function androidBridgeJson(name){
+  try{
+    if(!window.AndroidBridge||typeof window.AndroidBridge[name]!=='function')return {};
+    const raw=window.AndroidBridge[name].apply(window.AndroidBridge,Array.prototype.slice.call(arguments,1));
+    return JSON.parse(raw||'{}');
+  }catch(e){ return {}; }
+}
+function getAndroidAppVersion(){
+  const r=androidBridgeJson('getAppVersion');
+  return {versionName:String(r.versionName||''),versionCode:(typeof r.versionCode==='number'?r.versionCode:0)};
+}
+// true = bản release (đúng keystore), false = bản debug cũ, null = không đọc được (không chặn).
+function isReleaseSignedBuild(){
+  const r=androidBridgeJson('getSigningCertSha256');
+  const fp=String(r.sha256||'').toUpperCase().replace(/\s/g,'');
+  if(!fp)return null;
+  return fp===RELEASE_KEY_FINGERPRINT;
+}
+function parseSemver(v){
+  if(v==null)return null;
+  const s=String(v).trim().replace(/^[vV]/,'').split('-')[0].split('+')[0];
+  if(!s)return null;
+  const parts=s.split('.');
+  if(parts.length<1||parts.length>3)return null;
+  const nums=[];
+  for(let i=0;i<3;i++){
+    const p=parts[i]===undefined?'0':parts[i];
+    if(!/^\d+$/.test(p))return null;
+    nums.push(parseInt(p,10));
+  }
+  return nums;
+}
+function compareSemver(a,b){
+  const pa=parseSemver(a),pb=parseSemver(b);
+  if(!pa||!pb)return 0;
+  for(let i=0;i<3;i++){ if(pa[i]!==pb[i])return pa[i]<pb[i]?-1:1; }
+  return 0;
+}
+function isAllowedApkUrl(url){
+  try{
+    const u=new URL(String(url||''));
+    if(u.protocol!=='https:')return false;
+    if(u.hostname!=='github.com'&&u.hostname!=='objects.githubusercontent.com')return false;
+    return u.pathname.indexOf('/MarcusBui/quan-ly-ho-so-app/releases/download/')>=0;
+  }catch(e){ return false; }
+}
+async function checkAndroidUpdate(opts){
+  opts=opts||{};
+  if(!isAndroidUpdaterAvailable())return null;
+  if(androidUpdateCheckInFlight)return androidUpdateCheckInFlight;
+  androidUpdateCheckInFlight=(async()=>{
+    try{
+      const ctrl=new AbortController();
+      const timer=setTimeout(()=>ctrl.abort(),10000);
+      let res;
+      try{ res=await fetch(ANDROID_UPDATE_API,{headers:{'Accept':'application/vnd.github+json'},signal:ctrl.signal}); }
+      finally{ clearTimeout(timer); }
+      if(!res.ok)return {available:false,error:'GitHub trả mã '+res.status};
+      const rel=await res.json();
+      const tag=String(rel.tag_name||'').trim();
+      const latest=parseSemver(tag);
+      const current=getAndroidAppVersion();
+      const base={version:tag,currentVersion:current.versionName||''};
+      const signed=isReleaseSignedBuild();
+      const debugBuild=signed===false;
+      if(!latest)return Object.assign(base,{available:false,error:'Không đọc được số phiên bản bản mới.'});
+      const assets=Array.isArray(rel.assets)?rel.assets:[];
+      const apk=assets.find(a=>typeof a.name==='string'&&a.name.toLowerCase().endsWith('.apk')&&typeof a.browser_download_url==='string');
+      if(!apk)return Object.assign(base,{available:false,noApk:true,debugBuild:debugBuild});
+      const url=String(apk.browser_download_url);
+      if(!isAllowedApkUrl(url))return Object.assign(base,{available:false,error:'Link tải APK không đúng địa chỉ GitHub Releases.'});
+      const newer=compareSemver(tag,current.versionName||'0')>0;
+      if(!newer)return Object.assign(base,{available:false,debugBuild:debugBuild});
+      return Object.assign(base,{available:!debugBuild,debugBuild:debugBuild,url:url,size:(typeof apk.size==='number'?apk.size:-1),fileName:String(apk.name)});
+    }catch(e){
+      return {available:false,error:(e&&e.name==='AbortError')?'Hết thời gian chờ mạng.':String(e&&e.message||e)};
+    }finally{
+      androidUpdateCheckInFlight=null;
+    }
+  })();
+  return androidUpdateCheckInFlight;
+}
+function showAndroidUpdateBanner(info){
+  const b=document.getElementById('update-banner'); if(!b)return;
+  const t=document.getElementById('update-banner-title');
+  const d=document.getElementById('update-banner-desc');
+  const btn=document.getElementById('update-banner-btn');
+  if(t)t.textContent='Có bản cập nhật mới: '+info.version;
+  if(d)d.textContent='Bản '+info.version+' đã có (bản hiện tại '+info.currentVersion+'). Bấm Cập nhật ngay để tải và cài đặt tại chỗ, không cần gỡ bản cũ.';
+  if(btn)btn.classList.remove('hidden');
+  b.classList.remove('hidden');
+}
+function showAndroidDebugBanner(){
+  const b=document.getElementById('update-banner'); if(!b)return;
+  const t=document.getElementById('update-banner-title');
+  const d=document.getElementById('update-banner-desc');
+  const btn=document.getElementById('update-banner-btn');
+  if(t)t.textContent='Bản đang cài là bản debug';
+  if(d)d.textContent='Cần sao lưu dữ liệu rồi gỡ app, cài bản release một lần — sau đó mới cập nhật trong app được.';
+  if(btn)btn.classList.add('hidden');
+  b.classList.remove('hidden');
+}
+// Kiểm tra tự động ~1 lần/ngày khi mở app; lỗi mạng / release chưa có APK
+// thì lặng lẽ bỏ qua. Trả về info hoặc null.
+async function maybeAutoCheckAndroidUpdate(){
+  if(!isAndroidUpdaterAvailable())return null;
+  try{
+    const last=parseInt(localStorage.getItem(ANDROID_UPDATE_CHECK_KEY)||'0',10)||0;
+    if(Date.now()-last<24*60*60*1000)return null;
+    localStorage.setItem(ANDROID_UPDATE_CHECK_KEY,String(Date.now()));
+    const info=await checkAndroidUpdate({manual:false});
+    if(!info||info.error||info.noApk)return null;
+    androidUpdateInfoCache=info;
+    if(info.debugBuild){ showAndroidDebugBanner(); return info; }
+    if(info.available){ showAndroidUpdateBanner(info); return info; }
+    return info;
+  }catch(e){ return null; }
+}
+// DownloadManager tải xong sẽ gọi hàm này (MainActivity gọi bridge.eval).
+window.onApkDownloadResult=function(res){
+  const pend=androidUpdateDownloadPending;
+  if(!pend||!res||res.downloadId!==pend.downloadId)return;
+  androidUpdateDownloadPending=null;
+  const stEl=document.getElementById('upd-android-status');
+  const setStatus=function(t){ if(stEl)stEl.textContent=t; };
+  if(!res.ok){
+    setStatus(res.error==='size_mismatch'?'File tải về không đủ — bấm Cập nhật ngay để tải lại.':'Tải bản cập nhật lỗi'+(res.error?(' ('+res.error+')'):'')+'. Bấm Cập nhật ngay để thử lại.');
+    try{ localStorage.removeItem(ANDROID_APK_DL_KEY); }catch(e){}
+    return;
+  }
+  setStatus('Đã tải xong bản '+pend.version+' — đang mở trình cài đặt…');
+  const r=androidBridgeJson('installApk',pend.fileName);
+  if(r&&r.ok)setStatus('Đã mở trình cài đặt — bấm Cài đặt để cập nhật, dữ liệu được giữ nguyên.');
+  else setStatus('Không mở được trình cài đặt'+(r&&r.error?(' ('+r.error+')'):'')+'.');
+};
+async function installAndroidUpdate(statusEl){
+  const setStatus=function(t){ if(statusEl)statusEl.textContent=t; };
+  if(!isAndroidUpdaterAvailable()){ setStatus('Chức năng này chỉ có trên bản APK Android.'); return false; }
+  let info=androidUpdateInfoCache;
+  if(!info||!info.available){
+    setStatus('Đang kiểm tra…');
+    info=await checkAndroidUpdate({manual:true});
+    androidUpdateInfoCache=info;
+  }
+  if(!info){ setStatus('Không kiểm tra được (không có mạng hoặc chưa có bản phát hành nào).'); return false; }
+  if(info.error){ setStatus('Không kiểm tra được: '+info.error); return false; }
+  if(info.debugBuild){ setStatus('Bản đang cài là bản debug: sao lưu dữ liệu rồi gỡ app, cài bản release một lần — sau đó mới cập nhật trong app được.'); return false; }
+  if(info.noApk){ setStatus('Chưa có bản APK mới.'); return false; }
+  if(!info.available){ setStatus('Đã dùng bản mới nhất ('+info.currentVersion+').'); return false; }
+  // Đã tải sẵn đúng file bản này rồi thì cài luôn, khỏi tải lại.
+  try{
+    const saved=JSON.parse(localStorage.getItem(ANDROID_APK_DL_KEY)||'null');
+    if(saved&&saved.version===info.version&&saved.fileName){
+      const st=androidBridgeJson('getApkDownloadStatus',saved.downloadId);
+      if(st&&st.ok&&st.size>0&&(info.size<0||st.size===info.size)){
+        setStatus('Đã tải xong bản '+info.version+' — đang mở trình cài đặt…');
+        const r=androidBridgeJson('installApk',saved.fileName);
+        if(r&&r.ok){ setStatus('Đã mở trình cài đặt — bấm Cài đặt để cập nhật, dữ liệu được giữ nguyên.'); return true; }
+      }
+    }
+  }catch(e){}
+  // Quyền cài đặt ứng dụng không xác định (Android 8+, cấp 1 lần).
+  const perm=androidBridgeJson('canInstallUnknownApps');
+  if(perm&&perm.can===false){
+    setStatus('Hãy bật "Cho phép cài đặt ứng dụng không xác định" cho Quản lý Hồ sơ rồi bấm Cập nhật ngay lại.');
+    try{ window.AndroidBridge.openUnknownAppSourcesSettings(); }catch(e){}
+    return false;
+  }
+  setStatus('Đang tải bản '+info.version+'…');
+  const dl=androidBridgeJson('startApkDownload',info.url,info.fileName,info.size);
+  if(!dl||!dl.ok){ setStatus('Không tải được bản cập nhật'+(dl&&dl.error?(' ('+dl.error+')'):'')+'.'); return false; }
+  try{ localStorage.setItem(ANDROID_APK_DL_KEY,JSON.stringify({downloadId:dl.downloadId,fileName:info.fileName,version:info.version,size:info.size})); }catch(e){}
+  androidUpdateDownloadPending={downloadId:dl.downloadId,fileName:info.fileName,version:info.version,size:info.size};
+  return true; // tải xong sẽ gọi window.onApkDownloadResult rồi tự mở trình cài đặt
+}
+
 const desktopFiredKeys=new Set();
 let testReminderEv=null; // ev thử gần nhất (để hoãn 15 phút hẹn bắn lại)
 let testReminderTimer=null;
@@ -2816,6 +3010,17 @@ function renderSettings(){
       </div>
     </section>`:''}
 
+    ${isNativeAndroidApp()?`
+    <section class="case-card">
+      <h2>5. Cập nhật phần mềm</h2>
+      <p class="intro">Phiên bản hiện tại: <strong id="upd-android-current-version">…</strong>. App tự kiểm tra bản mới trên GitHub Releases; file APK chỉ tải từ đúng release của bạn rồi cài đặt tại chỗ, không cần gỡ bản cũ (sau khi đã chuyển sang bản release một lần).</p>
+      <p class="muted" id="upd-android-status">Chưa kiểm tra.</p>
+      <div class="sys-btn-row">
+        <button type="button" class="btn-primary" id="cfg-check-android-update">↻ Kiểm tra cập nhật</button>
+        <button type="button" class="btn-primary hidden" id="cfg-install-android-update">⬆ Cập nhật ngay</button>
+      </div>
+    </section>`:''}
+
   `;
 
   const noticeEl=document.getElementById('settings-notice');
@@ -3048,6 +3253,45 @@ function renderSettings(){
   };
   if(updInstallBtn)updInstallBtn.onclick=()=>installAppUpdate(updStatusEl);
   if(updStatusEl&&updateInfoCache)updShowResult(updateInfoCache);
+
+  // Tự cập nhật trong app (chỉ bản Android; các nút không tồn tại trên desktop/Web).
+  const updAVerEl=document.getElementById('upd-android-current-version');
+  const updAStatusEl=document.getElementById('upd-android-status');
+  const updACheckBtn=document.getElementById('cfg-check-android-update');
+  const updAInstallBtn=document.getElementById('cfg-install-android-update');
+  const updAShowResult=(info)=>{
+    if(!updAStatusEl)return;
+    if(!info){updAStatusEl.textContent='Không kiểm tra được (không có mạng hoặc chưa có bản phát hành nào).';return;}
+    if(info.error){updAStatusEl.textContent='Không kiểm tra được: '+info.error;return;}
+    if(updAVerEl&&info.currentVersion)updAVerEl.textContent=info.currentVersion;
+    if(info.debugBuild){
+      updAStatusEl.textContent='Bản đang cài là bản debug: sao lưu dữ liệu rồi gỡ app, cài bản release một lần — sau đó mới cập nhật trong app được.';
+      if(updAInstallBtn)updAInstallBtn.classList.add('hidden');
+      return;
+    }
+    if(info.noApk){updAStatusEl.textContent='Chưa có bản APK mới.';if(updAInstallBtn)updAInstallBtn.classList.add('hidden');return;}
+    if(info.available){
+      updAStatusEl.textContent='Có bản mới '+info.version+' (bản hiện tại '+info.currentVersion+').';
+      if(updAInstallBtn)updAInstallBtn.classList.remove('hidden');
+    }else{
+      updAStatusEl.textContent='Đã dùng bản mới nhất ('+info.currentVersion+').';
+      if(updAInstallBtn)updAInstallBtn.classList.add('hidden');
+    }
+  };
+  if(updAVerEl){
+    const cur=getAndroidAppVersion();
+    if(cur.versionName)updAVerEl.textContent=cur.versionName;
+  }
+  if(updACheckBtn)updACheckBtn.onclick=async()=>{
+    if(updAStatusEl)updAStatusEl.textContent='Đang kiểm tra…';
+    if(updAInstallBtn)updAInstallBtn.classList.add('hidden');
+    androidUpdateInfoCache=null;
+    const info=await checkAndroidUpdate({manual:true});
+    androidUpdateInfoCache=info;
+    updAShowResult(info);
+  };
+  if(updAInstallBtn)updAInstallBtn.onclick=()=>installAndroidUpdate(updAStatusEl);
+  if(updAStatusEl&&androidUpdateInfoCache)updAShowResult(androidUpdateInfoCache);
 }
 
 /* =========================
@@ -3623,8 +3867,13 @@ function sbBindLoginUI() {
   if(isTauriDesktop())refreshDesktopAutostartState().catch(()=>{});
   // Tự kiểm tra bản mới khi mở app (chỉ desktop, chạy nền, có bản mới mới hiện banner).
   if(isTauriDesktop())checkAppUpdate().then(info=>{ if(info&&info.available)showUpdateBanner(info); }).catch(()=>{});
+  // Tự kiểm tra bản mới khi mở app (chỉ Android, ~1 lần/ngày, chạy nền).
+  if(isAndroidUpdaterAvailable())maybeAutoCheckAndroidUpdate().catch(()=>{});
   const updBannerBtn=document.getElementById('update-banner-btn');
-  if(updBannerBtn)updBannerBtn.onclick=()=>installAppUpdate(null);
+  if(updBannerBtn)updBannerBtn.onclick=()=>{
+    if(isAndroidUpdaterAvailable())installAndroidUpdate(null);
+    else installAppUpdate(null);
+  };
   document.getElementById('current-date').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
   document.getElementById('table-search').addEventListener('input',filterRows);
   document.getElementById('global-search').addEventListener('input',e=>{document.getElementById('table-search').value=e.target.value;switchTab('tong-quan');filterRows()});
