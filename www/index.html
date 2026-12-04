@@ -995,6 +995,7 @@ const DEFAULT_SETTINGS={
   confirmDelete:true,
   backupReminderDays:7,
   notifyEnabled:true,
+  notifyPopupEnabled:true,
   notifyTime:'08:00',
   notifyOnDueDay:true,
   notifyOneDayBefore:true,
@@ -1048,6 +1049,7 @@ function getSettings(){
       fontScale:['small','normal','large'].includes(saved.fontScale)?saved.fontScale:'normal',
       theme:['light','dark'].includes(saved.theme)?saved.theme:'light',
       notifyEnabled:saved.notifyEnabled!==undefined?!!saved.notifyEnabled:DEFAULT_SETTINGS.notifyEnabled,
+      notifyPopupEnabled:saved.notifyPopupEnabled!==undefined?!!saved.notifyPopupEnabled:DEFAULT_SETTINGS.notifyPopupEnabled,
       notifyTime:parseNotifyTime(saved.notifyTime).text,
       notifyOnDueDay:saved.notifyOnDueDay!==undefined?!!saved.notifyOnDueDay:DEFAULT_SETTINGS.notifyOnDueDay,
       notifyOneDayBefore:saved.notifyOneDayBefore!==undefined?!!saved.notifyOneDayBefore:DEFAULT_SETTINGS.notifyOneDayBefore,
@@ -2037,6 +2039,94 @@ async function sendDesktopNotification(title,body){
   try{ await invoke('plugin:notification|notify',{options:{title,body}}); return true; }
   catch(e){ console.warn('Desktop notify:',e); return false; }
 }
+/* --- Pop-up nhắc hạn cửa sổ riêng (desktop Tauri, KÈM toast, không thay toast) ---
+   Học kiến trúc WORKSPACE (clean-room, chỉ ý tưởng): cửa sổ riêng luôn nổi,
+   đổi màu theo mức độ, nút Mở hồ sơ / Hoãn / Đóng. Cách làm ở đây:
+   - Cửa sổ pop-up khai báo sẵn trong tauri.conf.json (label
+     "qlhs-reminder-popup", visible:false, load popup.html từ lúc app mở).
+   - Cửa sổ chính chỉ gọi lệnh Rust show_reminder_popup (đường chính);
+     lệnh Rust emit event "qlhs-reminder-show" sang cửa sổ pop-up rồi show().
+     Nếu lệnh Rust lỗi thì fallback phát event trực tiếp qua __TAURI__.event.
+   - Toast Windows vẫn bắn trước, pop-up lỗi cũng không làm gãy toast.
+   - Chỉ mốc hồ sơ (không phải digest/sao lưu) mới có pop-up, vì pop-up
+     cần mở đúng 1 hồ sơ; digest/sao lưu chỉ toast như cũ.
+   - Nhiều mốc hồ sơ cùng atIso gộp thành 1 pop-up (tối đa 3 hồ sơ + "+N"). */
+const POPUP_SNOOZE_KEY='qlhs_popup_snoozed_v1';
+const POPUP_WINDOW_LABEL='qlhs-reminder-popup';
+let popupShownAtIso=new Set(); // atIso đã hiện pop-up (chống mở nhiều pop-up cùng mốc)
+let popupShownSnooze=new Map(); // atIso -> untilMs đã hiện pop-up sau hoãn (để lần bắn lại chỉ hiện 1 lần)
+let popupEventBound=false;
+function getPopupSnoozedMap(){
+  try{const m=JSON.parse(localStorage.getItem(POPUP_SNOOZE_KEY)||'{}');return m&&typeof m==='object'?m:{}}
+  catch{return{}}
+}
+function getPopupSnoozedUntil(key){
+  const m=getPopupSnoozedMap(); const n=typeof m[key]==='number'?m[key]:0;
+  return n>Date.now()?n:0;
+}
+function savePopupSnooze(key,untilMs){
+  try{
+    const m=getPopupSnoozedMap();
+    Object.keys(m).forEach(k=>{if(typeof m[k]!=='number'||m[k]<=Date.now())delete m[k]}); // dọn mốc hoãn đã hết
+    m[key]=untilMs; localStorage.setItem(POPUP_SNOOZE_KEY,JSON.stringify(m));
+  }catch(e){console.warn('Popup snooze save:',e)}
+}
+function clearPopupSnooze(key){
+  try{const m=getPopupSnoozedMap(); if(m[key]!==undefined){delete m[key]; localStorage.setItem(POPUP_SNOOZE_KEY,JSON.stringify(m));}}catch{}
+}
+function popupSeverityFor(item,cfg){
+  const d=daysLeft(item.date);
+  if(d<0)return 'overdue';
+  if(d===0)return 'due';
+  if(d<=(cfg?cfg.urgentDays:5))return 'urgent';
+  return 'soon';
+}
+const POPUP_MODULE_LABELS={'vu-an':'Vụ án','vu-viec':'Vụ việc','ho-so-khac':'Hồ sơ khác','doi-tuong':'Đối tượng tạm giữ/giam'};
+function buildReminderPopupPayload(evs,cfg){
+  const items=evs.map(ev=>{
+    const rec=(getModuleCases(ev.module)||[]).find(x=>x.code===ev.code)||null;
+    const it={module:ev.module,code:ev.code,key:desktopNotifyKey(ev),
+      name:rec?rec.name:'',date:rec?rec.date:'',tag:ev.title};
+    it.severity=rec&&validDate(rec.date)?popupSeverityFor(rec,cfg):(ev.title.indexOf('QUÁ HẠN')>=0?'overdue':'soon');
+    return it;
+  });
+  const rank={overdue:0,due:1,urgent:2,soon:3};
+  items.sort((a,b)=>(rank[a.severity]-rank[b.severity]));
+  const worst=items[0]?items[0].severity:'soon';
+  return {batchId:evs[0]?evs[0].atIso:'',items:items.slice(0,3),extraCount:Math.max(0,items.length-3),severity:worst,atIso:evs[0]?evs[0].atIso:''};
+}
+async function showReminderPopup(payload){
+  const invoke=getTauriInvoke(); if(!invoke)return false;
+  try{ await invoke('show_reminder_popup',{payload}); return true; }
+  catch(e){
+    console.warn('Reminder popup (Rust):',e);
+    try{
+      const evApi=window.__TAURI__&&window.__TAURI__.event;
+      if(evApi&&typeof evApi.emitTo==='function'){ await evApi.emitTo(POPUP_WINDOW_LABEL,'qlhs-reminder-show',payload); return true; }
+    }catch(e2){ console.warn('Reminder popup (event fallback):',e2); }
+    return false;
+  }
+}
+function bindPopupEvents(){
+  if(popupEventBound)return;
+  const evApi=window.__TAURI__&&window.__TAURI__.event;
+  if(!evApi||typeof evApi.listen!=='function')return;
+  popupEventBound=true;
+  evApi.listen('qlhs-open-case',e=>{
+    const p=e&&e.payload||{};
+    if(p&&p.code){ try{viewDetail(p.code)}catch(err){console.warn('Open case from popup:',err)} }
+  });
+  evApi.listen('qlhs-reminder-snoozed',e=>{
+    const p=e&&e.payload||{};
+    if(p&&Array.isArray(p.keys)&&p.untilMs){
+      p.keys.forEach(k=>savePopupSnooze(k,p.untilMs));
+      // Gỡ mốc khỏi "đã bắn" để tới giờ hoãn còn bắn lại được (cả toast + pop-up)
+      p.keys.forEach(k=>desktopFiredKeys.delete(k));
+      armDesktopNotifications();
+    }
+  });
+}
+
 async function ensureDesktopNotificationPermission(){
   const invoke=getTauriInvoke();
   if(!invoke)return {mode:'none',granted:false,display:'unsupported'};
@@ -2090,8 +2180,43 @@ const desktopFiredKeys=new Set();
 const desktopArmedTimers=new Map();
 let desktopNotifyTimer=null;
 function desktopNotifyKey(ev){ return ev.module+'|'+ev.code+'|'+ev.atIso; }
+// Bắn 1 mốc nhắc: toast LUÔN chạy trước, rồi mới pop-up kèm theo.
+// Tách riêng để kiểm thử được (harness gọi trực tiếp) và để timer chỉ còn
+// 1 dòng. Pop-up chỉ cho mốc hồ sơ (ev.kind rỗng); digest/sao lưu chỉ toast.
+async function fireDesktopReminder(ev){
+  const key=desktopNotifyKey(ev);
+  if(desktopFiredKeys.has(key))return false;
+  desktopFiredKeys.add(key);
+  if(desktopFiredKeys.size>500)desktopFiredKeys.delete(desktopFiredKeys.values().next().value);
+  // Bắn lại sau khi hoãn: mốc này đã hiện pop-up ở lần bắn đầu nên atIso
+  // vẫn còn trong popupShownAtIso — phải gỡ ra thì lần bắn lại mới hiện
+  // pop-up. Nhưng chỉ gỡ 1 lần cho cả mốc (ghi theo untilMs của lần hoãn):
+  // gỡ ở mọi timer thì mỗi hồ sơ lại mở 1 pop-up riêng, mất tác dụng gộp.
+  const snoozedUntil=getPopupSnoozedUntil(key);
+  clearPopupSnooze(key);
+  if(snoozedUntil>0&&popupShownSnooze.get(ev.atIso)!==snoozedUntil){
+    popupShownAtIso.delete(ev.atIso);
+    popupShownSnooze.set(ev.atIso,snoozedUntil);
+    if(popupShownSnooze.size>100)popupShownSnooze.delete(popupShownSnooze.keys().next().value);
+  }
+  // Quyết định pop-up NGAY (đồng bộ, trước mọi await): các timer cùng
+  // mốc atIso chạy gần như cùng lúc, chỉ timer đầu được hiện pop-up.
+  let popupPayload=null;
+  try{
+    if(!ev.kind&&getSettings().notifyPopupEnabled&&!popupShownAtIso.has(ev.atIso)){
+      popupShownAtIso.add(ev.atIso);
+      if(popupShownAtIso.size>100)popupShownAtIso.delete(popupShownAtIso.values().next().value);
+      const siblings=buildNotificationCandidates(getSettings()).filter(x=>!x.kind&&x.atIso===ev.atIso);
+      popupPayload=buildReminderPopupPayload(siblings.length?siblings:[ev],getSettings());
+    }
+  }catch(err){ console.warn('Reminder popup prepare:',err); }
+  await sendDesktopNotification(ev.title,ev.body); // toast giữ nguyên, luôn chạy trước
+  if(popupPayload){ try{ await showReminderPopup(popupPayload); }catch(err){ console.warn('Reminder popup:',err); } }
+  return true;
+}
 function armDesktopNotifications(){
   if(!isTauriDesktop())return;
+  bindPopupEvents();
   // Hủy các hẹn giờ cũ rồi hẹn lại từ lịch mới nhất (chạy sau mỗi lần
   // lưu hồ sơ / lưu thiết lập, và định kỳ để đón các mốc bước vào 24h tới).
   desktopArmedTimers.forEach(id=>clearTimeout(id));
@@ -2102,15 +2227,16 @@ function armDesktopNotifications(){
   for(const ev of buildNotificationCandidates(cfg)){
     const at=new Date(ev.atIso).getTime();
     if(Number.isNaN(at))continue;
-    const delay=at-now;
-    if(delay<=0||delay>24*3600*1000)continue;
     const key=desktopNotifyKey(ev);
+    // Mốc đã hoãn 15 phút: hẹn lại đúng giờ hoãn (không bắn ngay lúc arm).
+    // Mốc chưa hoãn: hẹn đúng giờ gốc. Quá 24h thì không hẹn (đón ở lần arm sau).
+    const snoozedUntil=getPopupSnoozedUntil(key);
+    const fireAt=snoozedUntil>now?snoozedUntil:at;
+    const delay=fireAt-now;
+    if(delay<=0||delay>24*3600*1000)continue;
     const id=setTimeout(async()=>{
       desktopArmedTimers.delete(key);
-      if(desktopFiredKeys.has(key))return;
-      desktopFiredKeys.add(key);
-      if(desktopFiredKeys.size>500)desktopFiredKeys.delete(desktopFiredKeys.values().next().value);
-      await sendDesktopNotification(ev.title,ev.body);
+      await fireDesktopReminder(ev);
     },delay);
     desktopArmedTimers.set(key,id);
   }
@@ -2578,6 +2704,10 @@ function renderSettings(){
             <input type="checkbox" id="cfg-autostart-desktop" ${desktopAutostartEnabled?'checked':''}/>
             <span><strong>Mở ứng dụng cùng Windows</strong><small>App tự mở mỗi lần đăng nhập Windows để nhắc lịch đúng giờ.</small></span>
           </label>
+          <label class="sys-check" style="margin-top:10px">
+            <input type="checkbox" id="cfg-notify-popup" ${s.notifyPopupEnabled?'checked':''}/>
+            <span><strong>Hiện pop-up cửa sổ riêng (kèm toast)</strong><small>Khi đến mốc hạn, ngoài toast Windows còn hiện cửa sổ nhắc riêng ở góc dưới-phải: quá hạn không tự tắt, có nút Mở hồ sơ / Hoãn 15 phút / Đóng. Tắt thì chỉ còn toast như cũ.</small></span>
+          </label>
         </div>`:''}
 
         ${health?`
@@ -2709,6 +2839,7 @@ function renderSettings(){
       defaultOfficerInput:true,
       confirmDelete:true,
       notifyEnabled:document.getElementById('cfg-notify-enabled').checked,
+      notifyPopupEnabled:(()=>{const el=document.getElementById('cfg-notify-popup');return el?el.checked:getSettings().notifyPopupEnabled})(),
       notifyTime:parseNotifyTime(fd.get('notifyTime')).text,
       notifyCustomDays:String(fd.get('notifyCustomDays')||'').trim(),
       notifyOnDueDay:document.getElementById('cfg-notify-due').checked,

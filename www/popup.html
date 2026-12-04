@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Nhắc hạn hồ sơ</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:transparent}
+  body{overflow:hidden}
+  .pop{height:100%;display:flex;flex-direction:column;background:#fff;border:2px solid #c9d6ea;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(16,29,54,.35)}
+  .pop.sev-overdue{border-color:#c33e4d}
+  .pop.sev-due,.pop.sev-urgent{border-color:#d97c1e}
+  .pop.sev-soon{border-color:#c9a227}
+  .head{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;color:#fff;background:#315fe9;cursor:default}
+  .pop.sev-overdue .head{background:#c33e4d}
+  .pop.sev-due .head,.pop.sev-urgent .head{background:#d97c1e}
+  .pop.sev-soon .head{background:#8a6d00}
+  .head .ico{font-size:18px;line-height:1}
+  .head .ttl{flex:1;min-width:0}
+  .head .ttl b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .head .ttl small{font-size:11px;opacity:.9}
+  .head .x{border:0;background:transparent;color:#fff;font-size:16px;cursor:pointer;padding:2px 6px;border-radius:6px}
+  .head .x:hover{background:rgba(255,255,255,.2)}
+  .list{flex:1;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+  .item{border:1px solid #e4ecf7;border-left:4px solid #315fe9;border-radius:8px;padding:6px 9px;background:#f7f9ff}
+  .item.sev-overdue{border-left-color:#c33e4d;background:#fdf0f1}
+  .item.sev-due,.item.sev-urgent{border-left-color:#d97c1e;background:#fff7ea}
+  .item.sev-soon{border-left-color:#c9a227;background:#fffbe6}
+  .item .row1{display:flex;gap:6px;align-items:baseline}
+  .item .tag{font-size:10px;font-weight:800;letter-spacing:.02em;padding:1px 6px;border-radius:20px;color:#fff;background:#315fe9;white-space:nowrap}
+  .item.sev-overdue .tag{background:#c33e4d}
+  .item.sev-due .tag,.item.sev-urgent .tag{background:#d97c1e}
+  .item.sev-soon .tag{background:#8a6d00}
+  .item .code{font-weight:800;font-size:12px;color:#101d36}
+  .item .name{font-size:12px;color:#101d36;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .meta{font-size:11px;color:#65738c;margin-top:1px}
+  .more{font-size:11px;color:#65738c;text-align:center}
+  .foot{padding:8px 10px 10px;border-top:1px solid #e4ecf7}
+  .note{font-size:11px;color:#65738c;text-align:center;margin:0 0 7px}
+  .btns{display:flex;gap:6px}
+  button{flex:1;border:0;border-radius:8px;padding:8px 6px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .btn-open{background:#315fe9;color:#fff}
+  .btn-snooze{background:#eef4ff;color:#1d3f8f;border:1px solid #c4d6f5}
+  .btn-close{background:#f1f4f9;color:#42516d}
+  button:hover{filter:brightness(.96)}
+  button:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+<div class="pop sev-soon" id="pop">
+  <div class="head" data-tauri-drag-region>
+    <span class="ico" id="pop-ico">🔔</span>
+    <div class="ttl"><b id="pop-title">Nhắc hạn hồ sơ</b><small id="pop-sub">Hệ thống Quản lý Hồ sơ</small></div>
+    <button class="x" id="btn-x" title="Đóng">✕</button>
+  </div>
+  <div class="list" id="pop-list"></div>
+  <div class="foot">
+    <p class="note" id="pop-note"></p>
+    <div class="btns">
+      <button class="btn-open" id="btn-open">Mở hồ sơ</button>
+      <button class="btn-snooze" id="btn-snooze">Hoãn 15 phút</button>
+      <button class="btn-close" id="btn-close">Đóng</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var SNOOZE_KEY='qlhs_popup_snoozed_v1';
+  var SEV_LABEL={overdue:'QUÁ HẠN',due:'ĐẾN HẠN HÔM NAY',urgent:'GẤP',soon:'SẮP ĐẾN HẠN'};
+  var SEV_ICON={overdue:'⛔',due:'⏰',urgent:'🔥',soon:'🔔'};
+  var MODULE_LABEL={'vu-an':'Vụ án','vu-viec':'Vụ việc','ho-so-khac':'Hồ sơ khác','doi-tuong':'Đối tượng tạm giữ/giam'};
+  var current=null, autoTimer=null;
+  function $(id){return document.getElementById(id)}
+  function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+  function tauriInvoke(){return (window.__TAURI__&&window.__TAURI__.core&&typeof window.__TAURI__.core.invoke==='function')?window.__TAURI__.core.invoke.bind(window.__TAURI__.core):null}
+  function hidePopup(){
+    var inv=tauriInvoke();
+    if(inv){inv('hide_reminder_popup',{}).catch(function(){});}
+    else if(window.close){try{window.close()}catch(e){}}
+  }
+  function render(payload){
+    current=payload||{items:[],extraCount:0,severity:'soon'};
+    var items=current.items||[];
+    var sev=current.severity||'soon';
+    var pop=$('pop');
+    pop.className='pop sev-'+sev;
+    $('pop-ico').textContent=SEV_ICON[sev]||'🔔';
+    $('pop-title').textContent=items.length>1?('Nhắc hạn: '+items.length+' hồ sơ'+(current.extraCount?(' (+'+current.extraCount+' nữa)'):'')):SEV_LABEL[sev];
+    $('pop-sub').textContent=sev==='overdue'?'Có hồ sơ quá hạn — cửa sổ này không tự tắt':'Hệ thống Quản lý Hồ sơ';
+    var html='';
+    items.forEach(function(it){
+      var s=it.severity||'soon';
+      html+='<div class="item sev-'+s+'"><div class="row1"><span class="tag">'+esc(SEV_LABEL[s]||s)+'</span><span class="code">'+esc(it.code||'')+'</span></div>'
+        +'<div class="name">'+esc(it.name||'')+'</div>'
+        +'<div class="meta">'+esc(MODULE_LABEL[it.module]||it.module||'')+(it.date?(' · Hạn: '+esc(it.date)):'')+'</div></div>';
+    });
+    if(current.extraCount>0)html+='<div class="more">+'+current.extraCount+' hồ sơ nữa cùng mốc này</div>';
+    if(!items.length)html+='<div class="more">Không có hồ sơ nào.</div>';
+    $('pop-list').innerHTML=html;
+    $('btn-open').disabled=!items.length;
+    $('pop-note').textContent=sev==='overdue'?'Quá hạn không tự tắt — bấm Đóng hoặc Hoãn 15 phút.':'Tự tắt sau 30 giây — bấm Mở hồ sơ để xem chi tiết.';
+    if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}
+    if(sev!=='overdue')autoTimer=setTimeout(hidePopup,30000); // sắp hạn: tự tắt sau 30 giây; quá hạn: không tự tắt
+  }
+  $('btn-close').onclick=hidePopup;
+  $('btn-x').onclick=hidePopup;
+  $('btn-open').onclick=function(){
+    if(!current||!(current.items||[]).length)return;
+    var first=current.items[0];
+    var inv=tauriInvoke();
+    if(inv){inv('open_reminder_case',{module:first.module,code:first.code}).catch(function(){});}
+    else{hidePopup();}
+  };
+  $('btn-snooze').onclick=function(){
+    if(!current||!(current.items||[]).length)return;
+    var untilMs=Date.now()+15*60*1000;
+    var keys=current.items.map(function(it){return it.key}).filter(Boolean);
+    // Kênh phụ: ghi thẳng vào localStorage (cửa sổ chính đọc lại khi hẹn giờ)
+    try{
+      var m={}; try{m=JSON.parse(localStorage.getItem(SNOOZE_KEY)||'{}')||{}}catch(e){}
+      keys.forEach(function(k){m[k]=untilMs});
+      localStorage.setItem(SNOOZE_KEY,JSON.stringify(m));
+    }catch(e){}
+    var inv=tauriInvoke();
+    if(inv){inv('snooze_reminder_popup',{keys:keys,until_ms:untilMs}).catch(function(){});}
+    else{hidePopup();}
+  };
+  // Đường chính: nhận payload qua event từ lệnh Rust show_reminder_popup
+  if(window.__TAURI__&&window.__TAURI__.event&&typeof window.__TAURI__.event.listen==='function'){
+    window.__TAURI__.event.listen('qlhs-reminder-show',function(e){if(e&&e.payload)render(e.payload)});
+  }
+  // Xem thử không cần Tauri: popup.html?demo=overdue|due|soon
+  var demo=null;
+  try{demo=new URLSearchParams(window.location.search).get('demo')}catch(e){}
+  if(demo&&!window.__TAURI__){
+    var demoItems={
+      overdue:[{module:'vu-an',code:'VA26-000010',key:'vu-an|VA26-000010|demo',name:'Vụ "Trộm cắp tài sản"',date:'01/12/2026',severity:'overdue',tag:'[QUÁ HẠN 2 NGÀY]'}],
+      due:[{module:'vu-viec',code:'VV26-000002',key:'vu-viec|VV26-000002|demo',name:'Vụ "Lừa đảo chiếm đoạt tài sản"',date:'03/12/2026',severity:'due',tag:'[ĐẾN HẠN HÔM NAY]'}],
+      soon:[
+        {module:'vu-an',code:'VA26-000009',key:'vu-an|VA26-000009|demo',name:'Vụ "Cố ý gây thương tích"',date:'05/12/2026',severity:'urgent',tag:'[CÒN 2 NGÀY]'},
+        {module:'vu-viec',code:'VV26-000003',key:'vu-viec|VV26-000003|demo',name:'Vụ "Tranh chấp đất đai"',date:'06/12/2026',severity:'soon',tag:'[CÒN 3 NGÀY]'},
+        {module:'doi-tuong',code:'DT-1',key:'doi-tuong|DT-1|demo',name:'Nguyễn Văn A',date:'04/12/2026',severity:'urgent',tag:'[CÒN 1 NGÀY]'}
+      ]
+    };
+    var items=demoItems[demo]||demoItems.soon;
+    render({batchId:'demo',items:items,extraCount:demo==='soon'?2:0,severity:items[0].severity,atIso:''});
+  }
+})();
+</script>
+</body>
+</html>
