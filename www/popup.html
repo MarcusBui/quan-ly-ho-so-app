@@ -109,6 +109,7 @@
   $('btn-open').onclick=function(){
     if(!current||!(current.items||[]).length)return;
     var first=current.items[0];
+    if(!first.code){hidePopup();return;} // mục mẫu khi chưa có hồ sơ: không có gì để mở
     var inv=tauriInvoke();
     if(inv){inv('open_reminder_case',{module:first.module,code:first.code}).catch(function(){});}
     else{hidePopup();}
