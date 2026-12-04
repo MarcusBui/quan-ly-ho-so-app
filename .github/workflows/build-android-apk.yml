@@ -5,6 +5,10 @@ on:
     branches:
       - main
       - master
+    # Push tag v* (vd: v1.4.0) cũng kích hoạt để phát hành APK lên Release.
+    # Lưu ý: bộ lọc paths không áp dụng cho push tag, nên tag luôn chạy đủ bước.
+    tags:
+      - 'v*'
     # Chỉ chạy khi file liên quan tới Android/Web đổi; commit chỉ đụng
     # tới bản desktop (src-tauri/, HUONG_DAN_DESKTOP.md) sẽ không kích
     # hoạt workflow APK nữa.
@@ -94,10 +98,3 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Tải lên file APK Debug
-        if: env.HAS_KEYSTORE != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: quan-ly-ho-so-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
