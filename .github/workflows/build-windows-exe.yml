@@ -68,6 +68,27 @@ jobs:
       # Tạo latest.json + GitHub Release chứa bộ cài .exe và chữ ký .exe.sig
       # để app tự cập nhật tại chỗ (Tauri v2 dùng trực tiếp file .exe đã ký,
       # không tạo gói .nsis.zip như bản v1).
+      # Đổi tên file .exe sang tên ASCII trước khi tạo latest.json và upload:
+      # `gh release upload` đổi mỗi ký tự có dấu trong tên file thành dấu chấm
+      # (vd: "Quản lý Hồ sơ_1.5.0_x64-setup.exe" -> "Qu.n.ly.H.s._1.5.0_x64-setup.exe"),
+      # trong khi latest.json lại ghi đúng tên có dấu -> updater tải về bị 404.
+      # Đổi tên ở đây thì latest.json và file upload trùng tên nhau.
+      - name: Đổi tên file .exe sang ASCII
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          cd src-tauri/target/release/bundle/nsis
+          ver="${TAG_NAME#v}"
+          ascii="QuanLyHoSo_${ver}_x64-setup.exe"
+          for f in *.exe; do
+            [ "$f" = "$ascii" ] && continue
+            mv -- "$f" "$ascii"
+            mv -- "$f.sig" "$ascii.sig"
+            echo "Đã đổi tên: $f -> $ascii"
+          done
+          ls -la
       - name: Tạo latest.json cho updater
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
