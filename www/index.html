@@ -15,8 +15,7 @@
 .priority-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;text-align:left;width:100%}
 .priority-row:hover{background:#f9fbff}
 .priority-row .p-code{color:var(--blue);font-weight:800;white-space:nowrap}
-.priority-row .p-name{flex:1;min-width:0;white-space:normal;overflow-wrap:break-word;color:#22314b;font-weight:650}
-.priority-row .p-mod{font-size:11px;color:#75829a;white-space:normal}
+.priority-row .p-name{flex:1;min-width:0;white-space:normal;overflow-wrap:break-word;text-align:justify;color:#22314b;font-weight:650}
 .cal-wrap{position:relative;background:var(--white);border-radius:var(--radius);box-shadow:0 6px 25px #172b4c09;overflow:hidden;margin-bottom:21px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px 4px}
 .cal-head h3{margin:0;font-size:30px;font-weight:800;letter-spacing:-1px}
@@ -1268,7 +1267,7 @@ function renderPriorityList(){
   if(!host)return;
   const items=buildPriorityItems();
   const overdue=items.filter(x=>x.d<0).length;
-  const rows=items.map(x=>`<button type="button" class="priority-row" data-dashboard-module="${x.mod}" data-dashboard-code="${esc(x.code)}"><span class="deadline ${x.tag==='warning'?'warning':'urgent'}">${x.d<0?`Quá hạn ${-x.d} ngày`:x.d===0?'Hạn hôm nay':`${x.d} ngày`}</span><span class="p-code">${esc(x.code)}</span><span class="p-name">${esc(x.name)}</span><span class="p-mod">${esc(x.label)} · ${esc(x.date)}</span></button>`).join('');
+  const rows=items.map(x=>`<button type="button" class="priority-row" data-dashboard-module="${x.mod}" data-dashboard-code="${esc(x.code)}"><span class="deadline ${x.tag==='warning'?'warning':'urgent'}">${x.d<0?`Quá hạn ${-x.d} ngày`:x.d===0?'Hạn hôm nay':`${x.d} ngày`}</span><span class="p-code">${esc(x.code)}</span><span class="p-name">${esc(x.name)}</span></button>`).join('');
   host.innerHTML=`<section class="panel" style="margin-bottom:0"><div class="panel-head"><div class="panel-title"><span class="panel-symbol">⚠</span><div><h3>Ưu tiên xử lý</h3><small>Quá hạn / sắp đến hạn trong 7 ngày tới — bấm vào để mở hồ sơ</small></div></div><span class="count">${items.length} hồ sơ${overdue?` · ${overdue} quá hạn`:''}</span></div><div style="padding:16px 20px"><div class="priority-list">${rows||'<p style="margin:0;color:#75829a;font-size:13px">Không có hồ sơ quá hạn hay sắp đến hạn trong 7 ngày tới.</p>'}</div></div></section>`;
   host.querySelectorAll('[data-dashboard-code]').forEach(b=>b.onclick=()=>{
     detailReturnTab='tong-quan';
@@ -1336,7 +1335,7 @@ function renderCalendar(){
     cells.push(`<button type="button" class="cal-cell${dim?' dim':''}${key===fmtDMY(now)?' today':''}${calSelected===key?' sel':''}" data-cal-date="${key}"><span class="cal-num">${d}</span><span class="cal-bars">${bars}${more}</span></button>`);
   }
   const selEvs=evs.filter(e=>e.date===calSelected).sort((a,b)=>a.d-b.d);
-  const selRows=selEvs.map(e=>`<button type="button" class="priority-row" data-cal-module="${e.mod}" data-cal-code="${esc(e.code)}"><span class="deadline ${e.kind==='suspended'?'warning':(e.done?'safe':(e.d<=getSettings().urgentDays?'urgent':'warning'))}">${e.kind==='suspended'?'Tạm đình chỉ':(e.kind==='completed'?'Đã hoàn thành':(e.done?'Đã kết thúc':deadlineText(e.date)))}</span><span class="p-code">${esc(e.code)}</span><span class="p-name">${esc(e.name)}</span><span class="p-mod">${esc(e.label)} · ${esc(e.date)}</span></button>`).join('');
+  const selRows=selEvs.map(e=>`<button type="button" class="priority-row" data-cal-module="${e.mod}" data-cal-code="${esc(e.code)}"><span class="deadline ${e.kind==='suspended'?'warning':(e.done?'safe':(e.d<=getSettings().urgentDays?'urgent':'warning'))}">${e.kind==='suspended'?'Tạm đình chỉ':(e.kind==='completed'?'Đã hoàn thành':(e.done?'Đã kết thúc':deadlineText(e.date)))}</span><span class="p-code">${esc(e.code)}</span><span class="p-name">${esc(e.name)}</span></button>`).join('');
   host.innerHTML=`<div class="cal-wrap"><div class="cal-head"><button type="button" class="cal-title-btn" id="cal-title" title="Bấm để chọn tháng/năm">${esc(monthTitle)} <span class="cal-title-chev">▾</span></button><div class="cal-nav"><button type="button" class="cal-nav-btn" id="cal-prev" aria-label="Tháng trước">‹</button><button type="button" class="cal-today-btn" id="cal-today">Hôm nay</button><button type="button" class="cal-nav-btn" id="cal-next" aria-label="Tháng sau">›</button></div></div>
   <div class="cal-picker hidden" id="cal-picker"></div>
   <div class="cal-grid">${['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<div class="cal-dow">${d}</div>`).join('')}${cells.join('')}</div>
