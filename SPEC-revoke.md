@@ -34,3 +34,6 @@ Tác giả (Bùi Tiên Sinh) thu hồi được 1 khóa đã cấp theo **serial
 ## Kiểm tra (trước khi commit)
 - Harness `qlhs-revoke-test.js` (file test ở máy, không đưa vào app): khóa test tự ký, 4 trường hợp — bị thu hồi thì khóa lại + xóa trạng thái, không bị thu hồi thì giữ nguyên, lỗi mạng/timeout thì giữ nguyên (fail-open), nhập lại khóa đã thu hồi khi có mạng thì bị chặn.
 - `node --check` cú pháp JS sau khi sửa.
+
+## 1.5.2 — kiểm tra thu hồi chạy nền (05/12/2026)
+`licenseBootCheck()` trước đây `await licenseCheckRevoked()` ngay lúc mở app nên mạng chậm là màn hình trắng tới 8 giây mới hiện giao diện. Từ 1.5.2 kiểm tra này chạy nền (`.then(...)` không await): app mở lên ngay, có kết quả thu hồi thì khóa lại lúc đó. Test `qlhs-revoke-test.js` vẫn 16/16 PASS (test 3 chờ 50ms cho kiểm tra nền xong).

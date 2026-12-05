@@ -844,7 +844,6 @@ function licenseRefreshState(){
   renderSideLicenseStatus();
 }
 async function licenseBootCheck(){
-  let revoked=false;
   try{
     const done=licenseEnsureMachine();
     const ok=await Promise.race([done.then(()=>true),new Promise(r=>setTimeout(()=>r(false),5000))]);
@@ -856,11 +855,16 @@ async function licenseBootCheck(){
       done.then(()=>{licenseMyTag=licenseMachineTag(licenseMachineUid);licenseMyCode=licenseMachineCode(licenseMyTag);licenseRefreshState();});
     }
     licenseRefreshState();
-    // Thu hồi qua Supabase: chỉ khi đang kích hoạt và kiểm tra online
-    // xác nhận serial nằm trong bảng license_revoked thì mới khóa lại.
-    // Mất mạng / lỗi thì licenseCheckRevoked trả false, giữ nguyên kích hoạt.
+    // Thu hồi qua Supabase: CHẠY NỀN, không await — để app mở lên ngay,
+    // không khựng chờ mạng (trước 1.5.2 await ở đây, mạng chậm là màn hình
+    // trắng tới 8 giây mới hiện giao diện). Chỉ khi đang kích hoạt và kiểm
+    // tra online xác nhận serial nằm trong bảng license_revoked thì mới
+    // khóa lại; mất mạng / lỗi thì giữ nguyên kích hoạt. Khi có kết quả
+    // thu hồi thì khóa lại ngay lúc đó, dữ liệu không bị xóa.
     if(licenseActivated&&licenseInfo){
-      if(await licenseCheckRevoked(licenseInfo.serial)){ licenseApplyRevoked(); revoked=true; }
+      licenseCheckRevoked(licenseInfo.serial).then(isRevoked=>{
+        if(isRevoked){ licenseApplyRevoked(); showLicenseScreen('revoked'); }
+      }).catch(()=>{});
     }
   }catch(e){
     console.warn('License boot check:',e);
@@ -868,7 +872,7 @@ async function licenseBootCheck(){
     renderLicenseBanner();renderSideLicenseStatus();
   }
   licenseBootDone=true;
-  if(!licenseActivated)showLicenseScreen(revoked?'revoked':'boot');
+  if(!licenseActivated)showLicenseScreen('boot');
 }
 async function licenseActivate(keyText){
   await licenseEnsureMachine();
