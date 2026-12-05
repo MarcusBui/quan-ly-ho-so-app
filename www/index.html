@@ -37,12 +37,12 @@
 .cal-num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font-weight:600;font-size:16px}
 .cal-bars{display:flex;flex-direction:column;gap:3px;margin-top:6px;align-items:center}
 .cal-bar{width:28px;height:4px;border-radius:2px}
-.cal-bar.overdue{background:#ff3b30}.cal-bar.urgent{background:#ff9500}.cal-bar.waiting{background:#ffcc00}.cal-bar.done{background:#34c759}
+.cal-bar.overdue{background:#ff3b30}.cal-bar.urgent{background:#ff9500}.cal-bar.waiting{background:#ffcc00}.cal-bar.suspended{background:#ffcc00}.cal-bar.done{background:#34c759}.cal-bar.completed{background:#7c58d6}
 .cal-more{font-size:10px;color:var(--muted);font-weight:700;line-height:1.3}
 .cal-foot{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:2px 20px 16px;font-size:11px;color:var(--muted);font-weight:700}
 .cal-foot>span{display:inline-flex;align-items:center;gap:5px}
 .cal-dot{width:9px;height:9px;border-radius:50%}
-.cal-dot.overdue{background:#ff3b30}.cal-dot.urgent{background:#ff9500}.cal-dot.waiting{background:#ffcc00}.cal-dot.done{background:#34c759}
+.cal-dot.overdue{background:#ff3b30}.cal-dot.urgent{background:#ff9500}.cal-dot.waiting{background:#ffcc00}.cal-dot.suspended{background:#ffcc00}.cal-dot.done{background:#34c759}.cal-dot.completed{background:#7c58d6}
 .case-table th.sortable{cursor:pointer;user-select:none}
 .case-table th.sortable:hover{color:var(--ink)}
 .sort-arrow{color:var(--blue);font-size:9px;margin-left:4px}
@@ -844,6 +844,7 @@ function licenseRefreshState(){
   renderSideLicenseStatus();
 }
 async function licenseBootCheck(){
+  let revoked=false;
   try{
     const done=licenseEnsureMachine();
     const ok=await Promise.race([done.then(()=>true),new Promise(r=>setTimeout(()=>r(false),5000))]);
@@ -855,18 +856,28 @@ async function licenseBootCheck(){
       done.then(()=>{licenseMyTag=licenseMachineTag(licenseMachineUid);licenseMyCode=licenseMachineCode(licenseMyTag);licenseRefreshState();});
     }
     licenseRefreshState();
+    // Thu hồi qua Supabase: chỉ khi đang kích hoạt và kiểm tra online
+    // xác nhận serial nằm trong bảng license_revoked thì mới khóa lại.
+    // Mất mạng / lỗi thì licenseCheckRevoked trả false, giữ nguyên kích hoạt.
+    if(licenseActivated&&licenseInfo){
+      if(await licenseCheckRevoked(licenseInfo.serial)){ licenseApplyRevoked(); revoked=true; }
+    }
   }catch(e){
     console.warn('License boot check:',e);
     licenseActivated=false;licenseEnforced=true;licenseStatusMsg='Chưa kích hoạt trên máy này.';
     renderLicenseBanner();renderSideLicenseStatus();
   }
   licenseBootDone=true;
-  if(!licenseActivated)showLicenseScreen('boot');
+  if(!licenseActivated)showLicenseScreen(revoked?'revoked':'boot');
 }
 async function licenseActivate(keyText){
   await licenseEnsureMachine();
   const res=licenseVerify(keyText,licenseMyTag);
   if(!res.ok)return res;
+  // Khóa đã thu hồi thì không lưu (nhập lại mã cũ trên máy cũ cũng không
+  // kích hoạt được khi có mạng; mất mạng thì check trả false, lần mở app
+  // sau có mạng sẽ bị thu hồi ở licenseBootCheck).
+  if(await licenseCheckRevoked(res.serial))return {ok:false,msg:'Mã kích hoạt này đã bị thu hồi. Liên hệ tác giả để cấp mã mới.'};
   const compact=String(keyText).replace(/[^A-Za-z0-9]/g,'').toUpperCase();
   const now=new Date().toISOString();
   saveLicenseState({key:compact,expiryDay:res.expiryDay,serial:res.serial,activatedAt:now});
@@ -880,6 +891,37 @@ function licenseDeactivate(){
   licenseInfo=null;licenseActivated=false;licenseEnforced=true;licenseStatusMsg='Chưa kích hoạt trên máy này.';
   renderLicenseBanner();renderSideLicenseStatus();
   showLicenseScreen('deactivated');
+}
+
+/* ---- Thu hồi kích hoạt qua Supabase (xem SPEC-revoke.md) ----
+   Tra serial của khóa trong bảng public.license_revoked.
+   Chỉ trả true khi truy vấn THÀNH CÔNG và có đúng dòng serial đó.
+   Mọi lỗi (chưa cấu hình, mất mạng, timeout, lỗi truy vấn) đều trả
+   false — fail-open: không khóa oan máy đang offline. */
+async function licenseCheckRevoked(serial){
+  if(serial===null||serial===undefined)return false;
+  try{
+    const c=sbInit(); if(!c)return false;
+    const res=await sbWithTimeout(
+      c.from('license_revoked').select('serial').eq('serial',serial).maybeSingle(),
+      8000, {data:null,error:new Error('timeout')});
+    if(res&&res.error){
+      // maybeSingle không có dòng thì data null, error null; nếu PostgREST
+      // trả PGRST116 thì đó cũng là "không bị thu hồi", không phải lỗi thật.
+      if(res.error.code==='PGRST116')return false;
+      console.warn('Kiểm tra thu hồi thất bại:',res.error);
+      return false;
+    }
+    return !!(res&&res.data&&res.data.serial!==null&&res.data.serial!==undefined);
+  }catch(e){ console.warn('Kiểm tra thu hồi thất bại:',e); return false; }
+}
+function licenseApplyRevoked(){
+  // Xóa trạng thái đã lưu để lần mở sau (kể cả offline) vẫn ở chế độ chỉ xem.
+  // Dữ liệu hồ sơ KHÔNG bị xóa — chỉ mất quyền ghi.
+  saveLicenseState(null);
+  licenseInfo=null;licenseActivated=false;licenseEnforced=true;
+  licenseStatusMsg='Mã kích hoạt này đã bị thu hồi. Liên hệ tác giả để cấp mã mới.';
+  renderLicenseBanner();renderSideLicenseStatus();
 }
 
 /* ---- Chặn ghi khi chưa kích hoạt ---- */
@@ -912,7 +954,8 @@ function showLicenseScreen(reason){
       write:'Cần kích hoạt mới thêm / sửa / xóa được hồ sơ.',
       sync:'Cần kích hoạt trước khi đồng bộ đám mây.',
       restore:'Cần kích hoạt trước khi phục hồi sao lưu (dữ liệu sẽ bị thay đổi).',
-      deactivated:'Đã hủy kích hoạt trên máy này.'
+      deactivated:'Đã hủy kích hoạt trên máy này.',
+      revoked:'Mã kích hoạt trên máy này đã bị thu hồi. Liên hệ tác giả để cấp mã mới cho máy khác.'
     };
     note.textContent=reasons[reason]||reasons.boot;
   }
@@ -1231,7 +1274,10 @@ function buildCalendarEvents(){
   CAL_MODULES.forEach(([mod,label])=>{
     getModuleCases(mod).forEach(x=>{
       if(!validDate(x.date))return;
-      evs.push({mod,label,code:x.code,name:x.name,date:x.date,d:daysLeft(x.date),done:x.status!=='hien-hanh'});
+      // 1 truong date duy nhat, y nghia doi theo trang thai: hien-hanh = Han xu ly,
+      // tam-dinh-chi = Ngay TDC, ket-thuc = Ngay ket thuc / Ngay hoan thanh (ho-so-khac).
+      const kind=x.status==='tam-dinh-chi'?'suspended':(x.status==='ket-thuc'?(mod==='ho-so-khac'?'completed':'ended'):'deadline');
+      evs.push({mod,label,code:x.code,name:x.name,date:x.date,d:daysLeft(x.date),done:x.status!=='hien-hanh',kind});
     });
   });
   return evs;
@@ -1274,18 +1320,18 @@ function renderCalendar(){
     const dayEvs=evs.filter(e=>e.date===key);
     // Kiểu iOS: tối đa 3 vạch ngang dưới số ngày, mỗi vạch là 1 hồ sơ (màu theo
     // trạng thái), nhiều hơn thì ghi +N — như lịch iPhone.
-    const barCls=e=>e.done?'done':(e.d<0?'overdue':'urgent'); // vạch nằm đúng ngày đến hạn: hồ sơ đang hiện hành luôn tô cam "Đến hạn", không còn vàng "Đang chờ"
+    const barCls=e=>e.kind==='suspended'?'suspended':(e.kind==='completed'?'completed':(e.done?'done':(e.d<0?'overdue':'urgent'))); // Tam dinh chi = vang, Hoan thanh = tim, Ket thuc = xanh la, Hien hanh = do/cam theo han
     const bars=dayEvs.slice(0,3).map(e=>`<span class="cal-bar ${barCls(e)}"></span>`).join('');
     const more=dayEvs.length>3?`<span class="cal-more">+${dayEvs.length-3}</span>`:'';
     cells.push(`<button type="button" class="cal-cell${dim?' dim':''}${key===fmtDMY(now)?' today':''}${calSelected===key?' sel':''}" data-cal-date="${key}"><span class="cal-num">${d}</span><span class="cal-bars">${bars}${more}</span></button>`);
   }
   const selEvs=evs.filter(e=>e.date===calSelected).sort((a,b)=>a.d-b.d);
-  const selRows=selEvs.map(e=>`<button type="button" class="priority-row" data-cal-module="${e.mod}" data-cal-code="${esc(e.code)}"><span class="deadline ${e.done?'safe':(e.d<=getSettings().urgentDays?'urgent':'warning')}">${e.done?'Đã kết thúc':deadlineText(e.date)}</span><span class="p-code">${esc(e.code)}</span><span class="p-name">${esc(e.name)}</span><span class="p-mod">${esc(e.label)} · ${esc(e.date)}</span></button>`).join('');
+  const selRows=selEvs.map(e=>`<button type="button" class="priority-row" data-cal-module="${e.mod}" data-cal-code="${esc(e.code)}"><span class="deadline ${e.kind==='suspended'?'warning':(e.done?'safe':(e.d<=getSettings().urgentDays?'urgent':'warning'))}">${e.kind==='suspended'?'Tạm đình chỉ':(e.kind==='completed'?'Đã hoàn thành':(e.done?'Đã kết thúc':deadlineText(e.date)))}</span><span class="p-code">${esc(e.code)}</span><span class="p-name">${esc(e.name)}</span><span class="p-mod">${esc(e.label)} · ${esc(e.date)}</span></button>`).join('');
   host.innerHTML=`<div class="cal-wrap"><div class="cal-head"><button type="button" class="cal-title-btn" id="cal-title" title="Bấm để chọn tháng/năm">${esc(monthTitle)} <span class="cal-title-chev">▾</span></button><div class="cal-nav"><button type="button" class="cal-nav-btn" id="cal-prev" aria-label="Tháng trước">‹</button><button type="button" class="cal-today-btn" id="cal-today">Hôm nay</button><button type="button" class="cal-nav-btn" id="cal-next" aria-label="Tháng sau">›</button></div></div>
   <div class="cal-picker hidden" id="cal-picker"></div>
   <div class="cal-grid">${['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<div class="cal-dow">${d}</div>`).join('')}${cells.join('')}</div>
-  <div class="cal-foot"><span><span class="cal-dot overdue"></span>Quá hạn</span><span><span class="cal-dot urgent"></span>Đến hạn</span><span><span class="cal-dot done"></span>Đã kết thúc</span></div></div>
-  <section class="panel"><div class="panel-head"><div class="panel-title"><span class="panel-symbol">▦</span><div><h3>Hồ sơ ngày ${esc(calSelected)}</h3><small>Bấm vào để mở hồ sơ</small></div></div><span class="count">${selEvs.length} hồ sơ</span></div><div style="padding:16px 20px"><div class="priority-list">${selRows||'<p style="margin:0;color:#75829a;font-size:13px">Không có hồ sơ nào đến hạn ngày này.</p>'}</div></div></section>`;
+  <div class="cal-foot"><span><span class="cal-dot overdue"></span>Quá hạn</span><span><span class="cal-dot urgent"></span>Đến hạn</span><span><span class="cal-dot suspended"></span>Tạm đình chỉ</span><span><span class="cal-dot done"></span>Đã kết thúc</span><span><span class="cal-dot completed"></span>Hoàn thành</span></div></div>
+  <section class="panel"><div class="panel-head"><div class="panel-title"><span class="panel-symbol">▦</span><div><h3>Hồ sơ ngày ${esc(calSelected)}</h3><small>Bấm vào để mở hồ sơ</small></div></div><span class="count">${selEvs.length} hồ sơ</span></div><div style="padding:16px 20px"><div class="priority-list">${selRows||'<p style="margin:0;color:#75829a;font-size:13px">Không có hồ sơ nào ngày này.</p>'}</div></div></section>`;
   document.getElementById('cal-prev').onclick=()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar();};
   document.getElementById('cal-next').onclick=()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar();};
   document.getElementById('cal-today').onclick=()=>{const t=new Date();calYear=t.getFullYear();calMonth=t.getMonth();calSelected=fmtDMY(t);renderCalendar();};
@@ -3754,19 +3800,20 @@ async function sbSignUp(email, password) {
   const c = sbInit(); if (!c) return { ok: false, msg: 'Chưa cấu hình Supabase.' };
   const { error } = await c.auth.signUp({ email, password });
   if (error) return { ok: false, msg: error.message };
-  return { ok: true, msg: 'Đã tạo tài khoản. Kiểm tra email nếu Supabase yêu cầu xác nhận.' };
+  return { ok: true, msg: 'Đã tạo tài khoản. Kiểm tra email từ Supabase nhấn vào liên kết Xác nhận địa chỉ email. Sau đó bấm Đăng nhập trên ứng dụng' };
 }
 async function sbSignOut() {
   const c = sbInit(); if (!c) return;
   await c.auth.signOut();
   sbSyncStatus = 'off';
 }
-function sbStatusText() {
+function sbStatusText(user) {
   if (!sbConfigured()) return 'Chưa cấu hình Supabase — dữ liệu chỉ lưu trên máy.';
   if (sbSyncStatus === 'syncing') return 'Đang đồng bộ...';
   if (sbSyncStatus === 'error') return 'Đồng bộ lỗi — dữ liệu vẫn an toàn trên máy, thử lại sau.';
   if (sbLastSyncAt) return 'Đã đồng bộ lúc ' + new Date(sbLastSyncAt).toLocaleString('vi-VN', { hour12: false });
-  return 'Đã kết nối Supabase.';
+  if (user) return 'Đã kết nối Supabase.';
+  return 'Đã cấu hình Supabase — chưa đăng nhập. Đăng nhập để hiện nút Sao lưu / Đồng bộ.';
 }
 /* --- Giao diện đăng nhập / đồng bộ trong mục Thiết lập --- */
 function sbLoginSectionHtml() {
@@ -3791,7 +3838,7 @@ function sbLoginSectionHtml() {
 async function sbRefreshLoginUI() {
   const st = document.getElementById('sb-status');
   const user = await sbCurrentUser();
-  if (st) st.textContent = user ? ('Đã đăng nhập: ' + user.email + ' — ' + sbStatusText()) : sbStatusText();
+  if (st) st.textContent = user ? ('Đã đăng nhập: ' + user.email + ' — ' + sbStatusText(user)) : sbStatusText();
   // Chưa đăng nhập: chỉ hiện ô tài khoản + nút Đăng nhập / Tạo tài khoản mới.
   // Đã đăng nhập: hiện Sao lưu (đẩy lên cloud), Đồng bộ (tải về máy), Đăng xuất.
   const show=(id,on)=>{const el=document.getElementById(id);if(el)el.classList.toggle('hidden',!on);};
@@ -3825,7 +3872,7 @@ function sbBindLoginUI() {
     setStatus('Đang tạo tài khoản...');
     const r = await sbSignUp(email, password);
     setStatus(r.msg);
-    if (r.ok) setStatus(r.msg + ' Sau đó bấm Đăng nhập.');
+    // r.msg đã là toàn bộ nội dung cần hiện, không nối thêm.
   };
   const pushBtn = document.getElementById('sb-push-btn');
   if (pushBtn) pushBtn.onclick = async () => {
