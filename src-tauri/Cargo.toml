@@ -1,6 +1,6 @@
 [package]
 name = "quan-ly-ho-so"
-version = "1.5.4"
+version = "1.5.5"
 description = "Ứng dụng Quản lý Hồ sơ — theo dõi tiến độ hồ sơ vụ án, vụ việc (bản desktop Tauri)"
 authors = ["Bùi Tiên Sinh"]
 edition = "2024"

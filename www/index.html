@@ -674,6 +674,7 @@ const LICENSE_PREFIX='QLHS1';
 const LICENSE_PUBLIC_KEY_HEX='bfb246371471929ec046f1f74735c3f9e61d9db9940e3157bf5d8f64b0338050';
 const LICENSE_MACHINE_UUID_KEY='qlhs_machine_uuid_v1';
 let licenseActivated=false;
+let LICENSE_REVOKE_CHECK_DELAY_MS=120000; // 2 phút: mở app chạy ổn định rồi mới kiểm tra thu hồi qua Supabase (1.5.5)
 let licenseEnforced=false;
 let licenseMachineUid='';
 let licenseMyTag=null;
@@ -855,16 +856,20 @@ async function licenseBootCheck(){
       done.then(()=>{licenseMyTag=licenseMachineTag(licenseMachineUid);licenseMyCode=licenseMachineCode(licenseMyTag);licenseRefreshState();});
     }
     licenseRefreshState();
-    // Thu hồi qua Supabase: CHẠY NỀN, không await — để app mở lên ngay,
-    // không khựng chờ mạng (trước 1.5.2 await ở đây, mạng chậm là màn hình
-    // trắng tới 8 giây mới hiện giao diện). Chỉ khi đang kích hoạt và kiểm
-    // tra online xác nhận serial nằm trong bảng license_revoked thì mới
-    // khóa lại; mất mạng / lỗi thì giữ nguyên kích hoạt. Khi có kết quả
-    // thu hồi thì khóa lại ngay lúc đó, dữ liệu không bị xóa.
+    // Thu hồi qua Supabase: CHỜ 2 PHÚT sau khi mở app mới kiểm tra (1.5.5) —
+    // để app mở lên và chạy ổn định trước, không đụng mạng lúc khởi động.
+    // (Trước 1.5.2 await ở đây, mạng chậm là màn hình trắng tới 8 giây;
+    // 1.5.2 chạy nền ngay, nhưng user vẫn thấy khựng nên dời hẳn ra sau
+    // 2 phút.) Chỉ khi đang kích hoạt và kiểm tra online xác nhận serial
+    // nằm trong bảng license_revoked thì mới khóa lại; mất mạng / lỗi thì
+    // giữ nguyên kích hoạt. Khi có kết quả thu hồi thì khóa lại ngay lúc
+    // đó, dữ liệu không bị xóa.
     if(licenseActivated&&licenseInfo){
-      licenseCheckRevoked(licenseInfo.serial).then(isRevoked=>{
-        if(isRevoked){ licenseApplyRevoked(); showLicenseScreen('revoked'); }
-      }).catch(()=>{});
+      setTimeout(()=>{
+        licenseCheckRevoked(licenseInfo.serial).then(isRevoked=>{
+          if(isRevoked){ licenseApplyRevoked(); showLicenseScreen('revoked'); }
+        }).catch(()=>{});
+      },LICENSE_REVOKE_CHECK_DELAY_MS);
     }
   }catch(e){
     console.warn('License boot check:',e);
