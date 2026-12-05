@@ -17,7 +17,7 @@
 .priority-row .p-code{color:var(--blue);font-weight:800;white-space:nowrap}
 .priority-row .p-name{flex:1;min-width:0;white-space:normal;overflow-wrap:break-word;color:#22314b;font-weight:650}
 .priority-row .p-mod{font-size:11px;color:#75829a;white-space:normal}
-.cal-wrap{background:var(--white);border-radius:var(--radius);box-shadow:0 6px 25px #172b4c09;overflow:hidden;margin-bottom:21px}
+.cal-wrap{position:relative;background:var(--white);border-radius:var(--radius);box-shadow:0 6px 25px #172b4c09;overflow:hidden;margin-bottom:21px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px 4px}
 .cal-head h3{margin:0;font-size:30px;font-weight:800;letter-spacing:-1px}
 .cal-nav{display:flex;gap:2px;align-items:center}
@@ -322,7 +322,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
 .cal-title-btn{background:transparent;border:0;color:var(--ink);font-size:30px;font-weight:800;letter-spacing:-1px;padding:0;cursor:pointer;text-align:left;line-height:1.2}
 .cal-title-btn:hover{color:var(--blue)}
 .cal-title-chev{font-size:18px;color:var(--muted);margin-left:2px}
-.cal-picker{display:block;padding:2px 20px 14px}
+.cal-picker{position:absolute;top:64px;left:18px;z-index:30;width:300px;max-width:calc(100% - 36px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px #172b4c2e;padding:12px 14px 14px}
 .cal-pick-year{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 10px;font-size:20px;font-weight:800}
 .cal-pick-arrow{border:0;background:transparent;color:var(--blue);font-size:24px;font-weight:800;cursor:pointer;padding:2px 12px;border-radius:8px}
 .cal-pick-arrow:hover{background:#eef4ff}
@@ -330,7 +330,7 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
 .cal-pick-month{border:0;background:transparent;padding:11px 6px;border-radius:9px;font-weight:600;color:var(--ink);cursor:pointer;text-align:center;font-size:14px}
 .cal-pick-month:hover{background:#f1f4f9}
 .cal-pick-month.sel{background:#eceef2;font-weight:800}
-@media(max-width:760px){.cal-title-btn{font-size:24px}}
+@media(max-width:760px){.cal-title-btn{font-size:24px}.cal-picker{top:56px;left:12px;width:280px}}
 </style>
 <style id="requested-list-portrait">
 /* Xem dọc điện thoại: giữ nguyên bảng, cho kéo ngang để xem đủ cột
@@ -3935,7 +3935,8 @@ function sbBindLoginUI() {
   document.getElementById('mobile-toggle').onclick=()=>document.body.classList.toggle('sidebar-open');
   document.getElementById('overlay').onclick=()=>document.body.classList.remove('sidebar-open');
   document.getElementById('detail-modal').addEventListener('click',e=>{if(e.target.id==='detail-modal')closeModal()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+  document.addEventListener('click',e=>{const pk=document.getElementById('cal-picker');const t=document.getElementById('cal-title');if(pk&&!pk.classList.contains('hidden')&&!pk.contains(e.target)&&!(t&&t.contains(e.target)))pk.classList.add('hidden');});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();const pk=document.getElementById('cal-picker');if(pk)pk.classList.add('hidden');}});
   const licActivateBtn=document.getElementById('license-activate-btn');
   if(licActivateBtn)licActivateBtn.onclick=async()=>{
     const input=document.getElementById('license-key-input');

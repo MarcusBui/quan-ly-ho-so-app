@@ -3,8 +3,8 @@ apply plugin: 'com.android.application'
 // Phiên bản Android lấy từ package.json (nguồn duy nhất, chung với bản desktop):
 // versionName = version trong package.json, versionCode = major*10000 + minor*100 + patch
 // (vd 1.4.0 -> 10400). Đọc lỗi thì dùng 1.4.0/10400 để build không gãy.
-def appVersionName = "1.5.3"
-def appVersionCode = 10503
+def appVersionName = "1.5.4"
+def appVersionCode = 10504
 try {
     def pkgJson = new groovy.json.JsonSlurper().parse(new File(rootProject.projectDir, '../package.json'))
     def parts = String(pkgJson.version).split('\\.')
@@ -15,7 +15,7 @@ try {
         logger.warn("package.json version không đúng dạng x.y.z: " + pkgJson.version)
     }
 } catch (Exception e) {
-    logger.warn("Không đọc được version từ package.json, dùng mặc định 1.5.3/10503: " + e.getMessage())
+    logger.warn("Không đọc được version từ package.json, dùng mặc định 1.5.4/10504: " + e.getMessage())
 }
 
 android {
