@@ -3939,7 +3939,11 @@ function sbBindLoginUI() {
   document.getElementById('mobile-toggle').onclick=()=>document.body.classList.toggle('sidebar-open');
   document.getElementById('overlay').onclick=()=>document.body.classList.remove('sidebar-open');
   document.getElementById('detail-modal').addEventListener('click',e=>{if(e.target.id==='detail-modal')closeModal()});
-  document.addEventListener('click',e=>{const pk=document.getElementById('cal-picker');const t=document.getElementById('cal-title');if(pk&&!pk.classList.contains('hidden')&&!pk.contains(e.target)&&!(t&&t.contains(e.target)))pk.classList.add('hidden');});
+  // Dong form chon thang khi bam ra ngoai: dung capture (true) de kiem tra
+  // TRUOC khi nut trong form xu ly — nut doi nam goi renderCalPicker() thay
+  // innerHTML, nut cu bi tach khoi DOM nen neu kiem tra o bubble thi se tuong
+  // la bam ra ngoai va dong form oan (loi 1.5.4).
+  document.addEventListener('click',e=>{const pk=document.getElementById('cal-picker');const t=document.getElementById('cal-title');if(pk&&!pk.classList.contains('hidden')&&!pk.contains(e.target)&&!(t&&t.contains(e.target)))pk.classList.add('hidden');},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();const pk=document.getElementById('cal-picker');if(pk)pk.classList.add('hidden');}});
   const licActivateBtn=document.getElementById('license-activate-btn');
   if(licActivateBtn)licActivateBtn.onclick=async()=>{
