@@ -1294,15 +1294,28 @@ function buildCalendarEvents(){
 /* Khung chọn tháng/năm: năm có nút ‹ › (±10 năm quanh năm hiện tại),
    dưới là lưới 3 cột 12 tháng; bấm tháng nào lịch nhảy ngay tới tháng đó. */
 let calPickYear=0;
+/* Chi cap nhat so nam + nut thang dang chon — KHONG dung innerHTML o day:
+   bam ‹ › ma thay innerHTML thi nut dang bam tu xoa chinh minh giua chung,
+   tren cam ung Android click ke tiep mang target cu da tach khoi DOM nen
+   form bi dong oan (loi 1.5.7). */
+function syncCalPicker(){
+  const pk=document.getElementById('cal-picker'); if(!pk)return;
+  const num=pk.querySelector('.cal-pick-year-num'); if(num)num.textContent=String(calPickYear);
+  for(let i=0;i<12;i++){const b=document.getElementById('cal-pick-m'+i);if(b)b.classList.toggle('sel',i===calMonth&&calPickYear===calYear);}
+}
 function renderCalPicker(){
   const pk=document.getElementById('cal-picker'); if(!pk)return;
   const nowY=new Date().getFullYear();
-  const y=Math.max(nowY-10,Math.min(nowY+10,calPickYear||calYear));
-  calPickYear=y;
-  pk.innerHTML='<div class="cal-pick-year"><button type="button" class="cal-pick-arrow" id="cal-pick-year-prev" aria-label="Năm trước">‹</button><span class="cal-pick-year-num">'+y+'</span><button type="button" class="cal-pick-arrow" id="cal-pick-year-next" aria-label="Năm sau">›</button></div><div class="cal-pick-months">'+Array.from({length:12},(_,i)=>'<button type="button" class="cal-pick-month'+(i===calMonth&&y===calYear?' sel':'')+'" id="cal-pick-m'+i+'" data-cal-pick-month="'+i+'">Tháng '+(i+1)+'</button>').join('')+'</div>';
-  document.getElementById('cal-pick-year-prev').onclick=()=>{calPickYear=y-1;renderCalPicker();};
-  document.getElementById('cal-pick-year-next').onclick=()=>{calPickYear=y+1;renderCalPicker();};
-  for(let i=0;i<12;i++){const b=document.getElementById('cal-pick-m'+i);if(b)b.onclick=()=>{calYear=calPickYear;calMonth=i;renderCalendar();};}
+  calPickYear=Math.max(nowY-10,Math.min(nowY+10,calPickYear||calYear));
+  // Dung innerHTML MOT LAN duy nhat cho moi the #cal-picker (renderCalendar
+  // tao lai the nay moi lan ve lich, nen mo form sau do se dung lai tu dau).
+  if(!pk.querySelector('.cal-pick-year-num')){
+    pk.innerHTML='<div class="cal-pick-year"><button type="button" class="cal-pick-arrow" id="cal-pick-year-prev" aria-label="Năm trước">‹</button><span class="cal-pick-year-num">'+calPickYear+'</span><button type="button" class="cal-pick-arrow" id="cal-pick-year-next" aria-label="Năm sau">›</button></div><div class="cal-pick-months">'+Array.from({length:12},(_,i)=>'<button type="button" class="cal-pick-month'+(i===calMonth&&calPickYear===calYear?' sel':'')+'" id="cal-pick-m'+i+'" data-cal-pick-month="'+i+'">Tháng '+(i+1)+'</button>').join('')+'</div>';
+    document.getElementById('cal-pick-year-prev').onclick=()=>{const n=new Date().getFullYear();calPickYear=Math.max(n-10,Math.min(n+10,calPickYear-1));syncCalPicker();};
+    document.getElementById('cal-pick-year-next').onclick=()=>{const n=new Date().getFullYear();calPickYear=Math.max(n-10,Math.min(n+10,calPickYear+1));syncCalPicker();};
+    for(let i=0;i<12;i++){const b=document.getElementById('cal-pick-m'+i);if(b)b.onclick=()=>{calYear=calPickYear;calMonth=i;renderCalendar();};}
+  }
+  syncCalPicker();
 }
 function renderCalendar(){
   const host=document.getElementById('calendar-panel');
@@ -3940,10 +3953,11 @@ function sbBindLoginUI() {
   document.getElementById('overlay').onclick=()=>document.body.classList.remove('sidebar-open');
   document.getElementById('detail-modal').addEventListener('click',e=>{if(e.target.id==='detail-modal')closeModal()});
   // Dong form chon thang khi bam ra ngoai: dung capture (true) de kiem tra
-  // TRUOC khi nut trong form xu ly — nut doi nam goi renderCalPicker() thay
-  // innerHTML, nut cu bi tach khoi DOM nen neu kiem tra o bubble thi se tuong
-  // la bam ra ngoai va dong form oan (loi 1.5.4).
-  document.addEventListener('click',e=>{const pk=document.getElementById('cal-picker');const t=document.getElementById('cal-title');if(pk&&!pk.classList.contains('hidden')&&!pk.contains(e.target)&&!(t&&t.contains(e.target)))pk.classList.add('hidden');},true);
+  // TRUOC khi nut trong form xu ly. Bo qua su kien ma target da tach khoi
+  // DOM (cam ung Android co the gui click voi target cu sau khi DOM doi) va
+  // kiem tra bang closest() thay cho contains() roi rac — neu khong, click
+  // tren nut cu se bi tuong la bam ra ngoai va dong form oan (loi 1.5.7).
+  document.addEventListener('click',e=>{const pk=document.getElementById('cal-picker');if(!pk||pk.classList.contains('hidden'))return;if(!e.target||!e.target.isConnected)return;if(typeof e.target.closest==='function'&&e.target.closest('#cal-picker, #cal-title'))return;pk.classList.add('hidden');},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();const pk=document.getElementById('cal-picker');if(pk)pk.classList.add('hidden');}});
   const licActivateBtn=document.getElementById('license-activate-btn');
   if(licActivateBtn)licActivateBtn.onclick=async()=>{
