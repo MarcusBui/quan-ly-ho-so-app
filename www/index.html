@@ -1293,40 +1293,34 @@ function buildCalendarEvents(){
   });
   return evs;
 }
-/* Khung chọn tháng/năm: năm có nút ‹ › (±10 năm quanh năm hiện tại),
-   dưới là lưới 3 cột 12 tháng; bấm tháng nào lịch nhảy ngay tới tháng đó. */
+/* Khung chọn tháng/năm: trên đầu là "Năm 2026" (select native, ±10 năm
+   quanh năm hiện tại), dưới là lưới 3 cột 12 tháng; bấm tháng nào lịch
+   nhảy ngay tới tháng đó. */
 let calPickYear=0;
 /* Chi cap nhat so nam + nut thang dang chon — KHONG dung innerHTML o day:
-   bam ‹ › ma thay innerHTML thi nut dang bam tu xoa chinh minh giua chung,
+   doi nam ma thay innerHTML thi nut dang bam tu xoa chinh minh giua chung,
    tren cam ung Android click ke tiep mang target cu da tach khoi DOM nen
-   form bi dong oan (loi 1.5.7). Android dung <select> native (loi 1.5.8). */
+   form bi dong oan (loi 1.5.7/1.5.8); ca PC va Android deu dung <select>
+   native de chon nam (dong bo tu 1.5.10). */
 function syncCalPicker(){
   const pk=document.getElementById('cal-picker'); if(!pk)return;
   const sel=pk.querySelector('#cal-pick-year-sel'); if(sel)sel.value=String(calPickYear);
-  const num=pk.querySelector('.cal-pick-year-num'); if(num)num.textContent=String(calPickYear);
   for(let i=0;i<12;i++){const b=document.getElementById('cal-pick-m'+i);if(b)b.classList.toggle('sel',i===calMonth&&calPickYear===calYear);}
 }
 function renderCalPicker(){
   const pk=document.getElementById('cal-picker'); if(!pk)return;
   const nowY=new Date().getFullYear();
   calPickYear=Math.max(nowY-10,Math.min(nowY+10,calPickYear||calYear));
-  const android=isNativeAndroidApp();
   // Dung innerHTML MOT LAN duy nhat cho moi the #cal-picker (renderCalendar
   // tao lai the nay moi lan ve lich, nen mo form sau do se dung lai tu dau).
-  // Android dung <select> native thay nut ‹ › (nut bam tren cam ung Android
-  // van lam form dong oan o 1.5.8); PC/web giu nguyen nut ‹ › (dang chay dung).
-  const built=android?!!pk.querySelector('#cal-pick-year-sel'):!!pk.querySelector('.cal-pick-year-num');
-  if(!built){
+  // Ca PC va Android deu dung <select> native de chon nam (dong bo 1.5.10):
+  // tren dau form hien "Nam 2026", bam vao thi so xuong chon nam, khong
+  // con nut ‹ › o bat ky nen tang nao.
+  if(!pk.querySelector('#cal-pick-year-sel')){
     const monthsHtml='<div class="cal-pick-months">'+Array.from({length:12},(_,i)=>'<button type="button" class="cal-pick-month'+(i===calMonth&&calPickYear===calYear?' sel':'')+'" id="cal-pick-m'+i+'" data-cal-pick-month="'+i+'">Tháng '+(i+1)+'</button>').join('')+'</div>';
-    if(android){
-      let opts='';for(let y=nowY-10;y<=nowY+10;y++){opts+='<option value="'+y+'"'+(y===calPickYear?' selected':'')+'>'+y+'</option>';}
-      pk.innerHTML='<div class="cal-pick-year"><label class="cal-pick-year-label" for="cal-pick-year-sel">Năm</label><select id="cal-pick-year-sel" class="cal-pick-year-sel">'+opts+'</select></div>'+monthsHtml;
-      document.getElementById('cal-pick-year-sel').onchange=e=>{const v=parseInt(e.target.value,10);const n=new Date().getFullYear();calPickYear=Math.max(n-10,Math.min(n+10,isNaN(v)?calPickYear:v));syncCalPicker();};
-    }else{
-      pk.innerHTML='<div class="cal-pick-year"><button type="button" class="cal-pick-arrow" id="cal-pick-year-prev" aria-label="Năm trước">‹</button><span class="cal-pick-year-num">'+calPickYear+'</span><button type="button" class="cal-pick-arrow" id="cal-pick-year-next" aria-label="Năm sau">›</button></div>'+monthsHtml;
-      document.getElementById('cal-pick-year-prev').onclick=()=>{const n=new Date().getFullYear();calPickYear=Math.max(n-10,Math.min(n+10,calPickYear-1));syncCalPicker();};
-      document.getElementById('cal-pick-year-next').onclick=()=>{const n=new Date().getFullYear();calPickYear=Math.max(n-10,Math.min(n+10,calPickYear+1));syncCalPicker();};
-    }
+    let opts='';for(let y=nowY-10;y<=nowY+10;y++){opts+='<option value="'+y+'"'+(y===calPickYear?' selected':'')+'>'+y+'</option>';}
+    pk.innerHTML='<div class="cal-pick-year"><label class="cal-pick-year-label" for="cal-pick-year-sel">Năm</label><select id="cal-pick-year-sel" class="cal-pick-year-sel">'+opts+'</select></div>'+monthsHtml;
+    document.getElementById('cal-pick-year-sel').onchange=e=>{const v=parseInt(e.target.value,10);const n=new Date().getFullYear();calPickYear=Math.max(n-10,Math.min(n+10,isNaN(v)?calPickYear:v));syncCalPicker();};
     for(let i=0;i<12;i++){const b=document.getElementById('cal-pick-m'+i);if(b)b.onclick=()=>{calYear=calPickYear;calMonth=i;renderCalendar();};}
   }
   syncCalPicker();
