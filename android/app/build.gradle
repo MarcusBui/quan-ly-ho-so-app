@@ -2,11 +2,15 @@ apply plugin: 'com.android.application'
 
 // Phiên bản Android lấy từ package.json (nguồn duy nhất, chung với bản desktop):
 // versionName = version trong package.json, versionCode = major*10000 + minor*100 + patch
-// (vd 1.4.0 -> 10400). Đọc lỗi thì dùng 1.4.0/10400 để build không gãy.
-def appVersionName = "1.5.7"
-def appVersionCode = 10507
+// (vd 1.4.0 -> 10400).
+// QUAN TRỌNG (06/12/2026): CI đã từng đọc package.json lỗi nên APK bị đóng dấu sai —
+// các bản 1.5.8/1.5.9/1.5.10 đều ra APK 1.5.7 vì số mặc định dưới đây vẫn là 1.5.7.
+// Vì vậy số mặc định BẮT BUỘC phải bump cùng mỗi lần phát hành, và dòng log
+// "QLHS Android version" bên dưới để kiểm tra số phiên bản trong log CI.
+def appVersionName = "1.5.11"
+def appVersionCode = 10511
 try {
-    def pkgJson = new groovy.json.JsonSlurper().parse(new File(rootProject.projectDir, '../package.json'))
+    def pkgJson = new groovy.json.JsonSlurper().parse(new File(projectDir, '../../package.json'))
     def parts = String(pkgJson.version).split('\\.')
     if (parts.length == 3) {
         appVersionName = String(pkgJson.version)
@@ -15,8 +19,9 @@ try {
         logger.warn("package.json version không đúng dạng x.y.z: " + pkgJson.version)
     }
 } catch (Exception e) {
-    logger.warn("Không đọc được version từ package.json, dùng mặc định 1.5.7/10507: " + e.getMessage())
+    logger.warn("Không đọc được version từ package.json, dùng mặc định 1.5.11/10511: " + e.getMessage())
 }
+logger.lifecycle("QLHS Android version: ${appVersionName} (${appVersionCode})")
 
 android {
     namespace "vn.qlhs.quanlyhoso"

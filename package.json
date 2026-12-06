@@ -1,6 +1,6 @@
 {
   "name": "quan-ly-ho-so-android",
-  "version": "1.5.10",
+  "version": "1.5.11",
   "description": "Ứng dụng theo dõi tiến độ hồ sơ vụ án, vụ việc (Android / Web)",
   "private": true,
   "scripts": {
