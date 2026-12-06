@@ -325,6 +325,8 @@ body.case-mode .main{margin-left:210px!important;width:calc(100% - 210px)!import
 .cal-pick-year{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 10px;font-size:20px;font-weight:800}
 .cal-pick-arrow{border:0;background:transparent;color:var(--blue);font-size:24px;font-weight:800;cursor:pointer;padding:2px 12px;border-radius:8px}
 .cal-pick-arrow:hover{background:#eef4ff}
+.cal-pick-year-label{font-size:14px;font-weight:700;color:var(--muted)}
+.cal-pick-year-sel{font-size:20px;font-weight:800;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:4px 10px;cursor:pointer;max-width:160px}
 .cal-pick-months{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .cal-pick-month{border:0;background:transparent;padding:11px 6px;border-radius:9px;font-weight:600;color:var(--ink);cursor:pointer;text-align:center;font-size:14px}
 .cal-pick-month:hover{background:#f1f4f9}
@@ -1297,9 +1299,10 @@ let calPickYear=0;
 /* Chi cap nhat so nam + nut thang dang chon — KHONG dung innerHTML o day:
    bam ‹ › ma thay innerHTML thi nut dang bam tu xoa chinh minh giua chung,
    tren cam ung Android click ke tiep mang target cu da tach khoi DOM nen
-   form bi dong oan (loi 1.5.7). */
+   form bi dong oan (loi 1.5.7). Android dung <select> native (loi 1.5.8). */
 function syncCalPicker(){
   const pk=document.getElementById('cal-picker'); if(!pk)return;
+  const sel=pk.querySelector('#cal-pick-year-sel'); if(sel)sel.value=String(calPickYear);
   const num=pk.querySelector('.cal-pick-year-num'); if(num)num.textContent=String(calPickYear);
   for(let i=0;i<12;i++){const b=document.getElementById('cal-pick-m'+i);if(b)b.classList.toggle('sel',i===calMonth&&calPickYear===calYear);}
 }
@@ -1307,12 +1310,23 @@ function renderCalPicker(){
   const pk=document.getElementById('cal-picker'); if(!pk)return;
   const nowY=new Date().getFullYear();
   calPickYear=Math.max(nowY-10,Math.min(nowY+10,calPickYear||calYear));
+  const android=isNativeAndroidApp();
   // Dung innerHTML MOT LAN duy nhat cho moi the #cal-picker (renderCalendar
   // tao lai the nay moi lan ve lich, nen mo form sau do se dung lai tu dau).
-  if(!pk.querySelector('.cal-pick-year-num')){
-    pk.innerHTML='<div class="cal-pick-year"><button type="button" class="cal-pick-arrow" id="cal-pick-year-prev" aria-label="Năm trước">‹</button><span class="cal-pick-year-num">'+calPickYear+'</span><button type="button" class="cal-pick-arrow" id="cal-pick-year-next" aria-label="Năm sau">›</button></div><div class="cal-pick-months">'+Array.from({length:12},(_,i)=>'<button type="button" class="cal-pick-month'+(i===calMonth&&calPickYear===calYear?' sel':'')+'" id="cal-pick-m'+i+'" data-cal-pick-month="'+i+'">Tháng '+(i+1)+'</button>').join('')+'</div>';
-    document.getElementById('cal-pick-year-prev').onclick=()=>{const n=new Date().getFullYear();calPickYear=Math.max(n-10,Math.min(n+10,calPickYear-1));syncCalPicker();};
-    document.getElementById('cal-pick-year-next').onclick=()=>{const n=new Date().getFullYear();calPickYear=Math.max(n-10,Math.min(n+10,calPickYear+1));syncCalPicker();};
+  // Android dung <select> native thay nut ‹ › (nut bam tren cam ung Android
+  // van lam form dong oan o 1.5.8); PC/web giu nguyen nut ‹ › (dang chay dung).
+  const built=android?!!pk.querySelector('#cal-pick-year-sel'):!!pk.querySelector('.cal-pick-year-num');
+  if(!built){
+    const monthsHtml='<div class="cal-pick-months">'+Array.from({length:12},(_,i)=>'<button type="button" class="cal-pick-month'+(i===calMonth&&calPickYear===calYear?' sel':'')+'" id="cal-pick-m'+i+'" data-cal-pick-month="'+i+'">Tháng '+(i+1)+'</button>').join('')+'</div>';
+    if(android){
+      let opts='';for(let y=nowY-10;y<=nowY+10;y++){opts+='<option value="'+y+'"'+(y===calPickYear?' selected':'')+'>'+y+'</option>';}
+      pk.innerHTML='<div class="cal-pick-year"><label class="cal-pick-year-label" for="cal-pick-year-sel">Năm</label><select id="cal-pick-year-sel" class="cal-pick-year-sel">'+opts+'</select></div>'+monthsHtml;
+      document.getElementById('cal-pick-year-sel').onchange=e=>{const v=parseInt(e.target.value,10);const n=new Date().getFullYear();calPickYear=Math.max(n-10,Math.min(n+10,isNaN(v)?calPickYear:v));syncCalPicker();};
+    }else{
+      pk.innerHTML='<div class="cal-pick-year"><button type="button" class="cal-pick-arrow" id="cal-pick-year-prev" aria-label="Năm trước">‹</button><span class="cal-pick-year-num">'+calPickYear+'</span><button type="button" class="cal-pick-arrow" id="cal-pick-year-next" aria-label="Năm sau">›</button></div>'+monthsHtml;
+      document.getElementById('cal-pick-year-prev').onclick=()=>{const n=new Date().getFullYear();calPickYear=Math.max(n-10,Math.min(n+10,calPickYear-1));syncCalPicker();};
+      document.getElementById('cal-pick-year-next').onclick=()=>{const n=new Date().getFullYear();calPickYear=Math.max(n-10,Math.min(n+10,calPickYear+1));syncCalPicker();};
+    }
     for(let i=0;i<12;i++){const b=document.getElementById('cal-pick-m'+i);if(b)b.onclick=()=>{calYear=calPickYear;calMonth=i;renderCalendar();};}
   }
   syncCalPicker();
